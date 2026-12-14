@@ -149,8 +149,10 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 .results button:hover{z-index:20;transform:translateY(-10px) scale(1.18);box-shadow:0 10px 24px #000c}
 @media (prefers-reduced-motion:reduce){.results button{transition:none}}
 .slots{display:grid;gap:4px}
-.slot{border:1px solid var(--line2);border-radius:3px;background-size:cover;background-position:center;touch-action:none}
+.slot{position:relative;border:1px solid var(--line2);border-radius:3px;background-size:cover;background-position:center;touch-action:none}
 .slot.empty{border-style:dashed}
+.slot.holo{box-shadow:inset 0 0 0 1px #fff3,0 0 0 1px transparent;background-blend-mode:normal}
+.slot.holo::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:conic-gradient(#ff6b6b,#ffd56b,#6bffb5,#6bc6ff,#c66bff,#ff6b6b)}
 .slot.spare{opacity:.4}
 .slot[aria-pressed=true],.slot.over{outline:1px solid var(--ink);outline-offset:2px}
 .slot:hover{border-color:var(--faint)}
@@ -303,10 +305,10 @@ function advKinds(){const m=P.mech,o=[['backer',m==='tilt'?'Wall plates':m==='hi
  if(P.frame)o.push(['frame','Outer frame']);if(P.keys)o.push(['key','Keys']);return o}
 // card art: kept in memory, and in this browser's storage when it fits
 let ART=[];   // one entry per card slot in reading order (top-left first); null = empty
-try{ART=(JSON.parse(localStorage.getItem('cardframe.art')||'[]')||[]).map(u=>!u?null:typeof u==='string'?{url:u}:u.url?{url:u.url,name:u.name,id:u.id}:null)}catch(e){ART=[]}
+try{ART=(JSON.parse(localStorage.getItem('cardframe.art')||'[]')||[]).map(u=>!u?null:typeof u==='string'?{url:u}:u.url?{url:u.url,name:u.name,id:u.id,holo:['full','window'].includes(u.holo)?u.holo:null,rarity:typeof u.rarity==='string'?u.rarity:undefined}:null)}catch(e){ART=[]}
 let artNote='',artSel=-1,artSearch={q:'',items:[],page:0,more:false,busy:false,msg:''};
 const trimArt=()=>{while(ART.length&&!ART[ART.length-1])ART.pop()};
-const saveArt=()=>{trimArt();try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?{url:a.url,name:a.name,id:a.id}:null)));artNote=''}catch(e){artNote='Too large to keep after a reload. It stays for this session.'}};
+const saveArt=()=>{trimArt();try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity}:null)));artNote=''}catch(e){artNote='Too large to keep after a reload. It stays for this session.'}};
 const freeArt=a=>{if(a){a.mat&&a.mat.dispose();a.tex&&a.tex.dispose()}};
 function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.86))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
 function placeArt(item){let i=ART.findIndex(x=>!x);if(i<0)i=ART.length;ART[i]=item;return i}
@@ -325,9 +327,17 @@ async function searchCards(q,page=1){
  catch(e){S.msg='Could not reach the card database from here. If this keeps happening, use the self-hosted copy of the builder, or save the image and drop it on the model.'}
  S.busy=false;renderControls();const box=document.getElementById('artQ');if(box){box.focus();box.setSelectionRange(box.value.length,box.value.length)}}
 let PARK=[];   // cards set aside in the preview: {url,name,id,x,y}, x and y as fractions of the view
-try{PARK=(JSON.parse(localStorage.getItem('cardframe.parked')||'[]')||[]).filter(o=>o&&o.url)}catch(e){PARK=[]}
-const savePark=()=>{try{localStorage.setItem('cardframe.parked',JSON.stringify(PARK.map(({url,name,id,x,y})=>({url,name,id,x,y}))))}catch(e){}};
-async function loadCard(c){const r=await tcgFetch(c.image+'/high.webp');const blob=await r.blob();const url=await shrink(blob);if(!url)throw new Error('image');return {url,name:c.name,id:c.id}}
+try{PARK=(JSON.parse(localStorage.getItem('cardframe.parked')||'[]')||[]).filter(o=>o&&o.url).map(o=>({...o,holo:['full','window'].includes(o.holo)?o.holo:null}))}catch(e){PARK=[]}
+const savePark=()=>{try{localStorage.setItem('cardframe.parked',JSON.stringify(PARK.map(({url,name,id,holo,rarity,x,y})=>({url,name,id,holo,rarity,x,y}))))}catch(e){}};
+// holo treatment from TCGdex rarity: full-art rarities shine edge to edge, regular holo rares shine in the art window
+const FULL_ART=/illustration rare|special illustration|hyper rare|secret rare|ultra rare|full art|shiny ultra|rainbow|gold|crown|immersive|character (holo )?rare|trainer gallery|vmax|vstar/i;
+const HOLO=/holo|double rare|radiant|amazing|prime|legend|lv\.?x|ace spec|shiny rare|star|ex\b|break|gx|v\b|rare/i;
+function holoOf(d){if(!d)return null;const r=String(d.rarity||'');const v=d.variants||{};
+ if(FULL_ART.test(r))return 'full';if(/common|uncommon|^none$/i.test(r))return null;if(/holo/i.test(r)||(HOLO.test(r)&&r!=='Rare')||(v.holo&&!v.normal))return 'window';return null}
+async function loadCard(c){
+ const det=tcgFetch(`${TCG}/${encodeURIComponent(c.id)}`,8000).then(r=>r.json()).catch(()=>null);
+ const r=await tcgFetch(c.image+'/high.webp');const blob=await r.blob();const url=await shrink(blob);if(!url)throw new Error('image');
+ const d=await det;return {url,name:c.name,id:c.id,holo:holoOf(d),rarity:d&&typeof d.rarity==='string'?d.rarity.slice(0,40):undefined}}
 // move an item to a slot or a parking spot; whatever was in the target slot goes back where the item came from
 function moveItem(item,from,dest){
  if(from.type==='slot'&&dest.type==='slot'&&from.i===dest.i)return;
@@ -348,13 +358,13 @@ let SAVED=[],savedMsg='',savedName='';
 const UI_ONLY=['colAdvOpen'];
 const snapSettings=()=>{const o={...P,cp:{...P.cp}};UI_ONLY.forEach(k=>delete o[k]);return o};
 const cleanSettings=o=>{const r={};for(const k of Object.keys(DEF)){if(k in o&&typeof o[k]===typeof DEF[k])r[k]=o[k]}r.cp={};if(o.cp&&typeof o.cp==='object')for(const k of ['backer','front','body','frame','key'])if(/^#[0-9a-f]{6}$/i.test(o.cp[k]||''))r.cp[k]=o.cp[k];for(const k of ['colBody','colFrame','bg'])if(r[k]&&!/^#[0-9a-f]{6}$/i.test(r[k]))delete r[k];return r};
-const cleanArt=a=>a&&typeof a.url==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.url)?{url:a.url,name:typeof a.name==='string'?a.name.slice(0,80):undefined,id:typeof a.id==='string'?a.id.slice(0,40):undefined}:null;
+const cleanArt=a=>a&&typeof a.url==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.url)?{url:a.url,name:typeof a.name==='string'?a.name.slice(0,80):undefined,id:typeof a.id==='string'?a.id.slice(0,40):undefined,holo:['full','window'].includes(a.holo)?a.holo:null,rarity:typeof a.rarity==='string'?a.rarity.slice(0,40):undefined}:null;
 let MYDEF=null;try{const m=JSON.parse(localStorage.getItem('cardframe.mydefault')||'null');if(m)MYDEF=cleanSettings(m)}catch(e){}
 let loadSeq=0;
 async function loadSaved(){const n=++loadSeq;let list;try{list=((await IDB.all())||[]).sort((a,b)=>b.t-a.t)}catch(e){list=[];savedMsg='Saving is not available in this browser view.'}if(n!==loadSeq)return;SAVED=list;renderControls()}
 async function saveEntry(type){const name=(savedName.trim()||`${type==='frame'?'Frame':'Preset'} ${SAVED.filter(x=>x.type===type).length+1}`).slice(0,60);
  const o={id:type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,name,t:Date.now(),p:snapSettings()};
- if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id}:null);o.park=PARK.map(({url,name,id,x,y})=>({url,name,id,x,y}))}
+ if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity}:null);o.park=PARK.map(({url,name,id,holo,rarity,x,y})=>({url,name,id,holo,rarity,x,y}))}
  try{await IDB.put(o);savedName='';savedMsg=`Saved “${name}”.`}catch(e){savedMsg='Could not save here. Try Export instead.'}await loadSaved()}
 function applySettings(o){P={...DEF,...cleanSettings(o),cp:{...(cleanSettings(o).cp)},colAdvOpen:P.colAdvOpen};save()}
 function loadEntry(id){const o=SAVED.find(x=>x.id===id);if(!o)return;applySettings(o.p);
@@ -460,13 +470,13 @@ function renderControls(){
    const swatches=(target,cur)=>`<div class="sw">${PLA.map(([n,h])=>`<button data-col="${h}" data-target="${target}" title="${n}" aria-pressed="${String(cur).toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div>`;
    const crow=(target,label,tip,cur,extra='')=>`<div class="crow"><label title="${tip}">${label}</label>${swatches(target,cur)}<span class="cpair"><input type="color" id="${target}" value="${cur}" title="Custom color">${extra}</span></div>`;
    const nSlots=Math.max(P.cols*P.rows,ART.length),cw=Math.max(16,Math.min(40,Math.floor((316-(P.cols-1)*4)/P.cols)));
-   const slots=Array.from({length:Math.ceil(nSlots/P.cols)*P.cols},(_,i)=>{const a=ART[i];return `<button class="slot${i>=P.cols*P.rows?' spare':''}${a?'':' empty'}" data-slot="${i}" aria-pressed="${artSel===i}" title="${i>=P.cols*P.rows?'Spare, not on the wall':'Card '+(i+1)}${a&&a.name?': '+esc(a.name):''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a?`background-image:url('${a.url}')`:''}"></button>`}).join('');
+   const slots=Array.from({length:Math.ceil(nSlots/P.cols)*P.cols},(_,i)=>{const a=ART[i];return `<button class="slot${i>=P.cols*P.rows?' spare':''}${a?'':' empty'}${a&&a.holo?' holo':''}" data-slot="${i}" aria-pressed="${artSel===i}" title="${i>=P.cols*P.rows?'Spare, not on the wall':'Card '+(i+1)}${a&&a.name?': '+esc(a.name):''}${a&&a.rarity?' ('+esc(a.rarity)+')':''}${a&&a.holo?(a.holo==='full'?', full holo':', holo art'):''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a?`background-image:url('${a.url}')`:''}"></button>`}).join('');
    const S=artSearch;
    const res=S.items.length?`<div class="results">${S.items.map((c,i)=>`<button data-pick="${i}" title="${esc(c.name)} · ${esc(c.id)}"><img loading="lazy" alt="${esc(c.name)}" src="${esc(c.image)}/low.webp"></button>`).join('')}</div>${S.more?'<button class="ubtn" id="artMore" style="justify-self:start">More results</button>':''}`:'';
    const adv=advKinds().map(([k,l])=>crow('cp_'+k,l,'Color for the '+l,colorOf(k),P.cp[k]?`<button class="mini" data-cpclear="${k}" title="Back to the ${BASE_OF[k]==='colBody'?'body':'frame'} color">×</button>`:'')).join('');
    const filled=ART.filter(Boolean).length,sel=artSel>=0&&ART[artSel];
    return `<div class="sec${open?'':' closed'}">${head}
-    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?'<button class="ubtn" id="artDel">Remove</button>':''}${filled?'<button class="ubtn" id="artClear">Clear</button>':''}</div></div>
+    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?`<button class="ubtn" id="artHolo" title="Holo effect for this card: off, art window, or full card">Holo: ${sel.holo==='full'?'Full':sel.holo==='window'?'Art':'Off'}</button><button class="ubtn" id="artDel">Remove</button>`:''}${filled?'<button class="ubtn" id="artClear">Clear</button>':''}</div></div>
     <form class="srch" id="artForm"><input id="artQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards by name"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
     ${res}${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
     ${filled||S.items.length?`<div class="slots" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div><p class="note">Drag to rearrange, or tap one card then another to swap.${artNote?' '+artNote:''}</p>`:`<p class="note">Add images, search above, or drop images on the model. They stay on this device.</p>`}
@@ -529,6 +539,7 @@ ctl.addEventListener('click',e=>{
  const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(artSel<0){if(ART[i]){artSel=i;renderControls()}}else if(artSel===i){artSel=-1;renderControls()}else{const j=artSel;artSel=-1;swapArt(j,i)}return}
  const pk=e.target.closest('[data-pick]');if(pk){pickCard(+pk.dataset.pick);return}
  if(e.target.id==='artMore'){searchCards(artSearch.q,artSearch.page+1);return}
+ if(e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;saveArt();renderControls();repaint()}return}
  if(e.target.id==='artDel'){if(artSel>=0)dropArt(artSel);return}
  if(e.target.id==='artClear'){clearArt();return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();repaint();return}
@@ -865,12 +876,27 @@ function repaint(){renderParked();if(model&&!model.error)populate(model,model.p)
 let model=null,demo={},bbox=null,camMode='angle';
 function disposeRoot(){root.traverse(o=>{if(o.geometry&&!o.isLineSegments){o.geometry.userData.edges?.dispose();o.geometry.dispose()}});scene.remove(root);root=new THREE.Group();scene.add(root)}
 // a card in the preview: the card face, and over it a clear sleeve (glossy or matte) unless the finish is none
+// iridescent layer: rainbow bands and sparkle that shift with the view angle; additive so it only adds light
+const HOLO_VS=`varying vec2 vUv;varying vec3 vW;varying vec3 vN;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
+const HOLO_FS=`uniform vec3 camPos;uniform vec4 win;uniform float full;uniform float strength;varying vec2 vUv;varying vec3 vW;varying vec3 vN;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec3 V=normalize(camPos-vW);vec3 N=normalize(vN);vec3 T=V-N*dot(V,N);
+ float t=(vUv.x*.8+vUv.y*1.25)*1.6+T.x*2.6+T.y*1.8;
+ vec3 rb=.5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));
+ float bands=.65+.35*sin((vUv.x-vUv.y)*30.+T.x*14.-T.y*9.);
+ vec2 g=floor(vUv*vec2(140.,190.));float s=h(g);float sp=step(.982,s)*pow(.5+.5*sin(T.x*38.+T.y*27.+s*60.),6.);
+ float glare=pow(max(0.,1.-length(vUv-vec2(.5)-T.xy*.9)*1.25),2.5);
+ float m=1.;if(full<.5){vec2 a=smoothstep(win.xy,win.xy+.012,vUv)*(1.-smoothstep(win.zw-.012,win.zw,vUv));m=a.x*a.y;}
+ gl_FragColor=vec4((rb*bands*.24+sp*.85+glare*.2*rb)*strength*m,1.);}`;
+const holoMat=kind=>{MAT['holo_'+kind]=MAT['holo_'+kind]||new THREE.ShaderMaterial({vertexShader:HOLO_VS,fragmentShader:HOLO_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ uniforms:{camPos:{value:cam.position},win:{value:new THREE.Vector4(.085,.475,.915,.885)},full:{value:kind==='full'?1:0},strength:{value:1}}});return MAT['holo_'+kind]};
 function makeCard(p,face,art){
  const fin=P.finish,sleeved=fin!=='none',W=p.cardW,H=p.cardH,T=p.sleeve;
  const card=new THREE.Mesh(new THREE.BoxGeometry(W,H,T),sleeved?[MAT.card,MAT.card,MAT.card,MAT.card,MAT.sleeveEdge,MAT.card]:[MAT.card,MAT.card,MAT.card,MAT.card,face,MAT.card]);
  card.receiveShadow=true;
  if(sleeved){const inset=Math.min(1.5,W*0.03),pl=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),face);pl.position.z=T/2+0.02;pl.receiveShadow=true;card.add(pl);
   const sl=new THREE.Mesh(new THREE.PlaneGeometry(W,H),fin==='glossy'?MAT.gloss:MAT.matte);sl.position.z=T/2+0.06;sl.renderOrder=2;card.add(sl)}
+ if(art&&art.holo){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(rot?'full':art.holo));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
  return card}
 function populate(M,p){
  disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);

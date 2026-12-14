@@ -22,14 +22,16 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 - Hidden grip pockets under the lips, so the front stays clean.
 - Splits the wall into pieces that fit the bed, joined with bowtie keys on the back. Keyhole hangers for #6 screws.
 - Optional flat border (a mat-like band) and an outer frame that locks into the edge key slots, with width, height and bevel settings.
-- Key fit presets (snug 0.15, tight 0.20, custom) and a **Joint fit test** print for checking new filament.
+- Key fit presets (snug 0.15, tight 0.20, custom) and a Snap catch setting for snap-on fronts, with a **Fit tests** print (bowtie key sizes and five snap-on pairs) for checking new filament.
+- Engraved matching codes on the back of each outer frame strip and its socket on the grid (T1, B2, L1, R2…), so scrambled pieces go back in the right place.
 - Fit checks that flag problems before you download.
 
 **Preview**
 - Live 3D model with a loading animation, front, angle and side views.
-- Card art: upload images, drop them on the model, or search Pokémon cards (via the free TCGdex API). Drag cards between slots, onto the model, or off to the side, where they stay as small set-aside cards for planning.
+- Card art: upload images, drop them on the model, or search Pokémon cards (via the free TCGdex API). Drag cards between slots and onto the model. Replaced or removed cards go to a bench (in the preview and the panel), and cards dropped anywhere else on the stage stay there as small set-aside cards for planning.
+- Holo cards (off by default): nine foil patterns based on real cards, picked automatically from rarity and era or set per card.
 - Filament colors for body and frame, with per-part overrides.
-- Glossy, matte or no sleeves. Hang on a wall (with shadows) or float, with any wall or backdrop color.
+- Glossy, matte or no sleeves. Six lighting presets (studio, gallery spotlight, daylight window, warm lamp, picture light, flat). Hang on a wall (with shadows) or float, with any wall or backdrop color.
 
 **Saving**
 - Save whole frames (settings, colors and art) or presets (settings only) in your browser.
@@ -49,7 +51,8 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 | `index.html` | The built single-file app |
 | `tests/` | Playwright checks for the UI, downloads, card search, drag and drop, scene and saving |
 | `tools/` | Python printability checks: layer-by-layer scan for floating islands, cantilevers and bridges |
-| `prints/` | Bowtie key fit test, joint fit test and the original test modules |
+| `prints/` | Bowtie key fit test, fit tests (keys and snap-on) and the original test modules |
+| `FABLE_BRIEF.md` | Project brief for a design and usability review |
 | `concepts/` | Early mechanism concept sheets |
 
 ## Build and test

@@ -1,6 +1,6 @@
 # Card frame builder: handoff
 
-Dec 14, 2026, updated after the third session, which built F2, E1, M1, thumbnails and the collection wall. Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
+Dec 14, 2026, updated after the fourth session, which added the Binder (card catalogue). Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
 
 ## Where things are
 
@@ -64,6 +64,15 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
 - **Readout:** wall size, pieces, plates, grams of PLA, and cost at $17.50 per kg (`PLA_PER_KG`).
 - **Checks that fix (F2):** a check that names a setting carries its id and, when there is one, the value that clears it (several gap checks combine into one value). Failing checks get a button in the Checks tab, and the first red one gets a button beside the flag in the readout. A button sets the value (with Undo) or opens the right tab and focuses the control. Controls named by a check get a red or amber dot, and red ones show the message underneath.
 - **Collection wall:** a Collection view (top bar) shows every saved frame in 3D at true scale on one wall, built from its saved settings, colors, sleeves and art (holo is off there). Drag frames; they snap to other frames' edges and centres, to the wall edges, and to an even gap (Alt drags without snapping). Wall width, height, color and gap are set in the bar along the top; Arrange lays frames out in rows; Fit reframes; wheel zooms and dragging the wall pans; a Frames list hides frames. Totals show footprint in mm and inches, grams and cost. Layout is kept in localStorage `cardframe.collection` (positions in mm from the wall's bottom-left).
+- **Binder (card catalogue):** a Binder view (top bar) for favorite, owned and wanted cards. It hides the settings panel and fills the stage.
+  - Add: search TCGdex in the Add cards panel and mark results with one click (star, check, heart); set, number and rarity fill in from TCGdex afterwards. Add your own images too (they go to Owned).
+  - Browse: Grid or Pages (nine-pocket binder pages, two to a spread, with a page turn); filter by All, Favorites, Owned, Wanted, Not on a wall; search across name, set, rarity, tags and notes; sort by recent, name, set and number, or rarity. Cards tilt and shine under the pointer; holo rarities get a rainbow sheen.
+  - Details drawer: list toggles, Got it (wanted to owned, with confetti), copies, condition, kept in, paid, tags, notes, Put on the wall, where the card sits on saved walls, previous and next.
+  - Bulk: Shift-click to select, then mark, tag or remove together.
+  - Keyboard: / filter, F O W toggle lists, G got it, Enter details, Delete remove, arrows move, Esc closes, Ctrl or Cmd+Z undoes binder changes (its own history).
+  - Export as JSON (with own images) or CSV; Import merges and keeps the newer version of each card.
+  - In the builder's Cards tab, From binder shows Owned, Favorites or Wanted cards to click or drag onto the wall.
+  - Data: IndexedDB store `cards` (keyPath `uid`), version 3 of the `cardframe` database. Sync-ready by four rules: random uids, `updated` on every change, soft deletes (`deleted` set, never erased), and only the `CAT` module touches storage. `CAT.merge(records)` already does newest-wins merging, which is what a sync would call. Images the binder uses are kept by the image clean-up.
 - **Phone (M1):** under 820 px wide: a one-row top bar with a view menu, camera and Play buttons on the canvas, the readout folded into one line that opens on tap, the panel tabs in a bar at the bottom, and Download inside the Print tab.
 - **Look and scene:**
   - Body and frame filament colors with per-part overrides.
@@ -108,7 +117,7 @@ Built in session 3: F2, E1, M1, S4 (thumbnails only; rename in place and duplica
 Still open from the review: L2, L5, L6, C4, C5, C8, D2 to D5 (D4 dimension lines is approved), E2, E3, E5 (the rest), E6, the rest of S4, F3, F5, M2, M3, A2 to A4.
 
 Cameron's own ideas for later:
-- **Card catalogue (the next big step):** catalogue favourite cards, cards he owns and cards he wants. It will need a real data model (card id from TCGdex, set, number, rarity, condition, quantity, sleeve or toploader, which frame and slot it sits in, notes, tags for favourite, owned and wanted). For one device, IndexedDB in the page is enough and stays inside the single-file rule. Syncing between devices or sharing a want list needs a hosted database (for example Supabase, which Cameron has used for LoL Jeopardy), which would be the first outside service; ask before adding one. Natural links: add a catalogued card to a frame slot, show which owned cards are not framed yet, and fill the want list from search.
+- **Card catalogue:** built as the Binder (session 4, see below). Next for it: a hosted database for syncing between devices (Supabase is the likely pick); ask before adding it.
 
 ## Session history, briefly
 
@@ -123,3 +132,4 @@ Cameron's own ideas for later:
 9. **Late fixes:** the snap-on redesign and fit tests, and the engraved matching codes (now one layer deep).
 10. **Review build (session 2):** saved the pre-review build to `v1-pre-review`, merged the review, built its top five and the three bugs, added the PLA cost. Print files checked identical to v1 with `parity.js`.
 11. **Second round (session 3):** F2, E1, M1, S4 thumbnails and the collection wall. The 3D frame construction was factored into `frameGroup()` so the collection can build any saved frame with its own materials.
+12. **Binder (session 4):** the card catalogue, local first and sync-ready. The 3D view now stops rendering while it is hidden.

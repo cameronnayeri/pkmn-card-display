@@ -32,6 +32,9 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 - Undo and redo for every change (Ctrl or Cmd+Z, Shift+Z or Y), with Undo also offered in the status line after anything destructive.
 - The open wall is a named frame. The name in the top bar shows Saved or Edited; Ctrl or Cmd+S saves over it, and the menu behind the name holds Save as new, presets, defaults, Reset, Export and Import.
 
+**Binder**
+- A catalogue of your favorite, owned and wanted cards: search Pokémon cards and mark them with one click, or add your own scans. Grid or nine-pocket binder pages, filters, tags, notes, condition, copies and price paid. Mark a wanted card Got it when you find it. Put any card on the wall from its details, or pick binder cards in the builder's Cards tab. Export to JSON or a spreadsheet; import merges.
+
 **Collection**
 - A Collection view shows every saved frame in 3D at true scale on one wall. Drag frames around; they snap to each other's edges and to an even gap. Set the wall's size and color, and see the total footprint, PLA and cost.
 

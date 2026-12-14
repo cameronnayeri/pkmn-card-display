@@ -247,6 +247,129 @@ details summary:hover{color:var(--ink)}
 .sv{grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
 .sv>span.svt{display:grid;min-width:0}
 
+/* binder */
+#app.binder{grid-template-columns:minmax(0,1fr)}
+#app.binder #panel,#app.binder #read,#app.binder #demoRow,#app.binder #vbench{display:none!important}
+#app.binder #stage{grid-template-rows:auto minmax(0,1fr)}
+#binder{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg)}
+.btool{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px max(20px,env(safe-area-inset-right,0px)) 12px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.btool #bq{width:220px;height:30px;border:1px solid var(--line2);border-radius:6px;padding:0 10px;font-size:13px}
+.btool #bq:focus{outline:0;border-color:var(--ink)}
+.btool select{width:auto;height:30px}
+.btool .seg button{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0 9px;flex:0 0 auto}
+.btool .seg svg,.bbulk svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.btool [data-bfil=fav][aria-pressed=true] svg{fill:#ffd56b;stroke:#ffd56b}.btool [data-bfil=want][aria-pressed=true] svg{fill:#ff8fa3;stroke:#ff8fa3}.btool [data-bfil=own][aria-pressed=true] svg{stroke:#6bffb5}
+.bn{font-variant-numeric:tabular-nums;color:var(--faint);font-size:12px}
+.btool .seg button[aria-pressed=true] .bn{color:var(--mute)}
+.btool .ubtn.pri{margin-left:auto}
+.bmore{position:relative}
+.bmore summary{height:30px;display:grid;place-items:center;padding:0 10px;border:1px solid var(--line2);border-radius:6px;font-size:13px}
+.bmore summary::before{display:none}
+.bmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;width:260px;display:grid;gap:6px;padding:12px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:0 12px 30px #0009}
+.bbody{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+#binder.adding .bbody{grid-template-columns:minmax(0,1fr) 360px}
+.bmain{overflow:auto;min-height:0;padding:16px max(20px,env(safe-area-inset-right,0px)) 40px max(20px,env(safe-area-inset-left,0px));scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.bstats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--mute);margin:0 0 16px}
+.bstats b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.bbulk{position:sticky;top:-16px;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;margin:-6px 0 10px;background:var(--bg);font-size:13px}
+.bbulk b{font-weight:500;margin-right:6px}
+.bbulk .ubtn{gap:5px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px 18px}
+.bcard{position:relative;display:grid;gap:8px;outline:none;cursor:pointer;animation:bin .32s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0)*18ms)}
+@keyframes bin{from{opacity:0;transform:translateY(8px)}}
+.bart{position:relative;display:block;aspect-ratio:63/88;border-radius:4.5% / 3.2%;background:var(--hover);box-shadow:0 1px 0 #fff1 inset,0 6px 18px #0006;transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .25s ease,box-shadow .25s ease;overflow:hidden}
+.bart.tilt{transition:transform .06s linear;box-shadow:0 14px 30px #000a}
+.bcard:focus-visible .bart{outline:1px solid var(--ink);outline-offset:3px}
+.bcard.sel .bart{outline:2px solid var(--ink);outline-offset:3px}
+.bimg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bph{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:10px;font-size:12px;color:var(--mute);line-height:1.3}
+.bph small{color:var(--faint);font-size:11px}
+.bshine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#ffffff40,transparent 45%)}
+.bart.tilt .bshine{opacity:1}
+.bcard.shiny .bart.tilt .bshine{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#ffffff55,transparent 40%),linear-gradient(115deg,transparent 20%,#ff6b6b33 35%,#ffd56b33 42%,#6bffb533 50%,#6bc6ff33 58%,#c66bff33 66%,transparent 80%);background-size:100% 100%,240% 240%;background-position:center,calc(var(--mx,50%) * 1.2) calc(var(--my,50%) * 1.2);mix-blend-mode:screen}
+.bbadges{position:absolute;left:6px;top:6px;display:flex;gap:4px}
+.bb{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#000b;color:#fff;font:600 11px/1 var(--f);font-style:normal;backdrop-filter:blur(4px)}
+.bb svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.bb.fav{color:#ffd56b}.bb.fav svg{fill:#ffd56b}.bb.want{color:#ff8fa3}.bb.want svg{fill:#ff8fa3}.bb.own{color:#6bffb5}
+.bquick{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:22px 6px 8px;background:linear-gradient(transparent,#000c);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+.bcard:hover .bquick,.bcard:focus-within .bquick,.bquick.show{opacity:1;transform:none}
+.bquick button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0009;border:1px solid #ffffff2e;color:#fff;transition:transform .12s}
+.bquick button:hover{transform:scale(1.1);background:#000c}
+.bquick button svg,.bpill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.bquick [data-bq=fav][aria-pressed=true],.bquick [data-bra=fav][aria-pressed=true]{color:#ffd56b}.bquick [aria-pressed=true][data-bq=fav] svg,.bquick [aria-pressed=true][data-bra=fav] svg{fill:#ffd56b}
+.bquick [data-bq=own][aria-pressed=true],.bquick [data-bra=own][aria-pressed=true]{color:#6bffb5;border-color:#6bffb588}
+.bquick [data-bq=want][aria-pressed=true],.bquick [data-bra=want][aria-pressed=true]{color:#ff8fa3}.bquick [aria-pressed=true][data-bq=want] svg,.bquick [aria-pressed=true][data-bra=want] svg{fill:#ff8fa3}
+.bquick .got{width:auto;padding:0 10px;border-radius:16px;font-size:12px;font-weight:500;background:#ffd56b;color:#161616;border:0}
+.bname{display:grid;gap:1px;min-width:0}
+.bname b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bname span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop{animation:pop .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+.conf{position:fixed;z-index:200;width:7px;height:10px;border-radius:2px;pointer-events:none;animation:conf .95s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes conf{to{transform:translate(var(--dx),calc(var(--dy) + 120px)) rotate(var(--r));opacity:0}}
+.bempty{display:grid;justify-items:center;gap:10px;text-align:center;padding:12vh 20px;color:var(--mute)}
+.bempty h3{margin:10px 0 0;color:var(--ink);font-weight:500;font-size:17px}
+.bempty p{margin:0;max-width:360px}
+.bstack{position:relative;width:84px;height:110px}
+.bstack i{position:absolute;inset:0;border-radius:6px;border:1px solid var(--line2);background:var(--hover)}
+.bstack i:nth-child(1){transform:rotate(-12deg) translateX(-14px)}.bstack i:nth-child(3){transform:rotate(12deg) translateX(14px)}
+.bnone{padding:40px 0}
+/* binder pages: nine-pocket pages, two to a spread */
+.spread{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;max-width:min(1080px,calc((100vh - 250px) * 1.42));margin:0 auto;perspective:1600px}
+.bpage{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;border-radius:8px;background:linear-gradient(#1a1a1c,#151517);border:1px solid var(--line2);box-shadow:0 18px 40px #0008}
+.pocket{position:relative;padding:5px;border-radius:5px;background:#ffffff08;box-shadow:inset 0 0 0 1px #ffffff12}
+.pocket::after{content:"";position:absolute;inset:0;border-radius:5px;pointer-events:none;background:linear-gradient(160deg,#ffffff14,transparent 30%)}
+.pocket.empty{aspect-ratio:63/88}
+.pocket .bcard{gap:0}
+.pocket .bname{display:none}
+.pocket .bquick button{width:26px;height:26px}
+.pocket .bquick button svg{width:13px;height:13px}
+.bpnav{display:flex;justify-content:center;align-items:center;gap:14px;margin:22px 0 0;font-size:13px;color:var(--mute)}
+.spread.flipN{animation:flipN .38s ease}.spread.flipP{animation:flipP .38s ease}
+@keyframes flipN{from{transform:rotateY(-14deg) translateX(30px);opacity:.3}}
+@keyframes flipP{from{transform:rotateY(14deg) translateX(-30px);opacity:.3}}
+/* adding cards */
+.badd{overflow:auto;min-height:0;border-left:1px solid var(--line);padding:14px 18px 30px;display:grid;gap:12px;align-content:start;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.baddh{display:flex;justify-content:space-between;align-items:center}
+.baddh b{font-weight:500}
+.bres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.bresc{position:relative;display:grid;gap:4px}
+.bresc .bimg,.bresc .bph{position:relative;aspect-ratio:63/88;border-radius:4px;background-color:var(--hover)}
+.bresc .bph{display:none}
+.bresc .bquick{position:absolute;top:auto;bottom:22px;padding:16px 2px 6px;gap:4px;border-radius:0 0 4px 4px}
+.bresc .bquick button{width:28px;height:28px}
+.bresc small{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bown{display:grid;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+/* card details */
+.bdet{position:absolute;top:0;right:0;bottom:0;z-index:15;width:min(420px,100%);overflow:auto;background:var(--bg);border-left:1px solid var(--line2);box-shadow:-20px 0 40px #0007;padding:14px 20px 30px;display:grid;gap:12px;align-content:start;animation:slidein .22s ease;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+@keyframes slidein{from{transform:translateX(30px);opacity:0}}
+.bdh{display:flex;align-items:center;gap:6px}
+.bdh .note{flex:1}
+.bdh .mini{width:28px;height:28px;font-size:15px}
+.bdart{width:min(260px,70%);justify-self:center;cursor:default;animation:none}
+.bdname{font:500 18px/1.3 var(--f);border:1px solid transparent;border-radius:6px;padding:2px 6px;margin:0 -6px}
+.bdname:hover{border-color:var(--line2)}.bdname:focus{outline:0;border-color:var(--ink)}
+.bdl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bpill{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border:1px solid var(--line2);border-radius:18px;font-size:13px;color:var(--mute)}
+.bpill:hover{color:var(--ink);background:var(--hover)}
+.bpill.fav[aria-pressed=true]{color:#161616;background:#ffd56b;border-color:#ffd56b}.bpill.fav[aria-pressed=true] svg{fill:#161616}
+.bpill.own[aria-pressed=true]{color:#161616;background:#6bffb5;border-color:#6bffb5}
+.bpill.want[aria-pressed=true]{color:#161616;background:#ff8fa3;border-color:#ff8fa3}.bpill.want[aria-pressed=true] svg{fill:#161616}
+.bgotbig{height:38px;justify-content:center;background:#ffd56b!important;border-color:#ffd56b!important;color:#161616!important}
+.bdf{display:grid;gap:8px}
+.bdf textarea{height:auto;min-height:70px;padding:8px;resize:vertical;font:inherit;font-size:13px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper b{min-width:22px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.stepper .mini{width:28px;height:28px;border:1px solid var(--line2);border-radius:6px;font-size:16px}
+/* the builder's pick-from-binder strip */
+.bpick{display:grid;gap:6px}
+.bpstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.bpc{flex:none;width:44px;aspect-ratio:63/88;border-radius:3px;border:1px solid var(--line2);background-size:cover;background-position:center;background-color:var(--hover);cursor:grab;touch-action:none;display:grid;place-items:center;overflow:hidden}
+.bpc span{font-size:8px;color:var(--mute);padding:2px;text-align:center;line-height:1.1}
+.bpc:hover{outline:1px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.bcard,.bdet,.spread.flipN,.spread.flipP{animation:none}.bart,.bart.tilt{transform:none;transition:none}}
+@media (pointer:coarse){.bquick{opacity:1;transform:none}}
+
 /* set-aside cards and dragging */
 #parked{position:absolute;inset:0;pointer-events:none;z-index:3}
 .pk{position:absolute;width:38px;aspect-ratio:66/91;transform:translate(-50%,-50%);background-size:cover;background-position:center;border:1px solid var(--line2);border-radius:3px;pointer-events:auto;cursor:grab;box-shadow:0 4px 12px #0009;touch-action:none}
@@ -318,6 +441,21 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
   #collBar{top:8px;gap:6px}
   #collBar .val{width:56px}
   #say{bottom:52px}
+  #app.binder #stage{height:calc(100dvh - env(safe-area-inset-top,0px))}
+  #app.binder #ptabwrap{display:none}
+  body:has(#app.binder){padding-bottom:0}
+  .btool{padding:8px 12px;gap:6px}
+  .btool #bq{width:100%;order:-1}
+  .btool #bfil{width:100%;overflow-x:auto;scrollbar-width:none}
+  .btool select{flex:1 1 auto}
+  .bmore summary{padding:0 8px}
+  .btool .ubtn.pri{margin-left:0}
+  #binder.adding .bbody{grid-template-columns:minmax(0,1fr)}
+  #binder.adding .bmain{display:none}
+  .badd{border-left:0}
+  .bgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
+  .bmain{padding:12px 12px 30px}
+  .bdet{width:100%}
 }
 </style>
 
@@ -335,6 +473,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
         <button id="tabParts" aria-pressed="false">Parts</button>
         <button id="tabChecks" aria-pressed="false">Checks</button>
         <button id="tabColl" aria-pressed="false" title="Every saved frame on one wall">Collection</button>
+        <button id="tabBinder" aria-pressed="false" title="Your favorite, owned and wanted cards">Binder</button>
         <span class="navgap"></span>
         <span id="cams" style="display:contents">
           <button data-cam="front" aria-pressed="false">Front</button>
@@ -342,7 +481,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
           <button data-cam="side" aria-pressed="false">Side</button>
         </span>
       </nav>
-      <select id="viewSel" aria-label="View"><option value="3d">Model</option><option value="plates">Plates</option><option value="parts">Parts</option><option value="checks">Checks</option><option value="coll">Collection</option></select>
+      <select id="viewSel" aria-label="View"><option value="3d">Model</option><option value="plates">Plates</option><option value="parts">Parts</option><option value="checks">Checks</option><option value="coll">Collection</option><option value="binder">Binder</option></select>
       <div id="savedMenu" role="dialog" aria-label="Saved frames and presets" hidden></div>
     </header>
     <div id="area">
@@ -358,6 +497,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
         <section><h2>Wall map</h2><div id="wallmap" class="wallmap"></div></section>
         <section><h2>How it goes together</h2><ol class="steps" id="steps"></ol></section>
       </div></div>
+      <div class="pane" id="binder" hidden></div>
       <div class="pane" id="checksPane" hidden><div class="info plain">
         <section><h2>Fit checks</h2><ul class="checks" id="checks"></ul></section>
       </div></div>
@@ -446,9 +586,10 @@ function say(msg,undoable){clearTimeout(sayT);sayTxt.textContent=msg||'';sayFn=u
 sayBtn.addEventListener('click',()=>{const f=sayFn;sayFn=null;sayBtn.hidden=true;if(f)f()});
 
 // ---- IndexedDB: saved frames and presets, and the card images
-const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('cardframe',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('saved'))db.createObjectStore('saved',{keyPath:'id'});if(!db.objectStoreNames.contains('images'))db.createObjectStore('images',{keyPath:'h'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('cardframe',3);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('saved'))db.createObjectStore('saved',{keyPath:'id'});if(!db.objectStoreNames.contains('images'))db.createObjectStore('images',{keyPath:'h'});if(!db.objectStoreNames.contains('cards'))db.createObjectStore('cards',{keyPath:'uid'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
  const run=async(store,mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
  return {all:()=>run('saved','readonly',st=>st.getAll()),put:o=>run('saved','readwrite',st=>st.put(o)),del:id=>run('saved','readwrite',st=>st.delete(id)),
+  cards:{all:()=>run('cards','readonly',st=>st.getAll()),put:o=>run('cards','readwrite',st=>st.put(o))},
   img:{get:h=>run('images','readonly',st=>st.get(h)),put:o=>run('images','readwrite',st=>st.put(o)),keys:()=>run('images','readonly',st=>st.getAllKeys()),del:hs=>run('images','readwrite',st=>{hs.forEach(h=>st.delete(h))})}}})();
 const IMGS=new Map();   // image id -> image, for images already in memory
 let imgWarned=false;
@@ -602,7 +743,7 @@ async function importSaved(file){try{const js=JSON.parse(await file.text());if(!
   if(js.mydefault&&typeof js.mydefault==='object'&&!MYDEF){MYDEF=cleanSettings(js.mydefault);try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF))}catch(e){}}
   await loadSaved();say(`Imported ${n} saved item${n===1?'':'s'}.`)}catch(e){await loadSaved();say('That file is not a card frame export.')}}
 // images no frame, bench or wall uses any more; only at startup, before this session has an undo history to keep
-async function gcImages(){if(!savedOK)return;try{const keep=new Set(IMGS.keys()),add=a=>a&&a.img&&keep.add(a.img);[...ART,...BENCH,...PARK].forEach(add);for(const o of SAVED)[...(o.art||[]),...(o.bench||[]),...(o.park||[])].forEach(add);
+async function gcImages(){if(!savedOK||CAT.failed)return;try{const keep=new Set(IMGS.keys()),add=a=>a&&a.img&&keep.add(a.img);[...ART,...BENCH,...PARK].forEach(add);CAT.everything().forEach(add);for(const o of SAVED)[...(o.art||[]),...(o.bench||[]),...(o.park||[])].forEach(add);
  const old=((await IDB.img.keys())||[]).filter(h=>!keep.has(h));if(old.length)await IDB.img.del(old)}catch(e){}}
 
 // ---- the saved menu, opened from the frame name in the top bar
@@ -741,7 +882,7 @@ function secInfo(g){
  return ''}
 // the control with focus, as a selector that finds it again after the panel is redrawn
 function focusKey(root){const el=document.activeElement;if(!el||!root.contains(el)||el===root)return null;if(el.id)return '#'+CSS.escape(el.id);
- for(const a of ['data-mech','data-slot','data-pick','data-sec','data-cpclear','data-load','data-del'])if(el.hasAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;
+ for(const a of ['data-mech','data-slot','data-pick','data-sec','data-cpclear','data-load','data-del','data-buid','data-bfil','data-bview','data-bdl','data-bpick','data-bpk','data-bnav'])if(el.hasAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;
  if(el.dataset.seg)return `[data-seg="${CSS.escape(el.dataset.seg)}"][data-v="${CSS.escape(el.dataset.v)}"]`;
  if(el.dataset.col)return `[data-col="${CSS.escape(el.dataset.col)}"][data-target="${CSS.escape(el.dataset.target)}"]`;return null}
 function setTab(t){if(!PTABS.some(x=>x[0]===t))return;if(t===PTAB)return;scrollMem[PTAB]=ctl.scrollTop;PTAB=t;try{localStorage.setItem('cardframe.ptab',t)}catch(e){}
@@ -791,6 +932,7 @@ function renderControls(){
     <div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${filled?'<button class="ubtn" id="artClear" title="Move every card on the wall to the bench">Clear wall</button>':''}</div>
     <form class="srch" id="artForm"><input id="artQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards by name"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
     ${res}${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
+    ${binderPickHTML()}
     <div class="slots" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div>
     ${insp}
     <p class="note">${swapArm>=0?'Click the card to swap with. Esc cancels.':'Click a card to edit it. Drag to rearrange. Images stay on this device.'}</p></div>`}
@@ -863,10 +1005,12 @@ ctl.addEventListener('click',e=>{
  if(e.target.id==='artClear'){clearArt();return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();restyle();return}
  if(e.target.id==='fitTest'){runFitTests(e.target);return}
+ const bpk=e.target.closest('[data-bpk]');if(bpk){BIND.pick=bpk.dataset.bpk;saveBindPrefs();renderControls();return}
+ const bpc=e.target.closest('[data-bpick]');if(bpc){binderToWall(bpc.dataset.bpick);return}
  if(e.target.id==='export2'){document.getElementById('export').click();return}
 });
 // keyboard: undo and redo, save, panel tabs, and Esc to close or deselect
-document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName,mod=e.ctrlKey||e.metaKey,k=e.key.length===1?e.key.toLowerCase():e.key;
+document.addEventListener('keydown',e=>{if(typeof VIEW!=='undefined'&&VIEW==='binder'&&binderKey(e))return;const t=e.target,tag=t&&t.tagName,mod=e.ctrlKey||e.metaKey,k=e.key.length===1?e.key.toLowerCase():e.key;
  const typing=t&&((tag==='INPUT'&&!['checkbox','range','color','file','button','radio'].includes(t.type))||tag==='TEXTAREA'||tag==='SELECT'||t.isContentEditable);
  if(mod&&!e.altKey&&k==='s'){e.preventDefault();saveEntry('frame');return}
  if(e.key==='Escape'){if(!menuEl.hidden){closeMenu();openBtn.focus();return}if(drag)return;if(swapArm>=0){swapArm=-1;renderControls();return}if(artSel>=0&&!typing){select(-1);return}return}
@@ -1408,7 +1552,7 @@ try{const o=JSON.parse(localStorage.getItem(COLL_KEY)||'null');if(o&&typeof o===
  if(+o.wallW>=200&&+o.wallW<=20000)L.wallW=+o.wallW;if(+o.wallH>=200&&+o.wallH<=20000)L.wallH=+o.wallH;if(/^#[0-9a-f]{6}$/i.test(o.bg||''))L.bg=o.bg;if(+o.gap>=0&&+o.gap<=1000)L.gap=+o.gap;
  if(o.pos&&typeof o.pos==='object')for(const [k,v] of Object.entries(o.pos))if(v&&isFinite(+v.x)&&isFinite(+v.y))L.pos[k]={x:+v.x,y:+v.y};if(Array.isArray(o.hide))L.hide=o.hide.filter(x=>typeof x==='string')}}catch(e){}
 const saveColl=()=>{try{localStorage.setItem(COLL_KEY,JSON.stringify(coll.L))}catch(e){}};
-(function loop(){if(!renderer)return;requestAnimationFrame(loop);if(coll.on){renderer.render(coll.scene,coll.cam);return}orbit.update();renderer.render(scene,cam)})();
+(function loop(){if(!renderer)return;requestAnimationFrame(loop);if(view.hidden)return;if(coll.on){renderer.render(coll.scene,coll.cam);return}orbit.update();renderer.render(scene,cam)})();
 const camClick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;camMode=b.dataset.cam;document.querySelectorAll('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cam===camMode));frameCam()};
 document.getElementById('cams').addEventListener('click',camClick);document.getElementById('camsOver').addEventListener('click',e=>{if(e.target.id==='playOver'){playBtn.click();e.target.setAttribute('aria-pressed',!!playing);e.target.textContent=playing?'Stop':'Play';return}camClick(e)});
 document.getElementById('viewSel').addEventListener('change',e=>tab(e.target.value));
@@ -1628,9 +1772,9 @@ async function runFitTests(fitBtn){
 }
 
 /* ---------------- tabs + build loop ---------------- */
-const PANES={'3d':['tab3d','view'],plates:['tabPlates','plates'],parts:['tabParts','partsPane'],checks:['tabChecks','checksPane'],coll:['tabColl','view']};let VIEW='3d';
+const PANES={'3d':['tab3d','view'],plates:['tabPlates','plates'],parts:['tabParts','partsPane'],checks:['tabChecks','checksPane'],coll:['tabColl','view'],binder:['tabBinder','binder']};let VIEW='3d';
 function tab(which){const was=VIEW;VIEW=which;const show=PANES[which][1];for(const [k,[b,p]] of Object.entries(PANES)){document.getElementById(b).setAttribute('aria-pressed',k===which);document.getElementById(p).hidden=p!==show}
- document.getElementById('stage').classList.toggle('coll',which==='coll');if(which==='coll'&&was!=='coll'){collEnter()}else if(which!=='coll'&&was==='coll')collExit();const vs=document.getElementById('viewSel');if(vs)vs.value=which;
+ document.getElementById('stage').classList.toggle('coll',which==='coll');document.getElementById('app').classList.toggle('binder',which==='binder');if(which==='binder'){renderBinder()}else if(was==='binder'){BIND.det=null;renderBDet()}if(which==='coll'&&was!=='coll'){collEnter()}else if(which!=='coll'&&was==='coll')collExit();const vs=document.getElementById('viewSel');if(vs)vs.value=which;
  const is3=which==='3d';document.querySelectorAll('#cams button').forEach(x=>x.hidden=!is3);document.getElementById('demoRow').style.visibility=is3?'visible':'hidden';if(is3)resize();refreshViews()}
 for(const [k,[b]] of Object.entries(PANES))document.getElementById(b).onclick=()=>tab(k);
 document.getElementById('flag').onclick=()=>tab('checks');
@@ -1684,6 +1828,7 @@ let drag=null,eatClick=false;const ghost=document.createElement('div');ghost.id=
 function sourceAt(e){
  const t=e.target;if(!t.closest)return null;
  const pk=t.closest('[data-pick]');if(pk){const c=artSearch.items[+pk.dataset.pick];return c?{kind:'new',card:c,url:c.image+'/low.webp'}:null}
+ const bp=t.closest('[data-bpick]');if(bp){const c=CAT.get(bp.dataset.bpick);if(!c)return null;if(c.img)return IMGS.get(c.img)?{kind:'item',item:{img:c.img,url:IMGS.get(c.img),name:c.name,rarity:c.rarity},url:IMGS.get(c.img)}:null;return c.tcg&&c.image?{kind:'new',card:{id:c.tcg,name:c.name,image:c.image},url:c.image+'/low.webp'}:null}
  const sl=t.closest('[data-slot]');if(sl&&ART[+sl.dataset.slot]){const i=+sl.dataset.slot;return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url}}
  const bn=t.closest('[data-bench]');if(bn&&!t.closest('[data-unbench]')){const o=BENCH[+bn.dataset.bench];return o?{kind:'bench',from:{type:'bench'},item:o,url:o.url}:null}
  const pr=t.closest('[data-park]');if(pr&&!t.closest('[data-unpark]')){const o=PARK[+pr.dataset.park];return o?{kind:'park',from:{type:'park'},item:o,url:o.url}:null}
@@ -1701,6 +1846,7 @@ async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.en
  const d=dropTarget(e.clientX,e.clientY);if(!d)return;
  if(g.src.kind==='new'){artSearch.msg=`Adding ${g.src.card.name}…`;renderControls();
   try{const it=await loadCard(g.src.card);artSearch.msg='';moveItem(it,{type:'new'},d)}catch(err){artSearch.msg='That card image could not be loaded here. Save it and drop it on the model instead.';renderControls()}}
+ else if(g.src.kind==='item')moveItem({...g.src.item},{type:'new'},d);
  else moveItem(g.src.item,g.src.from,d)}
 document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)endDrag(e,false)},true);
 document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)endDrag(e,true)},true);
@@ -1713,6 +1859,254 @@ if(renderer){const cv=renderer.domElement;let down=null,hovRaf=0,hx=0,hy=0;
  cv.addEventListener('pointermove',e=>{if(e.buttons){if(hoverSlot>=0){hoverSlot=-1;cv.style.cursor='';markCards()}return}hx=e.clientX;hy=e.clientY;if(!hovRaf)hovRaf=requestAnimationFrame(hover)});
  cv.addEventListener('pointerleave',()=>{if(hoverSlot>=0){hoverSlot=-1;markCards()}cv.style.cursor=''});}
 renderParked();
+// ================= Binder: a catalogue of favourite, owned and wanted cards =================
+// Local first, ready to sync later. Four rules keep it that way:
+//  1. every card has a random uid (never 1, 2, 3), so entries made on two devices never clash;
+//  2. every change sets `updated` (ms), so a sync can send what changed and keep the newest;
+//  3. a removal sets `deleted` instead of erasing, so the removal can sync too;
+//  4. only the CAT module below touches storage. Adding a hosted database later means changing CAT, nothing else.
+const COND=['','Mint','Near mint','Lightly played','Moderately played','Heavily played','Damaged'];
+const PROT=['','Penny sleeve','Perfect fit + sleeve','Toploader','Magnetic case','Graded slab','In a binder','In a frame'];
+const TCG_IMG_RE=/^https:\/\/assets\.tcgdex\.net\/[\w\/.-]+$/;
+const uuid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}const b=new Uint8Array(16);crypto.getRandomValues(b);b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):undefined;
+// one card record from storage or a file; anything unexpected is dropped
+function readCard(o){if(!o||typeof o!=='object'||typeof o.uid!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(o.uid))return null;
+ const L=o.lists&&typeof o.lists==='object'?o.lists:{},num=(v,lo,hi)=>{v=+v;return isFinite(v)?Math.min(hi,Math.max(lo,v)):null};
+ const c={uid:o.uid,tcg:str(o.tcg,40),name:str(o.name,80)||'Card',set:str(o.set,40),setName:str(o.setName,60),number:str(o.number,12),rarity:str(o.rarity,40),
+  image:typeof o.image==='string'&&TCG_IMG_RE.test(o.image)?o.image:undefined,img:typeof o.img==='string'&&IMG_RE.test(o.img)?o.img:undefined,
+  lists:{fav:!!L.fav,own:!!L.own,want:!!L.want},qty:Math.round(num(o.qty,0,999)||0),condition:COND.includes(o.condition)?o.condition:'',protection:PROT.includes(o.protection)?o.protection:'',
+  paid:o.paid===null||o.paid===undefined||o.paid===''?null:num(o.paid,0,1e6),notes:str(o.notes,1000)||'',tags:Array.isArray(o.tags)?o.tags.filter(t=>typeof t==='string'&&t.trim()).map(t=>t.trim().slice(0,24)).slice(0,12):[],
+  created:num(o.created,0,9e15)||Date.now(),updated:num(o.updated,0,9e15)||Date.now(),deleted:o.deleted?num(o.deleted,0,9e15):null,gotAt:o.gotAt?num(o.gotAt,0,9e15):null};
+ if(!c.tcg&&!c.img&&!c.image)c.name=c.name||'Card';return c}
+const CAT=(()=>{let list=[],ready=null;const subs=new Set();
+ const emit=()=>subs.forEach(f=>{try{f()}catch(e){console.error(e)}});
+ const put=async c=>{try{await IDB.cards.put(c)}catch(e){say('Could not save to the binder in this browser view.')}};
+ const api={
+  load:()=>ready||(ready=(async()=>{try{list=((await IDB.cards.all())||[]).map(readCard).filter(Boolean)}catch(e){list=[];api.failed=true}
+   const own=list.filter(c=>c.img&&!c.deleted);await hydrate(own.map(c=>({img:c.img})));emit()})()),
+  all:()=>list.filter(c=>!c.deleted),
+  get:uid=>list.find(c=>c.uid===uid&&!c.deleted),
+  byTcg:id=>id&&list.find(c=>c.tcg===id&&!c.deleted),
+  byImg:h=>h&&list.find(c=>c.img===h&&!c.deleted),
+  onChange:f=>subs.add(f),
+  async add(f){const now=Date.now(),c=readCard({uid:uuid(),created:now,updated:now,qty:f.lists&&f.lists.own?1:0,...f});list.push(c);await put(c);emit();return c},
+  async update(uid,patch){const i=list.findIndex(c=>c.uid===uid);if(i<0)return null;const c=readCard({...list[i],...patch,lists:{...list[i].lists,...(patch.lists||{})},updated:Date.now()});list[i]=c;await put(c);emit();return c},
+  async remove(uid){return api.update(uid,{deleted:Date.now()})},
+  async restore(rec){const c=readCard({...rec,updated:Date.now()});const i=list.findIndex(x=>x.uid===c.uid);if(i<0)list.push(c);else list[i]=c;await put(c);emit()},
+  // merge records from another device or a file: the newer `updated` wins, deletions included
+  async merge(recs){let n=0;for(const r of recs){const c=readCard(r);if(!c)continue;const i=list.findIndex(x=>x.uid===c.uid);if(i>=0&&list[i].updated>=c.updated)continue;if(i<0)list.push(c);else list[i]=c;await put(c);n++}emit();return n},
+  everything:()=>list.slice()};return api})();
+
+// ---- binder state and undo (binder changes have their own short history)
+const BIND={q:'',fil:'all',sort:'recent',view:'grid',page:0,sel:new Set(),det:null,add:false,search:{q:'',items:[],page:0,more:false,busy:false,msg:''},undo:[],pick:'own'};
+try{const o=JSON.parse(localStorage.getItem('cardframe.binder')||'null');if(o){if(['all','fav','own','want','unframed'].includes(o.fil))BIND.fil=o.fil;if(['recent','name','set','rarity'].includes(o.sort))BIND.sort=o.sort;if(['grid','pages'].includes(o.view))BIND.view=o.view;if(['own','fav','want'].includes(o.pick))BIND.pick=o.pick}}catch(e){}
+const saveBindPrefs=()=>{try{localStorage.setItem('cardframe.binder',JSON.stringify({fil:BIND.fil,sort:BIND.sort,view:BIND.view,pick:BIND.pick}))}catch(e){}};
+const remember=recs=>{BIND.undo.push(recs.map(r=>JSON.parse(JSON.stringify(r))));if(BIND.undo.length>50)BIND.undo.shift()};
+async function undoBinder(){const recs=BIND.undo.pop();if(!recs){say('Nothing to undo in the binder.');return}for(const r of recs)await CAT.restore(r);say('Undone.')}
+async function change(uids,patchFn,msg){const recs=uids.map(u=>CAT.everything().find(c=>c.uid===u)).filter(Boolean);if(!recs.length)return;remember(recs);
+ for(const r of recs)await CAT.update(r.uid,typeof patchFn==='function'?patchFn(r):patchFn);if(msg)say(msg,()=>undoBinder())}
+
+// ---- icons, image sources, where cards sit on walls
+const ICON={fav:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
+ own:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+ want:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2 10 2 6.1A3.1 3.1 0 0 1 8 4.4a3.1 3.1 0 0 1 6 1.7C14 10 8 13.6 8 13.6z"/></svg>'};
+const LNAME={fav:'Favorite',own:'Own',want:'Want'},LLIST={fav:'Favorites',own:'Owned',want:'Wanted'};
+const cardImg=(c,size='low')=>c.img?(IMGS.get(c.img)||''):c.image?`${c.image}/${size}.webp`:'';
+const meta=c=>[c.setName||c.set,c.number?'#'+c.number:'',c.rarity].filter(Boolean).join(' · ');
+function framedIndex(){const m=new Map(),add=(key,where)=>{if(!key)return;if(!m.has(key))m.set(key,[]);m.get(key).push(where)};
+ for(const o of SAVED)if(o.type==='frame'&&Array.isArray(o.art)){const cols=(o.p&&o.p.cols)||1;o.art.forEach((a,i)=>{if(a)add(a.id||a.img,`${o.name}, row ${Math.floor(i/cols)+1}, column ${i%cols+1}`)})}
+ ART.forEach((a,i)=>{if(a)add(a.id||a.img,`This wall, ${posName(i)}`)});return m}
+const keyOf=c=>c.tcg||c.img;
+
+// ---- the list shown: filter, search and sort
+const RARITY_ORDER=['common','uncommon','rare','rare holo','double rare','ultra rare','illustration rare','special illustration rare','hyper rare','secret rare'];
+function shown(){const q=BIND.q.trim().toLowerCase(),fr=BIND.fil==='unframed'?framedIndex():null;let l=CAT.all();
+ if(BIND.fil==='fav'||BIND.fil==='own'||BIND.fil==='want')l=l.filter(c=>c.lists[BIND.fil]);
+ if(fr)l=l.filter(c=>c.lists.own&&!fr.has(keyOf(c)));
+ if(q)l=l.filter(c=>[c.name,c.set,c.setName,c.number,c.rarity,c.notes,c.condition,c.protection,...c.tags].filter(Boolean).join(' ').toLowerCase().includes(q));
+ const ri=c=>{const i=RARITY_ORDER.indexOf(String(c.rarity||'').toLowerCase());return i<0?(c.rarity?4.5:-1):i};
+ const by={recent:(a,b)=>b.created-a.created,name:(a,b)=>a.name.localeCompare(b.name),set:(a,b)=>(a.set||'~').localeCompare(b.set||'~')||(parseInt(a.number)||0)-(parseInt(b.number)||0),rarity:(a,b)=>ri(b)-ri(a)||a.name.localeCompare(b.name)}[BIND.sort];
+ return l.sort(by)}
+
+// ---- markup
+const binderEl=document.getElementById('binder');
+binderEl.innerHTML=`<div class="btool">
+  <input id="bq" type="search" placeholder="Filter your binder ( / )" autocomplete="off" aria-label="Filter your binder">
+  <div class="seg" id="bfil" role="tablist" aria-label="Lists">${[['all','All'],['fav','Favorites'],['own','Owned'],['want','Wanted'],['unframed','Not on a wall']].map(([k,l])=>`<button data-bfil="${k}">${k in ICON?ICON[k]:''}${l}<span class="bn"></span></button>`).join('')}</div>
+  <select id="bsort" aria-label="Sort"><option value="recent">Recently added</option><option value="name">Name</option><option value="set">Set and number</option><option value="rarity">Rarity</option></select>
+  <div class="seg" id="bview" aria-label="Layout"><button data-bview="grid">Grid</button><button data-bview="pages">Pages</button></div>
+  <button class="ubtn pri" id="baddBtn" aria-expanded="false">Add cards</button>
+  <details class="bmore"><summary aria-label="More">More</summary><div class="bmenu"><button class="ubtn" id="bexpJ">Export binder (.json)</button><button class="ubtn" id="bexpC">Export spreadsheet (.csv)</button><label class="ubtn">Import binder<input type="file" id="bimp" accept="application/json,.json" hidden></label><p class="note">Stored in this browser. Export to keep a copy or move it to another device; importing merges and keeps the newest version of each card.</p></div></details>
+ </div>
+ <div class="bbody"><div class="bmain" id="bmain"></div><div class="badd" id="badd" hidden></div></div>
+ <div class="bdet" id="bdet" hidden role="dialog" aria-label="Card details"></div>`;
+const bmain=document.getElementById('bmain'),baddEl=document.getElementById('badd'),bdet=document.getElementById('bdet');
+function toolState(){const all=CAT.all(),fr=framedIndex(),n={all:all.length,fav:all.filter(c=>c.lists.fav).length,own:all.filter(c=>c.lists.own).length,want:all.filter(c=>c.lists.want).length,unframed:all.filter(c=>c.lists.own&&!fr.has(keyOf(c))).length};
+ binderEl.querySelectorAll('[data-bfil]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.bfil===BIND.fil);b.querySelector('.bn').textContent=n[b.dataset.bfil]});
+ binderEl.querySelectorAll('[data-bview]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bview===BIND.view));document.getElementById('bsort').value=BIND.sort;
+ const ab=document.getElementById('baddBtn');ab.setAttribute('aria-expanded',BIND.add);ab.textContent=BIND.add?'Done adding':'Add cards';return {n,fr}}
+function cardHTML(c,fr,i){const src=cardImg(c),L=c.lists,on=fr.get(keyOf(c));
+ return `<div class="bcard${BIND.sel.has(c.uid)?' sel':''}${/holo|rare|ex|illustration|secret|ultra/i.test(c.rarity||'')&&!/^rare$/i.test(c.rarity||'')?' shiny':''}" data-buid="${c.uid}" tabindex="0" role="button" aria-label="${esc(c.name)}${L.fav?', favorite':''}${L.own?', owned':''}${L.want?', wanted':''}" style="--i:${Math.min(i,30)}">
+  <div class="bart"><span class="bph">${esc(c.name)}<br><small>${esc(meta(c))}</small></span>${src?`<span class="bimg" style="background-image:url('${src}')"></span>`:''}<span class="bshine"></span>
+   <span class="bbadges">${L.fav?`<i class="bb fav">${ICON.fav}</i>`:''}${L.own?`<i class="bb own">${c.qty>1?'×'+c.qty:ICON.own}</i>`:''}${L.want?`<i class="bb want">${ICON.want}</i>`:''}${on?`<i class="bb wall" title="${esc(on.join('; '))}">▦</i>`:''}</span>
+   <span class="bquick">${['fav','own','want'].map(k=>`<button data-bq="${k}" aria-pressed="${L[k]}" title="${LNAME[k]} (${k[0].toUpperCase()})" aria-label="${LNAME[k]}">${ICON[k]}</button>`).join('')}${L.want&&!L.own?'<button class="got" data-bgot title="Got it (G)">Got it</button>':''}</span></div>
+  <div class="bname"><b>${esc(c.name)}</b><span>${esc(meta(c))}</span></div></div>`}
+function renderBinder(){if(!binderEl||binderEl.hidden)return;const {n,fr}=toolState(),l=shown();
+ if(!CAT.all().length){bmain.innerHTML=`<div class="bempty"><div class="bstack"><i></i><i></i><i></i></div><h3>Your binder is empty</h3><p>Search for cards to mark the ones you love, the ones you own and the ones you're hunting for.</p><button class="ubtn pri" id="bstart">Add your first cards</button></div>`;renderBAdd();return}
+ const own=CAT.all().filter(c=>c.lists.own),copies=own.reduce((a,c)=>a+(c.qty||1),0),found=CAT.all().filter(c=>c.gotAt&&Date.now()-c.gotAt<30*864e5).length,framed=own.filter(c=>fr.has(keyOf(c))).length,paid=own.reduce((a,c)=>a+(c.paid||0)*(c.qty||1),0);
+ const stats=`<div class="bstats"><span><b>${n.own}</b> owned${copies>n.own?` (${copies} copies)`:''}</span><span><b>${n.want}</b> wanted${found?`, ${found} found this month`:''}</span><span><b>${n.fav}</b> favorites</span><span><b>${framed}</b> of ${n.own} on a wall</span>${paid?`<span><b>$${paid.toFixed(2)}</b> paid</span>`:''}</div>`;
+ const bulk=BIND.sel.size?`<div class="bbulk"><b>${BIND.sel.size} selected</b>${['fav','own','want'].map(k=>`<button class="ubtn" data-bbulk="${k}">${ICON[k]}${LNAME[k]}</button>`).join('')}<input class="txt" id="bbTag" placeholder="Tag" aria-label="Tag to add" style="width:110px"><button class="ubtn" data-bbulk="tag">Add tag</button><button class="ubtn" data-bbulk="del">Remove</button><button class="ubtn" data-bbulk="none">Clear selection</button></div>`:'';
+ let body;
+ if(!l.length)body=`<p class="note bnone">No cards match${BIND.q?` “${esc(BIND.q)}”`:''}${BIND.fil!=='all'?' in this list':''}.</p>`;
+ else if(BIND.view==='pages'){const per=matchMedia('(max-width:820px)').matches?9:18,pages=Math.max(1,Math.ceil(l.length/per));BIND.page=Math.min(BIND.page,pages-1);const s=l.slice(BIND.page*per,BIND.page*per+per);
+  const page=k=>`<div class="bpage">${Array.from({length:9},(_,j)=>{const c=s[k*9+j];return c?`<div class="pocket">${cardHTML(c,fr,j)}</div>`:'<div class="pocket empty"></div>'}).join('')}</div>`;
+  body=`<div class="spread" id="spread">${page(0)}${per>9?page(1):''}</div><div class="bpnav"><button class="ubtn" data-bpg="-1" ${BIND.page?'':'disabled'} aria-label="Previous page">←</button><span>${per>9?`Pages ${BIND.page*2+1} and ${BIND.page*2+2}`:`Page ${BIND.page+1}`} of ${pages*(per>9?2:1)}</span><button class="ubtn" data-bpg="1" ${BIND.page<pages-1?'':'disabled'} aria-label="Next page">→</button></div>`}
+ else body=`<div class="bgrid">${l.map((c,i)=>cardHTML(c,fr,i)).join('')}</div>`;
+ const fk=focusKey(bmain),st=bmain.scrollTop;bmain.innerHTML=stats+bulk+body;bmain.scrollTop=st;if(fk){const el=bmain.querySelector(fk);if(el)el.focus({preventScroll:true})}
+ if(BIND.det)renderBDet();renderBAdd()}
+// add panel: search TCGdex and mark results with one click; or add your own image
+function renderBAdd(){baddEl.hidden=!BIND.add;binderEl.classList.toggle('adding',BIND.add);if(!BIND.add)return;const S=BIND.search,fk=focusKey(baddEl);
+ baddEl.innerHTML=`<div class="baddh"><b>Add cards</b><button class="mini" id="baddX" aria-label="Close">×</button></div>
+  <form class="srch" id="bsForm"><input id="bsQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
+  ${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
+  <div class="bres">${S.items.map((c,i)=>{const have=CAT.byTcg(c.id),L=have?have.lists:{};return `<div class="bresc" data-bres="${i}"><span class="bimg" style="background-image:url('${esc(c.image)}/low.webp')"></span><span class="bph">${esc(c.name)}</span>
+   <span class="bquick show">${['fav','own','want'].map(k=>`<button data-bra="${k}" aria-pressed="${!!L[k]}" title="${LNAME[k]}" aria-label="${LNAME[k]} ${esc(c.name)}">${ICON[k]}</button>`).join('')}</span><small>${esc(c.id)}</small></div>`}).join('')}</div>
+  ${S.more?'<button class="ubtn" id="bsMore">More results</button>':''}
+  <div class="bown"><label class="ubtn">Add your own image<input type="file" id="bown" accept="image/*" multiple hidden></label><span class="note">Scans or photos of cards that aren't in the database. They go to Owned.</span></div>`;
+ if(fk){const el=baddEl.querySelector(fk);if(el){el.focus({preventScroll:true});if(el.id==='bsQ')el.setSelectionRange(el.value.length,el.value.length)}}}
+async function binderSearch(q,page=1){q=q.trim();if(!q)return;const S=BIND.search;S.q=q;S.busy=true;S.msg='Searching…';if(page===1)S.items=[];renderBAdd();
+ try{const r=await tcgFetch(`${TCG}?name=${encodeURIComponent(q)}&pagination:page=${page}&pagination:itemsPerPage=24`);const js=await r.json();
+  const got=(Array.isArray(js)?js:[]).filter(c=>c&&typeof c.id==='string'&&typeof c.image==='string'&&TCG_IMG_RE.test(c.image));S.items=S.items.concat(got);S.page=page;S.more=Array.isArray(js)&&js.length===24;S.msg=S.items.length?'':`No cards found for “${q}”.`}
+ catch(e){S.msg='Could not reach the card database from here. Try the self-hosted copy of the builder, or add your own image.'}S.busy=false;renderBAdd()}
+// details from TCGdex fill in set, number and rarity after a card is added
+async function enrich(uid){const c=CAT.get(uid);if(!c||!c.tcg)return;const [set,num]=c.tcg.split(/-(?=[^-]+$)/);let patch={set:c.set||set,number:c.number||num};
+ try{const d=await (await tcgFetch(`${TCG}/${encodeURIComponent(c.tcg)}`,8000)).json();if(d){patch={...patch,rarity:typeof d.rarity==='string'?d.rarity:c.rarity,number:typeof d.localId==='string'?d.localId:patch.number,set:d.set&&typeof d.set.id==='string'?d.set.id:patch.set,setName:d.set&&typeof d.set.name==='string'?d.set.name:c.setName}}}catch(e){}
+ const now=CAT.get(uid);if(now)await CAT.update(uid,patch)}
+async function markResult(i,k,btn){const c=BIND.search.items[i];if(!c)return;let have=CAT.byTcg(c.id);
+ if(!have){have=await CAT.add({tcg:c.id,name:c.name,image:c.image,lists:{[k]:true}});remember([{...have,deleted:Date.now()}]);enrich(have.uid);pop(btn,k);say(`${c.name} added to ${LLIST[k]}.`,()=>undoBinder());return}
+ const on=!have.lists[k];await change([have.uid],r=>({lists:{[k]:on},qty:k==='own'?(on?Math.max(1,r.qty):0):r.qty,gotAt:k==='own'&&on&&r.lists.want?Date.now():r.gotAt}),`${c.name} ${on?'added to':'removed from'} ${LLIST[k]}.`);if(on)pop(btn,k)}
+async function addOwnImages(files){const list=[...files].filter(f=>/^image\//.test(f.type));let n=0;for(const f of list){const url=await shrink(f);if(!url)continue;const it={url};await storeImg(it);if(!it.img)continue;
+ const c=await CAT.add({img:it.img,name:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,80)||'My card',lists:{own:true}});remember([{...c,deleted:Date.now()}]);n++}
+ if(n)say(`${n} card${n===1?'':'s'} added to Owned. Open one to name it.`,()=>undoBinder())}
+// the details drawer
+function renderBDet(){const c=BIND.det&&CAT.get(BIND.det);bdet.hidden=!c;binderEl.classList.toggle('detail',!!c);if(!c){BIND.det=null;return}
+ const fr=framedIndex().get(keyOf(c))||[],src=cardImg(c,'high'),l=shown(),i=l.findIndex(x=>x.uid===c.uid),fk=focusKey(bdet);
+ bdet.innerHTML=`<div class="bdh"><button class="mini" data-bnav="-1" ${i>0?'':'disabled'} aria-label="Previous card">←</button><button class="mini" data-bnav="1" ${i>=0&&i<l.length-1?'':'disabled'} aria-label="Next card">→</button><span class="note">${i+1} of ${l.length}</span><button class="mini" id="bdX" aria-label="Close">×</button></div>
+  <div class="bdart bcard${/holo|rare|ex|illustration|secret|ultra/i.test(c.rarity||'')&&!/^rare$/i.test(c.rarity||'')?' shiny':''}"><div class="bart"><span class="bph">${esc(c.name)}</span>${src?`<span class="bimg" style="background-image:url('${src}')"></span>`:''}<span class="bshine"></span></div></div>
+  <input class="bdname" id="bdName" value="${esc(c.name)}" aria-label="Card name"><p class="note">${esc(meta(c))||'&nbsp;'}</p>
+  <div class="bdl">${['fav','own','want'].map(k=>`<button class="bpill ${k}" data-bdl="${k}" aria-pressed="${c.lists[k]}">${ICON[k]}${k==='fav'?'Favorite':k==='own'?'Own it':'Want it'}</button>`).join('')}</div>
+  ${c.lists.want&&!c.lists.own?'<button class="ubtn pri bgotbig" data-bgot>Got it!</button>':''}
+  <div class="bdf">
+   <div class="lrow"><label>Copies</label><div class="stepper"><button class="mini" data-bqty="-1" aria-label="One fewer">−</button><b id="bdQty">${c.qty}</b><button class="mini" data-bqty="1" aria-label="One more">+</button></div></div>
+   <div class="lrow"><label for="bdCond">Condition</label><select id="bdCond">${COND.map(x=>`<option value="${esc(x)}" ${c.condition===x?'selected':''}>${x||'Not set'}</option>`).join('')}</select></div>
+   <div class="lrow"><label for="bdProt">Kept in</label><select id="bdProt">${PROT.map(x=>`<option value="${esc(x)}" ${c.protection===x?'selected':''}>${x||'Not set'}</option>`).join('')}</select></div>
+   <div class="lrow"><label for="bdPaid">Paid ($)</label><input class="txt" id="bdPaid" inputmode="decimal" value="${c.paid===null?'':c.paid}" placeholder="each"></div>
+   <div class="lrow"><label for="bdTags">Tags</label><input class="txt" id="bdTags" value="${esc(c.tags.join(', '))}" placeholder="trade, grail, gift"></div>
+   <textarea class="txt" id="bdNotes" rows="3" placeholder="Notes">${esc(c.notes)}</textarea></div>
+  <div class="artbtns"><button class="ubtn" id="bdWall" title="Puts it on the selected card in the builder, or the first empty one">Put on the wall</button><button class="ubtn" id="bdDel">Remove from binder</button></div>
+  <p class="note">${fr.length?'On a wall: '+fr.map(esc).join('; ')+'.':'Not on a wall yet.'}${c.tcg?` TCGdex ${esc(c.tcg)}.`:''}</p>`;
+ if(fk){const el=bdet.querySelector(fk);if(el)el.focus({preventScroll:true})}}
+function openDet(uid){BIND.det=uid;renderBDet();const x=document.getElementById('bdX');if(x&&!bdet.contains(document.activeElement))x.focus({preventScroll:true})}
+// a little celebration for finding a wanted card, and a pop for every toggle
+const pop=(el,k)=>{if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+function burst(el){if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),cols=['#ffd56b','#6bffb5','#6bc6ff','#ff6b6b','#c66bff','#ffffff'];
+ for(let i=0;i<22;i++){const s=document.createElement('i');s.className='conf';const a=Math.random()*Math.PI*2,d=50+Math.random()*90;s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-40}px;--r:${Math.random()*540-270}deg;background:${cols[i%cols.length]}`;document.body.append(s);setTimeout(()=>s.remove(),1000)}}
+async function gotIt(uid,el){const c=CAT.get(uid);if(!c)return;await change([uid],r=>({lists:{own:true,want:false},qty:Math.max(1,r.qty),gotAt:Date.now()}));burst(el);
+ const left=CAT.all().filter(x=>x.lists.want).length;say(`Got ${c.name}! ${left?`${left} left on your want list.`:'Your want list is empty.'}`,()=>undoBinder())}
+async function toggle(uid,k,el){const c=CAT.get(uid);if(!c)return;const on=!c.lists[k];
+ await change([uid],r=>({lists:{[k]:on},qty:k==='own'?(on?Math.max(1,r.qty):0):r.qty,gotAt:k==='own'&&on&&r.lists.want?Date.now():r.gotAt}),`${c.name} ${on?'added to':'removed from'} ${LLIST[k]}.`);
+ if(on){const b=binderEl.querySelector(`[data-buid="${uid}"] [data-bq="${k}"]`)||el;pop(b,k)}}
+async function removeCards(uids){const n=uids.length;await change(uids,{deleted:Date.now()});BIND.sel.clear();if(BIND.det&&uids.includes(BIND.det))BIND.det=null;say(`Removed ${n===1?(CAT.everything().find(c=>c.uid===uids[0])||{}).name||'the card':n+' cards'} from the binder.`,()=>undoBinder())}
+// put a binder card on the wall in the builder: the selected card, or the first empty one
+async function binderToWall(uid){const c=CAT.get(uid);if(!c)return;let it;
+ try{if(c.img){const u=IMGS.get(c.img);if(!u)throw new Error('image');it={img:c.img,url:u,name:c.name,rarity:c.rarity}}else if(c.tcg&&c.image){it=await loadCard({id:c.tcg,name:c.name,image:c.image});await storeImg(it)}else throw new Error('no image')}
+ catch(e){say('That card image could not be loaded here.');return}
+ const b0=BENCH.length,at=placeArt(it);saveWork();renderControls();repaint();renderBinder();
+ say(at<0?`The wall is full, so ${c.name} went to the bench.`:`${c.name} is on the wall at ${posName(at)}.${BENCH.length>b0?' The card it replaced is on the bench.':''}`,true)}
+// export and import
+async function exportBinder(kind,btn){const all=CAT.everything();
+ if(kind==='csv'){const q=v=>{v=v===null||v===undefined?'':String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+  const rows=[['Name','Set','Set name','Number','Rarity','Favorite','Owned','Wanted','Copies','Condition','Kept in','Paid each','Tags','Notes','TCGdex id','Added'],...all.filter(c=>!c.deleted).map(c=>[c.name,c.set,c.setName,c.number,c.rarity,c.lists.fav?'yes':'',c.lists.own?'yes':'',c.lists.want?'yes':'',c.qty,c.condition,c.protection,c.paid,c.tags.join('; '),c.notes,c.tcg,new Date(c.created).toISOString().slice(0,10)])];
+  await saveZip(new TextEncoder().encode('﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')),'binder.csv',btn,'text/csv');return}
+ const images={};for(const c of all)if(c.img&&!c.deleted){const u=IMGS.get(c.img);if(u)images[c.img]=u}
+ await saveZip(new TextEncoder().encode(JSON.stringify({app:'card-frame-builder',kind:'binder',v:1,exported:Date.now(),cards:all,images})),'binder.json',btn,'application/json')}
+async function importBinder(file){try{const js=JSON.parse(await file.text());if(!js||js.app!=='card-frame-builder'||js.kind!=='binder'||!Array.isArray(js.cards))throw new Error('format');
+  const map={};if(js.images&&typeof js.images==='object')for(const [h,u] of Object.entries(js.images).slice(0,5000))if(typeof u==='string'&&DATA_RE.test(u)){const a={url:u};await storeImg(a);if(a.img)map[h]=a.img}
+  const recs=js.cards.slice(0,20000).map(r=>r&&r.img&&map[r.img]?{...r,img:map[r.img]}:r);const n=await CAT.merge(recs);say(n?`Imported ${n} card${n===1?'':'s'}. Where a card was in both, the newer version was kept.`:'Everything in that file was already here.')}
+ catch(e){say('That file is not a binder export.')}}
+
+// ---- events
+let bqT=null;
+document.addEventListener('pointerdown',e=>{const m=binderEl.querySelector('.bmore[open]');if(m&&!m.contains(e.target))m.open=false});
+binderEl.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){clearTimeout(bqT);bqT=setTimeout(()=>{BIND.q=t.value;BIND.page=0;renderBinder()},120);return}if(t.id==='bsQ'){BIND.search.q=t.value}});
+binderEl.addEventListener('submit',e=>{if(e.target.id==='bsForm'){e.preventDefault();binderSearch(document.getElementById('bsQ').value)}});
+binderEl.addEventListener('change',async e=>{const t=e.target,c=BIND.det&&CAT.get(BIND.det);
+ if(t.id==='bsort'){BIND.sort=t.value;saveBindPrefs();renderBinder();return}
+ if(t.id==='bimp'){const f=t.files&&t.files[0];t.value='';t.closest('details').open=false;if(f)importBinder(f);return}
+ if(t.id==='bown'){addOwnImages(t.files);t.value='';return}
+ if(!c)return;
+ if(t.id==='bdCond')await change([c.uid],{condition:t.value});
+ if(t.id==='bdProt')await change([c.uid],{protection:t.value});
+ if(t.id==='bdPaid'){const v=t.value.trim()===''?null:parseFloat(t.value.replace(/[$,]/g,''));await change([c.uid],{paid:v===null||!isFinite(v)?null:v})}
+ if(t.id==='bdTags')await change([c.uid],{tags:t.value.split(',').map(x=>x.trim()).filter(Boolean)});
+ if(t.id==='bdNotes')await change([c.uid],{notes:t.value});
+ if(t.id==='bdName'&&t.value.trim())await change([c.uid],{name:t.value.trim()})});
+binderEl.addEventListener('click',async e=>{const t=e.target;
+ const f=t.closest('[data-bfil]');if(f){BIND.fil=f.dataset.bfil;BIND.page=0;saveBindPrefs();renderBinder();return}
+ const v=t.closest('[data-bview]');if(v){BIND.view=v.dataset.bview;saveBindPrefs();renderBinder();return}
+ if(t.closest('#baddBtn')||t.id==='bstart'){BIND.add=!BIND.add||t.id==='bstart';renderBinder();if(BIND.add){const q=document.getElementById('bsQ');q&&q.focus()}return}
+ if(t.closest('#baddX')){BIND.add=false;renderBinder();return}
+ if(t.id==='bsMore'){binderSearch(BIND.search.q,BIND.search.page+1);return}
+ if(t.id==='bexpJ'||t.id==='bexpC'){t.closest('details').open=false;exportBinder(t.id==='bexpJ'?'json':'csv',t);return}
+ const ra=t.closest('[data-bra]');if(ra){markResult(+ra.closest('[data-bres]').dataset.bres,ra.dataset.bra,ra);return}
+ const pg=t.closest('[data-bpg]');if(pg){const dir=+pg.dataset.bpg;BIND.page+=dir;renderBinder();const s=document.getElementById('spread');if(s){s.classList.add(dir>0?'flipN':'flipP');setTimeout(()=>s.classList.remove('flipN','flipP'),400)}return}
+ const bb=t.closest('[data-bbulk]');if(bb){const k=bb.dataset.bbulk,ids=[...BIND.sel];
+  if(k==='none'){BIND.sel.clear();renderBinder();return}
+  if(k==='del'){removeCards(ids);return}
+  if(k==='tag'){const ti=document.getElementById('bbTag'),tag=(ti&&ti.value||'').trim().slice(0,24);if(!tag){ti&&ti.focus();return}if(tag)await change(ids,r=>({tags:[...new Set([...r.tags,tag])]}),`Tagged ${ids.length} card${ids.length===1?'':'s'} “${tag}”.`);return}
+  const allOn=ids.every(u=>(CAT.get(u)||{lists:{}}).lists[k]);await change(ids,r=>({lists:{[k]:!allOn},qty:k==='own'?(!allOn?Math.max(1,r.qty):0):r.qty}),`${ids.length} card${ids.length===1?'':'s'} ${allOn?'removed from':'added to'} ${LLIST[k]}.`);return}
+ // details drawer
+ if(t.closest('#bdX')){BIND.det=null;renderBDet();return}
+ const nv=t.closest('[data-bnav]');if(nv){const l=shown(),i=l.findIndex(x=>x.uid===BIND.det),j=i+ +nv.dataset.bnav;if(l[j])openDet(l[j].uid);return}
+ const dl=t.closest('[data-bdl]');if(dl&&BIND.det){await toggle(BIND.det,dl.dataset.bdl,dl);const b=bdet.querySelector(`[data-bdl="${dl.dataset.bdl}"]`);if(b&&b.getAttribute('aria-pressed')==='true')pop(b);return}
+ const q=t.closest('[data-bqty]');if(q&&BIND.det){await change([BIND.det],r=>({qty:Math.max(0,r.qty+ +q.dataset.bqty),lists:{own:r.qty+ +q.dataset.bqty>0?true:r.lists.own}}));return}
+ if(t.closest('#bdWall')&&BIND.det){binderToWall(BIND.det);return}
+ if(t.closest('#bdDel')&&BIND.det){removeCards([BIND.det]);return}
+ const got=t.closest('[data-bgot]');if(got){const card=t.closest('[data-buid]');const uid=card?card.dataset.buid:BIND.det;gotIt(uid,card||bdet.querySelector('.bdart'));return}
+ // card grid
+ const card=t.closest('[data-buid]');if(!card||bdet.contains(card))return;const uid=card.dataset.buid;
+ const qb=t.closest('[data-bq]');if(qb){toggle(uid,qb.dataset.bq,qb);return}
+ if(e.shiftKey||e.metaKey||e.ctrlKey||BIND.sel.size){if(BIND.sel.has(uid))BIND.sel.delete(uid);else BIND.sel.add(uid);renderBinder();return}
+ openDet(uid)});
+// tilt and shine follow the pointer on cards
+let tiltRaf=0,tiltEv=null;
+binderEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tiltEv=e;if(tiltRaf)return;tiltRaf=requestAnimationFrame(()=>{tiltRaf=0;const ev=tiltEv,a=ev.target.closest&&ev.target.closest('.bart');binderEl.querySelectorAll('.bart.tilt').forEach(x=>{if(x!==a){x.classList.remove('tilt');x.style.cssText=''}});if(!a)return;
+ const r=a.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;a.classList.add('tilt');a.style.setProperty('--rx',((0.5-y)*14).toFixed(2)+'deg');a.style.setProperty('--ry',((x-0.5)*16).toFixed(2)+'deg');a.style.setProperty('--mx',(x*100).toFixed(1)+'%');a.style.setProperty('--my',(y*100).toFixed(1)+'%')})});
+binderEl.addEventListener('pointerleave',()=>binderEl.querySelectorAll('.bart.tilt').forEach(x=>{x.classList.remove('tilt');x.style.cssText=''}));
+// keyboard in the binder: / to filter, F O W to mark, G for got it, Enter for details, Delete to remove, arrows to move
+function binderKey(e){const t=e.target,tag=t&&t.tagName,typing=tag==='INPUT'&&!['checkbox','button','file'].includes(t.type)||tag==='TEXTAREA'||tag==='SELECT';
+ if(e.key==='Escape'){if(BIND.det){BIND.det=null;renderBDet();return true}if(BIND.sel.size){BIND.sel.clear();renderBinder();return true}if(BIND.add){BIND.add=false;renderBinder();return true}return false}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undoBinder();return true}
+ if(typing||e.ctrlKey||e.metaKey||e.altKey)return false;
+ if(e.key==='/'){e.preventDefault();document.getElementById('bq').focus();return true}
+ if(BIND.det&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const b=bdet.querySelector(`[data-bnav="${e.key==='ArrowLeft'?-1:1}"]`);if(b&&!b.disabled)b.click();return true}
+ const card=t.closest&&t.closest('[data-buid]');const uid=card?card.dataset.buid:BIND.det;if(!uid)return false;const k=e.key.toLowerCase();
+ if(k==='f'||k==='o'||k==='w'){toggle(uid,{f:'fav',o:'own',w:'want'}[k],card);return true}
+ if(k==='g'){const c=CAT.get(uid);if(c&&c.lists.want&&!c.lists.own)gotIt(uid,card||bdet.querySelector('.bdart'));return true}
+ if(e.key==='Enter'&&card&&!bdet.contains(card)){openDet(uid);return true}
+ if((e.key==='Delete'||e.key==='Backspace')&&card){removeCards([uid]);return true}
+ if(card&&e.key.startsWith('Arrow')){const cards=[...bmain.querySelectorAll('[data-buid]')],i=cards.indexOf(card),top=card.offsetTop;let j=i;
+  if(e.key==='ArrowRight')j=i+1;if(e.key==='ArrowLeft')j=i-1;if(e.key==='ArrowDown'||e.key==='ArrowUp'){const per=cards.filter(c=>c.offsetTop===cards[0].offsetTop).length||1;j=i+(e.key==='ArrowDown'?per:-per)}
+  if(cards[j]){e.preventDefault();cards[j].focus()}return true}
+ return false}
+CAT.onChange(()=>{if(!binderEl.hidden)renderBinder();if(PTAB==='cards'&&!ctl.contains(document.activeElement))renderControls()});
+// the builder's Cards tab: pick from the binder
+function binderPickHTML(){let all;try{all=CAT.all()}catch(e){return ''}if(!all.length)return '<p class="note">Catalogue your cards in the Binder view (top bar) to pick them here.</p>';
+ const l=all.filter(c=>c.lists[BIND.pick]).sort((a,b)=>b.updated-a.updated).slice(0,60);
+ return `<div class="bpick"><div class="lrow"><label>From binder</label><div class="seg">${['own','fav','want'].map(k=>`<button data-bpk="${k}" aria-pressed="${BIND.pick===k}">${LLIST[k]}</button>`).join('')}</div></div>
+  <div class="bpstrip">${l.length?l.map(c=>`<button class="bpc" data-bpick="${c.uid}" title="${esc(c.name)}${c.rarity?' ('+esc(c.rarity)+')':''}. Click to place, or drag onto a card" style="${cardImg(c)?`background-image:url('${cardImg(c)}')`:''}"><span>${cardImg(c)?'':esc(c.name)}</span></button>`).join(''):`<p class="note">Nothing in ${LLIST[BIND.pick]} yet.</p>`}</div></div>`}
+
 // ---------------- collection: every saved frame in 3D on one wall, at true scale ----------------
 // Frames are built from their saved settings (preview build, labels off), with their own colors, sleeves and art.
 // Positions are millimetres from the wall's bottom-left corner. Dragging snaps to other frames' edges and centres,
@@ -1823,7 +2217,7 @@ if(renderer){const cv=renderer.domElement;let cd=null;
 
 window.__cardXY=i=>{const c=CARDS.find(m=>m.userData.slot===i);if(!c)return null;const v=c.getWorldPosition(new THREE.Vector3()).project(cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
 Module().then(w=>{w.setup();W=w;engineReady=true;if(PTAB==='print')renderControls();run()}).catch(e=>{console.error(e);overlay.textContent='The geometry engine failed to load.'});
-window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,coll:()=>({on:coll.on,L:coll.L,items:[...coll.items.values()].map(x=>({id:x.id,name:x.name,w:x.w,h:x.h,grams:x.grams,error:x.error,shown:!!(x.g&&x.g.parent)})),info:collInfo.textContent}),collSnap:(id,x,y)=>{const it=coll.items.get(id);return it&&snap(it,x,y)},collArrange:()=>arrange(),collPt:(id)=>{const it=coll.items.get(id),q=coll.L.pos[id];if(!it||!q)return null;const v=new THREE.Vector3(q.x+it.w/2,q.y+it.h/2,0).project(coll.cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
+window.__cf={get model(){return model},cat:()=>CAT.all().map(c=>({uid:c.uid,name:c.name,tcg:c.tcg,lists:c.lists,qty:c.qty,set:c.set,number:c.number,rarity:c.rarity,updated:c.updated})),catAll:()=>CAT.everything(),bind:()=>({fil:BIND.fil,view:BIND.view,det:BIND.det,sel:[...BIND.sel],add:BIND.add}),P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,coll:()=>({on:coll.on,L:coll.L,items:[...coll.items.values()].map(x=>({id:x.id,name:x.name,w:x.w,h:x.h,grams:x.grams,error:x.error,shown:!!(x.g&&x.g.parent)})),info:collInfo.textContent}),collSnap:(id,x,y)=>{const it=coll.items.get(id);return it&&snap(it,x,y)},collArrange:()=>arrange(),collPt:(id)=>{const it=coll.items.get(id),q=coll.L.pos[id];if(!it||!q)return null;const v=new THREE.Vector3(q.x+it.w/2,q.y+it.h/2,0).project(coll.cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
  cam(p,t,fov){if(fov){cam.fov=fov}cam.position.set(...p);orbit.target.set(...t);cam.near=1;cam.far=1e5;cam.updateProjectionMatrix();orbit.update()},
  degen(){const M=model;return M.parts.map(pt=>{const p=pt.print.pos,ix=pt.print.idx;let n=0;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];const ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;if(ar<1e-6)n++}return [pt.name,ix.length/3,n]})},
  snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const W=16,H=30,wP=10,BT=d.BT,t=d.t;
@@ -1845,5 +2239,5 @@ window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()
 (async()=>{await loadSaved();const all=[...ART,...BENCH,...PARK];await hydrate(all);
  const miss=all.filter(a=>a&&a.missing).length;ART=ART.map(a=>a&&!a.missing?a:null);BENCH=BENCH.filter(a=>!a.missing);PARK=PARK.filter(a=>!a.missing);
  if(miss)say(`${miss} card image${miss===1?' was':'s were'} missing from this browser's storage.`);
- await saveWork();HIST.list=[];HIST.i=-1;commit();renderControls();repaint();gcImages()})();
+ await saveWork();HIST.list=[];HIST.i=-1;commit();renderControls();repaint();await CAT.load();renderControls();renderBinder();gcImages()})();
 </script>

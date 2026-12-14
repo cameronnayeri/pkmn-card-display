@@ -295,7 +295,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto'};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto',light:'studio'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}};
@@ -506,6 +506,7 @@ function renderControls(){
     <div class="lrow"><label title="How the card faces look in the preview">Sleeves</label>${seg('finish',[['glossy','Glossy'],['matte','Matte'],['none','None']])}</div>
     <label class="chk" title="Rainbow holo on full-art and holo rare cards. Each card's type comes from the card database, or the Holo button on a selected card"><input type="checkbox" id="holoOn" ${P.holoOn?'checked':''}>Holo cards</label>
     ${P.holoOn?`<div class="lrow"><label title="Auto picks a foil from each card's rarity and era">Pattern</label><select id="holoPattern"><option value="auto" ${P.holoPattern==='auto'?'selected':''}>Auto (rarity and era)</option>${PATTERNS.map(([k,n])=>`<option value="${k}" ${P.holoPattern===k?'selected':''}>${n}</option>`).join('')}</select></div>`:''}
+    <div class="lrow"><label title="How the preview is lit">Lighting</label><select id="light">${[['studio','Studio'],['gallery','Gallery spotlight'],['daylight','Daylight window'],['warm','Warm lamp'],['picture','Picture light'],['flat','Flat (color check)']].map(([k,n])=>`<option value="${k}" ${P.light===k?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="lrow"><label title="Hang the frames on a wall, or float them">Setting</label>${seg('setting',[['wall','Wall'],['space','Floating']])}</div>
     <div class="crow"><label title="${P.setting==='wall'?'Wall paint':'Background'}">${P.setting==='wall'?'Wall':'Backdrop'}</label><div class="sw">${BG.map(([n,h])=>`<button data-col="${h}" data-target="bg" title="${n}" aria-pressed="${P.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div><span class="cpair"><input type="color" id="bg" value="${P.bg}" title="Custom color"></span></div>
     <p class="note">Preview only. It doesn't change the print files.${P.finish==='none'&&cardPresetKey()!=='bare'?' For bare cards, also pick Bare card 63 × 88 under Cards.':''}</p></div>`}
@@ -572,6 +573,7 @@ ctl.addEventListener('change',e=>{
  if(t.id==='impSaved'){const f=t.files&&t.files[0];t.value='';if(f)importSaved(f);return}
  if(t.type==='file'){addArt(t.files);t.value='';return}
  if(t.type==='color'){setColor(t.id,t.value);renderControls();return}
+ if(t.id==='light'){P.light=t.value;save();repaint();return}
  if(t.id==='holoPattern'){P.holoPattern=t.value;save();repaint();return}
  if(t.id==='cardCover'||t.id==='cardPattern'){const a=ART[artSel];if(a){if(t.id==='cardCover')a.holo=t.value==='off'?null:t.value;else a.pattern=t.value==='default'?undefined:t.value;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
  if(t.id==='holoOn'){P.holoOn=t.checked;save();renderControls();repaint();return}
@@ -941,7 +943,7 @@ let renderer=null;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;view.prepend(renderer.domElement)}catch(e){renderer=null}
 const noGL=()=>{document.getElementById('overlay').textContent='3D preview needs WebGL, which this browser has turned off. Plates, checks and downloads still work.'};
 const scene=new THREE.Scene();
-scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,1.5));
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a8a8a,1.5);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,1.7);sun.position.set(-0.6,1,1.2);scene.add(sun);scene.add(sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.4;
 // a small softbox room for reflections on glossy sleeves
@@ -951,6 +953,26 @@ let ENV=null;try{if(renderer){const pm=new THREE.PMREMGenerator(renderer),es=new
  lamp(5,2,-1.5,3.5,3,3);lamp(2,4,4.5,0.5,2,1.6);lamp(8,1,0,-4.5,1,0.6);{const st=new THREE.Mesh(new THREE.PlaneGeometry(12,0.7),new THREE.MeshBasicMaterial({color:new THREE.Color(1.4,1.4,1.4),side:THREE.DoubleSide}));st.position.set(0,0.5,4.9);st.rotation.z=-0.55;es.add(st)}
  ENV=pm.fromScene(es,0.02).texture;pm.dispose()}}catch(e){ENV=null}
 const fill=new THREE.DirectionalLight(0xffffff,0.5);fill.position.set(1,-0.3,0.6);scene.add(fill);
+const spot=new THREE.SpotLight(0xffffff,0,0,Math.PI/6,0.5,0);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.bias=-0.0004;spot.shadow.normalBias=0.4;scene.add(spot);scene.add(spot.target);
+// lighting presets: sky/ground ambient, a key (sun) direction, a fill, and an optional spotlight
+const LIGHTS={
+ studio:{name:'Studio',hemi:[0xffffff,0x8a8a8a,1.5],sun:[0xffffff,1.7,[-0.6,1,1.2]],fill:[0xffffff,0.5]},
+ gallery:{name:'Gallery',hemi:[0xfff1e0,0x2a2420,0.32],sun:[0xffffff,0,[0,1,1]],fill:[0xffffff,0.08],spot:{color:0xffd6a0,k:3.4,pos:[0,1.15,2.3],aim:[0,-0.05],cone:1.15}},
+ daylight:{name:'Daylight',hemi:[0xdcecff,0x9a8f80,1.15],sun:[0xfff3e2,2.5,[-1.4,0.45,0.75]],fill:[0xcfe0ff,0.25]},
+ warm:{name:'Warm lamp',hemi:[0xffdcb4,0x3a2a1a,0.55],sun:[0xffad66,1.9,[1.1,0.2,0.95]],fill:[0xffe2c4,0.12]},
+ picture:{name:'Picture light',hemi:[0xbfd0ff,0x101010,0.16],sun:[0xffffff,0,[0,1,1]],fill:[0xffffff,0.04],spot:{color:0xffd9a8,k:4.2,pos:[0,0.62,0.6],aim:[0,0.2],cone:1.35,top:true}},
+ flat:{name:'Flat',hemi:[0xffffff,0xd6d6d6,2.6],sun:[0xffffff,0,[0,1,1]],fill:[0xffffff,0],noShadow:true}};
+function applyLighting(c,sz,R){const L=LIGHTS[P.light]||LIGHTS.studio;
+ hemi.color.setHex(L.hemi[0]);hemi.groundColor.setHex(L.hemi[1]);hemi.intensity=L.hemi[2];
+ sun.color.setHex(L.sun[0]);sun.intensity=L.sun[1];sun.castShadow=L.sun[1]>0&&!L.noShadow;
+ const dir=new THREE.Vector3(...L.sun[2]).normalize();sun.position.copy(c).addScaledVector(dir,R*3);sun.target.position.copy(c);sun.target.updateMatrixWorld();
+ const sc=sun.shadow.camera;sc.left=-R*1.4;sc.right=R*1.4;sc.top=R*1.4;sc.bottom=-R*1.4;sc.near=R*0.5;sc.far=R*6;sc.updateProjectionMatrix();
+ fill.color.setHex(L.fill[0]);fill.intensity=L.fill[1];
+ if(L.spot){const S=L.spot,h=sz.y/2;spot.color.setHex(S.color);spot.intensity=S.k;
+  if(S.top){spot.position.set(c.x,c.y+h+Math.max(40,R*S.pos[1]*0.4),Math.max(60,R*S.pos[2]));spot.target.position.set(c.x,c.y+R*S.aim[1],0)}
+  else{spot.position.set(c.x+R*S.pos[0],c.y+R*S.pos[1],R*S.pos[2]);spot.target.position.set(c.x,c.y+R*S.aim[1],0)}
+  spot.target.updateMatrixWorld();const dist=spot.position.distanceTo(spot.target.position);spot.angle=Math.min(1.2,Math.atan((Math.max(sz.x,sz.y)/2*S.cone)/dist));spot.penumbra=0.55;spot.castShadow=!L.noShadow;spot.shadow.camera.near=dist*0.3;spot.shadow.camera.far=dist*3}
+ else{spot.intensity=0;spot.castShadow=false}}
 const cam=new THREE.PerspectiveCamera(30,1,1,20000);
 const orbit=renderer?new OrbitControls(cam,renderer.domElement):{update(){},target:new THREE.Vector3()};orbit.enableDamping=true;
 let root=new THREE.Group();scene.add(root);
@@ -1057,8 +1079,7 @@ function populate(M,p){
  {const c=bbox.getCenter(new THREE.Vector3()),sz=bbox.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y)*0.5+20;
   scene.background=new THREE.Color(P.bg);
   if(P.setting==='wall'){const w=new THREE.Mesh(new THREE.PlaneGeometry(R*14,R*14),new THREE.MeshStandardMaterial({color:P.bg,roughness:0.95}));w.position.set(c.x,c.y,-0.25);w.receiveShadow=true;root.add(w)}
-  const dir=new THREE.Vector3(-0.6,1,1.2).normalize();sun.position.copy(c).addScaledVector(dir,R*3);sun.target.position.copy(c);sun.target.updateMatrixWorld();
-  const sc=sun.shadow.camera;sc.left=-R*1.4;sc.right=R*1.4;sc.top=R*1.4;sc.bottom=-R*1.4;sc.near=R*0.5;sc.far=R*6;sc.updateProjectionMatrix()}
+  applyLighting(c,sz,R)}
  applyDemo();
 }
 function frameCam(){

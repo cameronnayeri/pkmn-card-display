@@ -281,7 +281,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213'};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}};
@@ -463,6 +463,7 @@ function renderControls(){
    const BG=[['Stage','#121213'],['Charcoal','#2B2D31'],['Slate','#6B6E73'],['White wall','#ECEAE6'],['Greige','#D8CFC4'],['Sage','#B9C4BE'],['Navy','#2F3B4C'],['Brick','#7A3E2E'],['Black','#000000'],['Clay','#C98F6B'],['Sky','#AFC8DA'],['Butter','#EFE1A8'],['Forest','#2E4A3A'],['Plum','#4B2E45']];
    return `<div class="sec${open?'':' closed'}">${head}
     <div class="lrow"><label title="How the card faces look in the preview">Sleeves</label>${seg('finish',[['glossy','Glossy'],['matte','Matte'],['none','None']])}</div>
+    <label class="chk" title="Rainbow holo on full-art and holo rare cards. Each card's type comes from the card database, or the Holo button on a selected card"><input type="checkbox" id="holoOn" ${P.holoOn?'checked':''}>Holo cards</label>
     <div class="lrow"><label title="Hang the frames on a wall, or float them">Setting</label>${seg('setting',[['wall','Wall'],['space','Floating']])}</div>
     <div class="crow"><label title="${P.setting==='wall'?'Wall paint':'Background'}">${P.setting==='wall'?'Wall':'Backdrop'}</label><div class="sw">${BG.map(([n,h])=>`<button data-col="${h}" data-target="bg" title="${n}" aria-pressed="${P.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div><span class="cpair"><input type="color" id="bg" value="${P.bg}" title="Custom color"></span></div>
     <p class="note">Preview only. It doesn't change the print files.${P.finish==='none'&&cardPresetKey()!=='bare'?' For bare cards, also pick Bare card 63 × 88 under Cards.':''}</p></div>`}
@@ -523,6 +524,7 @@ ctl.addEventListener('change',e=>{
  if(t.id==='impSaved'){const f=t.files&&t.files[0];t.value='';if(f)importSaved(f);return}
  if(t.type==='file'){addArt(t.files);t.value='';return}
  if(t.type==='color'){setColor(t.id,t.value);renderControls();return}
+ if(t.id==='holoOn'){P.holoOn=t.checked;save();renderControls();repaint();return}
  if(t.type==='checkbox'){P[t.id]=t.checked;save();renderControls();schedule();return}
  if(t.tagName!=='SELECT')return;
  if(t.id==='cardPreset'){const v=CARD_PRESETS[t.value];if(v[1]){P.cardW=v[1];P.cardH=v[2]}}
@@ -539,7 +541,7 @@ ctl.addEventListener('click',e=>{
  const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(artSel<0){if(ART[i]){artSel=i;renderControls()}}else if(artSel===i){artSel=-1;renderControls()}else{const j=artSel;artSel=-1;swapArt(j,i)}return}
  const pk=e.target.closest('[data-pick]');if(pk){pickCard(+pk.dataset.pick);return}
  if(e.target.id==='artMore'){searchCards(artSearch.q,artSearch.page+1);return}
- if(e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;saveArt();renderControls();repaint()}return}
+ if(e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
  if(e.target.id==='artDel'){if(artSel>=0)dropArt(artSel);return}
  if(e.target.id==='artClear'){clearArt();return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();repaint();return}
@@ -896,7 +898,7 @@ function makeCard(p,face,art){
  card.receiveShadow=true;
  if(sleeved){const inset=Math.min(1.5,W*0.03),pl=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),face);pl.position.z=T/2+0.02;pl.receiveShadow=true;card.add(pl);
   const sl=new THREE.Mesh(new THREE.PlaneGeometry(W,H),fin==='glossy'?MAT.gloss:MAT.matte);sl.position.z=T/2+0.06;sl.renderOrder=2;card.add(sl)}
- if(art&&art.holo){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(rot?'full':art.holo));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
+ if(art&&art.holo&&P.holoOn){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(rot?'full':art.holo));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
  return card}
 function populate(M,p){
  disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);

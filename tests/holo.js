@@ -13,6 +13,7 @@ await pg.evaluate(()=>{const P=window.__cf.P();P.cols=3;P.rows=1;window.__cf.set
 await pg.locator('#artQ').scrollIntoViewIfNeeded();await pg.fill('#artQ','x');await pg.press('#artQ','Enter');await pg.waitForTimeout(1200);
 for(const i of [0,1,2]){await pg.click(`[data-pick="${i}"]`,{position:{x:20,y:10}});await pg.waitForTimeout(1500)}
 console.log('slots',await pg.evaluate(()=>[...document.querySelectorAll('.slot')].map(x=>x.title)));
+console.log('holo off by default',await pg.evaluate(()=>window.__cf.P().holoOn));await pg.locator('#holoOn').scrollIntoViewIfNeeded();await pg.click('#holoOn');await pg.waitForTimeout(800);console.log('holo on',await pg.evaluate(()=>window.__cf.P().holoOn));
 for(const cam of ['front','angle','side']){await pg.click(`[data-cam=${cam}]`);await pg.waitForTimeout(1500);await pg.screenshot({path:`holo_${cam}.png`,clip:{x:0,y:52,width:1100,height:740}})}
 await pg.click('[data-slot="2"]');await pg.click('#artHolo');await pg.waitForTimeout(800);console.log('toggled',await pg.locator('[data-slot="2"]').getAttribute('title'));
 await pg.reload();await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});await pg.waitForTimeout(1000);

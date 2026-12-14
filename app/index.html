@@ -282,7 +282,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto'};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}};
@@ -425,6 +425,7 @@ const FIELDS=[
   {id:'frame',type:'check',label:'Add an outer frame around the grid'},
   {id:'fW',label:'Frame width',min:6,max:40,step:0.5,u:'mm',show:p=>p.frame},
   {id:'fP',label:'Stands proud of the card fronts',min:0,max:20,step:0.5,u:'mm',show:p=>p.frame},
+  {id:'labels',type:'check',label:'Engrave matching labels on the back',hint:'Each frame strip tongue and its socket on the grid get the same code (T1, B2, L1…), so scrambled pieces go back in the right place.',show:p=>p.frame},
   {id:'fIn',type:'select',label:'Inner edge',opts:{bevel:['45° bevel'],square:['Square']},show:p=>p.frame},
   {id:'fOut',type:'select',label:'Outer edge',opts:{square:['Square'],bevel:['45° bevel']},show:p=>p.frame},
   {id:'fBev',label:'Bevel size',min:0.5,max:12,step:0.5,u:'mm',show:p=>p.frame&&(p.fIn==='bevel'||p.fOut==='bevel')}]},
@@ -625,7 +626,7 @@ function panelize(p,d){
  if(p.panelMode==='auto'){let best=null;for(let c=1;c<=p.cols;c++)for(let r=1;r<=p.rows;r++)if(ok(c,r)){const n=Math.ceil(p.cols/c)*Math.ceil(p.rows/r);if(!best||n<best[2]||(n===best[2]&&c*r>best[0]*best[1]))best=[c,r,n]}mc=best[0];mr=best[1]}
  const cb=split(p.cols,mc),rb=split(p.rows,mr),panels=[];
  let c0=0;cb.forEach((nc,i)=>{let r0=0;rb.forEach((nr,j)=>{panels.push({c0,r0,nc,nr,L:i===0,R:i===cb.length-1,B:j===0,T:j===rb.length-1});r0+=nr});c0+=nc});
- panels.forEach(q=>q.sig=p.edge>0?`${q.nc}x${q.nr}${q.L?'L':''}${q.R?'R':''}${q.B?'B':''}${q.T?'T':''}`:`${q.nc}x${q.nr}`);
+ panels.forEach(q=>q.sig=(p.edge>0?`${q.nc}x${q.nr}${q.L?'L':''}${q.R?'R':''}${q.B?'B':''}${q.T?'T':''}`:`${q.nc}x${q.nr}`)+(labelsOn(p)&&(q.L||q.R||q.B||q.T)?`@${q.c0},${q.r0}`:''));
  return {panels,cb,rb,notes};
 }
 const KEY_SNUG=0.15,KEY_TIGHT=0.20;
@@ -658,6 +659,15 @@ function snapTestParts(p){const d=derive(p),BT=d.BT,FT=d.FT,t=d.t,W=16,H=30,wP=1
   const front=sub(add(box(0,0,BT,W,H,BT+FT),prongs),labF);
   parts.push(mkPart(front,`Snap test front ${lab} (${c.toFixed(2)} mm)`,'key',1,'sf'+lab,BT+FT,true))}
  return parts}
+// 3x5 block font for assembly labels; each glyph row is 3 bits, top row first
+const GLYPH={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001010010',8:'111101111101111',9:'111101111001111',T:'111010010010010',B:'110101110101110',L:'100100100100111',R:'110101110101101'};
+const LAB={cell:0.75,depth:0.5};
+function labelWidth(str){return str.length*3*LAB.cell+(str.length-1)*LAB.cell}
+// text centred at (cx,cy) on the face z=0, cut LAB.depth deep, mirrored so it reads correctly from the back
+function backLabel(str,cx,cy,rot=0){const c=LAB.cell,w=labelWidth(str),out=[];let x0=-w/2;
+ for(const ch of str){const g=GLYPH[ch];if(g){for(let r=0;r<5;r++){let run=-1;for(let k=0;k<=3;k++){const on=k<3&&g[r*3+k]==='1';if(on&&run<0)run=k;if(!on&&run>=0){out.push([x0+run*c,x0+k*c,2.5*c-(r+1)*c,2.5*c-r*c]);run=-1}}}}x0+=4*c}
+ const o=0.07;return out.map(([a,b,y1,y2])=>{let m=box(-b-o,y1-o,-1,-a+o,y2+o,LAB.depth);if(rot)m=K(m.rotate([0,0,rot]));return K(m.translate([cx,cy,0]))})}
+const labelsOn=p=>!!(p.frame&&p.labels);
 function bowtie(c){const L=7+c,w=2.5+c,Wd=4+c;return [[-L,-Wd],[0,-w],[L,-Wd],[L,Wd],[0,w],[-L,Wd]]}
 function socket(dir,x,y,d,p){const s=polyZ(bowtie(p.tol*0.8),-1,1.8);return dir==='v'?K(s.translate([x,y,0])):K(K(s.rotate([0,0,90])).translate([x,y,0]))}
 function keyhole(cx,yh){
@@ -728,6 +738,13 @@ function buildPanel(q,d,p){
   const bE=(side,e=E)=>side&&e?(p.frame?e:null):0;
   for(let j=0;j<q.nr;j++){const y=j*d.py+d.py/2,l=bE(q.L),r=bE(q.R);if(l!==null)cuts.push(socket('v',-l,y,d,p));if(r!==null)cuts.push(socket('v',q.nc*d.px+r,y,d,p))}
   for(let i=0;i<q.nc;i++){const x=i*d.px+d.px/2,b=bE(q.B,Eb),t=bE(q.T);if(b!==null)cuts.push(socket('h',x,-b,d,p));if(t!==null)cuts.push(socket('h',x,q.nr*d.py+t,d,p))}
+  if(labelsOn(p)){const R=p.rows,off=4+1.2,lh=2.5*LAB.cell;
+   for(let i=0;i<q.nc;i++){const x=i*d.px+d.px/2,col=q.c0+i+1;
+    if(q.T){const yy=q.nr*d.py+(bE(q.T)||0),s='T'+col;cuts.push(...backLabel(s,x+off+labelWidth(s)/2,yy-lh-1))}
+    if(q.B){const yy=-(bE(q.B,Eb)||0),s='B'+col;cuts.push(...backLabel(s,x+off+labelWidth(s)/2,yy+lh+1))}}
+   for(let j=0;j<q.nr;j++){const y=j*d.py+d.py/2,row=R-(q.r0+j);
+    if(q.L){const xx=-(bE(q.L)||0),s='L'+row;cuts.push(...backLabel(s,xx+labelWidth(s)/2+1.2,y-off-lh))}
+    if(q.R){const xx=q.nc*d.px+(bE(q.R)||0),s='R'+row;cuts.push(...backLabel(s,xx-labelWidth(s)/2-1.2,y-off-lh))}}}
  }
  bk=sub(add(sub(bk,cuts),adds),late);
  if(fr)fr=sub(add(fr,fa),fc);
@@ -792,11 +809,16 @@ function frameParts(p,d){
  for(const [a,b] of H){const t=cxs.filter(x=>x>a&&x<b);segs.push({side:'top',a,b,len:b-a,tong:t.map(x=>x-a)});const a2=gw-b,b2=gw-a,t2=cxs.filter(x=>x>a2&&x<b2);segs.push({side:'bottom',a:a2,b:b2,len:b2-a2,tong:t2.map(x=>b2-x),e:eB})}
  for(const [a,b] of V){const t=cys.filter(y=>y>a&&y<b);segs.push({side:'left',a,b,len:b-a,tong:t.map(y=>y-a)});const a2=gh+eB-b,b2=gh+eB-a,t2=cys.filter(y=>y>a2&&y<b2);segs.push({side:'right',a:a2,b:b2,len:b2-a2,tong:t2.map(y=>b2-y)})}
  for(const sg of segs){sg.e=sg.e||0;}
- for(const sg of segs)sg.sig=(sg.e?'b'+sg.e.toFixed(2)+'|':'')+sg.len.toFixed(2)+'|'+[...sg.tong].sort((u,v)=>u-v).map(v=>v.toFixed(2)).join(',');
+ // matching codes for each tongue: column from the left or row from the top, as seen from the front
+ const colOf=x=>Math.round((x-E)/d.px-0.5)+1,rowOf=y=>p.rows-Math.round((y-E)/d.py-0.5);
+ for(const sg of segs){const L0=sg.side[0].toUpperCase();
+  sg.codes=sg.tong.map(t=>{const g2=sg.side==='top'?sg.a+t:sg.side==='bottom'?sg.b-t:sg.side==='left'?sg.a+t:sg.b-t;return L0+(sg.side==='top'||sg.side==='bottom'?colOf(g2):rowOf(g2))})}
+ for(const sg of segs)sg.sig=(sg.e?'b'+sg.e.toFixed(2)+'|':'')+sg.len.toFixed(2)+'|'+[...sg.tong].sort((u,v)=>u-v).map(v=>v.toFixed(2)).join(',')+(labelsOn(p)?'|'+sg.codes.join(','):'');
  const bv=Math.max(0,Math.min(p.fBev,B/2-0.5,D-2)),ib=p.fIn==='bevel'?bv:0,ob=p.fOut==='bevel'?bv:0;
  const mkProf=e=>{const pr=[[0,0],[e+B,0]];if(ob>0)pr.push([e+B,D-ob],[e+B-ob,D]);else pr.push([e+B,D]);if(e>0){const step=D-d.depth;if(step>0.2){const i2=Math.min(ib,step-0.2);if(i2>0)pr.push([e+i2,D],[e,D-i2]);else pr.push([e,D]);pr.push([e,d.depth])}pr.push([0,d.depth])}else if(ib>0)pr.push([ib,D],[0,D-ib]);else pr.push([0,D]);return pr};
  const w=2.5+c,W=4+c,L=7+c;
- const strip=sg=>{let m=prismYZ(0,sg.len,mkProf(sg.e));const tg=sg.tong.map(t=>polyZ([[t-w,1.5],[t-w,-g],[t-W,-g-L],[t+W,-g-L],[t+w,-g],[t+w,1.5]],0,1.6));return add(m,tg)};
+ const strip=sg=>{let m=prismYZ(0,sg.len,mkProf(sg.e));const tg=sg.tong.map(t=>polyZ([[t-w,1.5],[t-w,-g],[t-W,-g-L],[t+W,-g-L],[t+w,-g],[t+w,1.5]],0,1.6));m=add(m,tg);
+  if(labelsOn(p))m=sub(m,sg.tong.flatMap((t,i)=>backLabel(sg.codes[i],t,(sg.e||0)+B/2)));return m};
  return {segs,strip,g,B,D,gw,gh,off:-E};
 }
 function build(p){
@@ -1098,7 +1120,7 @@ function report(M,p){
   hinge:['Print each module as one piece, wall side down: the front prints attached, folded open face down below the backer. No supports.','After printing, flex the hinge open and closed a few times to free it, then swing the front shut until the two bumps click.','Join modules with bowtie keys on the back if you use them, then hang on the top-row keyholes.','To load: slip a fingernail between the card and the top edge of the window, into the hidden pocket under the lip, and pull; the front swings down over the card below.','Lay the card flat in its pocket and swing the front closed.'],
   tilt:['Print wall plates and holder bodies back down, and holder faces face down. No supports.','Join wall plates with bowtie keys if you use them, then hang them on the top-row keyholes.','Press each face onto its holder body until the four hidden clips click, then press the holder straight onto the axle on its wall plate until it clicks. No glue or pins.','To load: slip a fingernail into the hidden pocket under the top edge of the window and pull; the holder tips about 5° and stops.','Slide the card straight down into the slot on top, then push the holder closed; two small bumps hold it shut.']
  }[p.mech];
- if(M.FR)S.splice(2,0,`Outer frame: print the strips back down with ironing on. With the grid face down, press each strip's dovetail tongues into the open key sockets along the outside edge. The top and bottom strips carry the corners.`);
+ if(M.FR)S.splice(2,0,`Outer frame: print the strips back down with ironing on. With the grid face down, press each strip's dovetail tongues into the open key sockets along the outside edge. The top and bottom strips carry the corners.${labelsOn(p)?' Each tongue is engraved with a code (T1, T2 along the top, B along the bottom, L and R down the sides, counted from the top left as seen from the front) that matches the code next to its socket on the back of the grid.':''}`);
  steps.innerHTML=S.map(s=>'<li></li>').join('');[...steps.children].forEach((li,i)=>li.textContent=S[i]);
  const hasErr=M.checks.some(c=>c[0]==='err');document.getElementById('export').disabled=hasErr;setFlag(M);
  document.getElementById('spec').textContent=document.getElementById('hardware').textContent;

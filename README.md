@@ -26,20 +26,27 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 - Engraved matching codes on the back of each outer frame strip and its socket on the grid (T1, B2, L1, R2…), so scrambled pieces go back in the right place.
 - Fit checks that flag problems before you download.
 
+**Working in the app**
+- The settings panel has four tabs: **Frame** (card size, layout, mechanism, pieces, outer frame), **Cards** (art, search, the wall grid), **Look** (filament colors, sleeves, holo, lighting, backdrop) and **Print** (printer, fit and fit tests). Keys 1 to 4 switch tabs.
+- Undo and redo for every change (Ctrl or Cmd+Z, Shift+Z or Y), with Undo also offered in the status line after anything destructive.
+- The open wall is a named frame. The name in the top bar shows Saved or Edited; Ctrl or Cmd+S saves over it, and the menu behind the name holds Save as new, presets, defaults, Reset, Export and Import.
+
 **Preview**
 - Live 3D model with a loading animation, front, angle and side views.
-- Card art: upload images, drop them on the model, or search Pokémon cards (via the free TCGdex API). Drag cards between slots and onto the model. Replaced or removed cards go to a bench (in the preview and the panel), and cards dropped anywhere else on the stage stay there as small set-aside cards for planning.
+- Card art: upload images, drop them on a card on the model, or search Pokémon cards (via the free TCGdex API). In the Cards tab, click a card to select it (on the model or in the grid); new art goes to the selected card, then selection moves to the next empty one. Drag to rearrange. Cards keep their row and column when the grid changes.
+- Replaced or removed cards go to the bench, a row under the 3D view. Cards dropped anywhere else on the stage stay there as small set-aside cards for planning.
 - Holo cards (off by default): nine foil patterns based on real cards, picked automatically from rarity and era or set per card.
 - Filament colors for body and frame, with per-part overrides.
 - Glossy, matte or no sleeves. Six lighting presets (studio, gallery spotlight, daylight window, warm lamp, picture light, flat). Hang on a wall (with shadows) or float, with any wall or backdrop color.
 
 **Saving**
-- Save whole frames (settings, colors and art) or presets (settings only) in your browser.
+- Save whole frames (settings, colors and art) or presets (settings only) in your browser. Card images are stored once each in IndexedDB, so walls of any size survive a reload.
 - Make any settings your default; Reset goes back to them.
-- Export and import everything as a `.json` file.
+- Export and import everything, images included, as a `.json` file.
 
 **Download**
-- A zip with one 3MF per build plate, one STL per unique part in print orientation, and a README listing the parts, steps and which filament color goes on each plate.
+- The readout shows wall size, pieces, plates and grams of PLA with an estimated cost at $17.50 per kg.
+- A zip with one 3MF per build plate (named by what is on it), one STL per unique part in print orientation, and a README listing the parts, steps and which filament color goes on each plate.
 
 ## Repo layout
 
@@ -49,10 +56,11 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 | `app/lib/` | three.js 0.160, OrbitControls, manifold-3d 3.5.4 (JS + WASM) |
 | `build/build.py` | Bundles the app, libraries and WASM into one file |
 | `index.html` | The built single-file app |
-| `tests/` | Playwright checks for the UI, downloads, card search, drag and drop, scene and saving |
+| `tests/` | Playwright checks for the UI, downloads, card search, drag and drop, scene and saving. `review.js` covers the review changes; `parity.js` with `tools/parity.py` proves print files match another build |
 | `tools/` | Python printability checks: layer-by-layer scan for floating islands, cantilevers and bridges |
 | `prints/` | Bowtie key fit test, fit tests (keys and snap-on) and the original test modules |
-| `FABLE_BRIEF.md` | Project brief for a design and usability review |
+| `FABLE_BRIEF.md`, `FABLE_REVIEW.md` | The design and usability review brief, and the review itself |
+| `HANDOFF.md` | Current state and next steps, for picking the project up in a new chat |
 | `concepts/` | Early mechanism concept sheets |
 
 ## Build and test

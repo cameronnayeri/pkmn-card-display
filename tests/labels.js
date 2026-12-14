@@ -8,7 +8,7 @@ await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000}
 for(const [mech,edge] of [['slide',0],['hinge',8],['tilt',0]]){
  await pg.evaluate(([m,e])=>{const P=window.__cf.P();Object.assign(P,{mech:m,cols:3,rows:2,frame:true,labels:true,edge:e});window.__cf.set('cols',3)},[mech,edge]);
  await pg.waitForFunction(()=>!document.getElementById('busy')||document.getElementById('busy').hidden,null,{timeout:120000});await pg.waitForTimeout(500);
- const r=await pg.evaluate(()=>{const M=window.__cf.model;return {err:M.error,parts:M.parts.map(p=>`${p.count}x ${p.name}`),fit:null}});
+ const r=await pg.evaluate(async()=>{const M=await window.__cf.full();return {err:M.error,parts:M.parts.map(p=>`${p.count}x ${p.name}`),fit:null}});
  console.log('##',mech,'edge',edge,JSON.stringify(r));
  console.log(' fit',JSON.stringify(await pg.evaluate(e=>window.__cf.frameFit(e),edge)));
  if(mech==='slide'){const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:180000}),pg.click('#export')]);await dl.saveAs('labels_slide.zip')}

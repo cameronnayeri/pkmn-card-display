@@ -1,6 +1,6 @@
 # Card frame builder: handoff
 
-Dec 14, 2026. The state of the project at the end of the first long build session, written so a new chat can pick it up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review), then `FABLE_BRIEF.md` if you need the full feature tour.
+Dec 14, 2026, updated after the second session, which built the top five from the review. Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
 
 ## Where things are
 
@@ -9,8 +9,9 @@ Dec 14, 2026. The state of the project at the end of the first long build sessio
 | Repo | `cameronnayeri/pkmn-card-display`, branch `main` |
 | Live site | GitHub Pages from the repo root: https://cameronnayeri.github.io/pkmn-card-display/ (rebuilds on every push to `main`) |
 | Claude artifact | https://claude.ai/artifact/LoouM3i1hhEFd84xqbbbjD (same build; publish `build/artifact.html` to this URL to update it, passing the URL so it keeps its link) |
-| Review | `FABLE_REVIEW.md`, on branch `fable-review` (pull request #1, not merged yet). This handoff sits next to it on that branch. |
-| App source | `app/index.html` (about 1,400 lines: HTML, CSS and one ES module) plus `app/lib/` (three.js 0.160, OrbitControls, manifold-3d 3.5.4 JS and WASM) |
+| Review | `FABLE_REVIEW.md`, merged into `main`. Its top five and the three known bugs are built (see below). |
+| Before the review | Branch `v1-pre-review` holds the build exactly as it was before any review work (commit `1a7fa66`). |
+| App source | `app/index.html` (about 1,600 lines: HTML, CSS and one ES module) plus `app/lib/` (three.js 0.160, OrbitControls, manifold-3d 3.5.4 JS and WASM) |
 | Built app | `index.html` at the root (full page) and `build/artifact.html` (same page without the document shell, for the artifact) |
 
 ## Who it's for and the rules
@@ -42,9 +43,10 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
 
 - Edit `app/index.html` only. Never edit `index.html` or `build/artifact.html` by hand.
 - `build.py` finds the module script by looking for the importmap line followed by `<script type="module">`, and swaps `Module().then(` for a version with the embedded WASM. Keep those markers intact.
-- Tests serve the root `index.html` and mock TCGdex with stand-in images from `tests/art/`. The useful ones: `ui2` (layout, no page scroll), `fit` (downloads), `search`, `dnd`, `bench`, `scene`, `light`, `saved`, `holo`, `holo2`, `snap` (snap geometry), `labels` (engraved codes, exports zips to check). Each prints `ERRS []` when the page threw nothing.
+- Tests serve the root `index.html` and mock TCGdex with stand-in images from `tests/art/`. The useful ones: `review` (the review's top five, prints ok or FAIL per check), `saved` (named frames, undo after load, images after reload, export and import; ok or FAIL), `ui2` (layout, no page scroll), `fit` (downloads), `search`, `dnd`, `bench`, `scene`, `light`, `holo`, `holo2`, `snap` (snap geometry), `labels` (engraved codes, exports zips to check). Each prints `ERRS []` when the page threw nothing. Card controls live in tabs now, so tests click `#pt_cards`, `#pt_look` or `#pt_print` first.
+- Print file parity: `node tests/parity.js <page.html> <outdir>` exports six fixed walls; `python3 tools/parity.py <dirA> <dirB>` compares the geometry (STL contents and plate meshes, ignoring names). Run it against a build of `v1-pre-review` whenever export code changes. As of this session all six match.
 - Print checks on an exported zip: `python3 tools/layers_strict.py file.zip` (no output under FLOATING or cantilever means good) and a trimesh watertight check.
-- Debug hooks in the page: `window.__cf` has `model`, `P()`, `set(k,v)`, `interfere()`, `frameFit(edge)`, `snapTest()`, `degen()`; `window.__cardXY(i)` gives a card's screen position.
+- Debug hooks in the page: `window.__cf` has `model` (the preview build, labels off), `full()` (promise of the labelled build), `P()`, `set(k,v)`, `undo()`, `redo()`, `commit()`, `hist()`, `tab(name)`, `ptab()`, `sel()`, `art()`, `bench()`, `open()`, `edited()`, `pops()` (scene rebuild count), `pack(parts)`, `interfere()`, `frameFit(edge)`, `snapTest()`, `degen()`; `window.__cardXY(i)` gives a card's screen position.
 - Commits so far are authored as "Claude <noreply@anthropic.com>". Push to `main`, then republish the artifact.
 
 ## What the app does today
@@ -55,14 +57,19 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
   - Snap catch, default 0.25.
   - Fit clearance, default 0.15.
   - **Fit tests** download: keys 00 to 35, plus five snap-on pairs 15 to 55.
-- **Card art:** upload, drag and drop onto the model, TCGdex search, a slot grid that mirrors the wall, a bench for cards off the wall, set-aside cards loose on the stage, per-card holo.
+- **Panel:** four tabs, Frame, Cards, Look and Print, remembered between visits; keys 1 to 4 switch them. Redraws keep keyboard focus on the control you used.
+- **Card art:** upload, TCGdex search, drop files on a card on the model, a slot grid that mirrors the wall, per-card holo. A click selects a card (grid or model, Cards tab only) and opens an inspector (holo, To bench, Replace, Swap); new art goes to the selected card, then selection moves to the next empty card. Cards keep row and column when the grid changes; cards that fall off go to the bench. On the model, dragging a card moves it only in the Cards tab; in the other tabs every drag orbits.
+- **Bench:** its own row under the 3D view, shown when it holds cards or during a drag, with Clear bench. Set-aside cards loose on the stage still exist.
+- **Undo and redo:** 50 steps of settings and card lists, Ctrl or Cmd+Z, Shift+Z or Y, buttons in the top bar. Destructive actions (load, reset, clear wall, clear bench, delete) show Undo in the status line at the bottom left of the stage; deleting a saved item has its own Undo there.
+- **Readout:** wall size, pieces, plates, grams of PLA, and cost at $17.50 per kg (`PLA_PER_KG`).
 - **Look and scene:**
   - Body and frame filament colors with per-part overrides.
   - Sleeves: glossy, matte or none.
   - Holo: off by default, nine foil patterns, Auto by rarity and era.
   - Six lighting presets, wall or floating, any backdrop color.
-- **Saving:** frames and presets in IndexedDB, a personal default, export and import as JSON.
-- **Export:** a zip with one 3MF per plate, one STL per unique part, and a README with steps and a filament color for each plate.
+- **Saving:** the open wall is a named frame. Its name sits in the top bar with Saved, Edited or Not saved; Ctrl or Cmd+S saves over it. The menu behind the name has Save, Save as new, Save as preset, the saved list, Make default, Use factory default, Reset to defaults, Export and Import. Card images live once each in IndexedDB (store `images`, keyed by a SHA-256 of the image); the wall, bench and saved frames keep only ids, so 40 or more cards survive a reload. Old inline images migrate on first load. Export includes the images; import accepts the old and new formats. Unused images are cleaned up at startup.
+- **Preview speed:** the preview builds without engraved labels (about 30 ms for a 12 × 12 framed wall in the test machine, against about 1.1 s labelled). The labelled build is made when Plates or Parts opens or on download, and cached until a geometry setting changes. Color, lighting and backdrop changes update the scene in place.
+- **Export:** a zip with one 3MF per plate (named by contents, for example `plate_01_6_x_backer_1x1_a_to_e.3mf`), one STL per unique part, and a README with steps, the PLA estimate and a filament color for each plate. Frame strip names carry their tongue codes, so no two files share a name.
 
 ## Physical status
 
@@ -77,31 +84,26 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
 - **Engravings:** now one layer deep (follows Layer height, clamped 0.1 to 0.3 mm). Cameron asked for them as light marks. If they read too faint on a smooth plate, two layers is the fallback.
 - **Not printed yet:** the outer frame, the flat border, the tilt-out holder split, the drop-down hinge at current settings, and the new snap geometry.
 
-## Known bugs (fix these first)
+## Known issues
 
-From `FABLE_REVIEW.md`, verified by its testing:
+The three bugs the review found are fixed: duplicate STL names (strip names now carry their codes, and the export makes any repeated name unique), plate titles (titled by contents), and empty plates from a part larger than the bed (the packer skips it and the bed check reports it). The exact review setting that caused the crash could not be reproduced, so the fix is tested directly with an oversized part.
 
-1. **Duplicate STL file names lose files.** With the outer frame and labels on, two different strips can share a name (for example two "Frame top strip, 174 mm" with different engraved codes). The zip holds both, but unzipping keeps one. The fix: put the tongue codes in the part name (for example "Frame top strip T1 T2, 174 mm"). The per-plate 3MF files are complete.
-2. **Plate titles name only the first part,** and that text becomes the 3MF file name and the README line.
-3. **A part too large for the bed can leave an empty plate** and crash the plate view (seen with tilt-out and a 160 mm card). Skip empty plates and let the bed-size check report it.
-
-Also known from this session:
-- With labels on, every edge piece is a unique part, which makes rebuilds slow on big framed walls. Fable's D1 (build the preview without labels, add them on export) is the fix.
-- Card art lives as data URLs in localStorage and fills up around 30 cards (Fable's S3).
-- TCGdex search has only been tested against mocked responses. It is untested from inside the Claude artifact sandbox, which may block it. The page shows a message if it can't reach the site, and GitHub Pages should work.
+Still open:
+- TCGdex search has only been tested against mocked responses. It is untested from inside the Claude artifact sandbox, which may block it. GitHub Pages should work.
 - Export of saved items as `.json` through the artifact `downloads` capability is untested inside Claude.
+- IndexedDB inside the artifact sandbox is untested for images. If it fails, images fall back to the old inline storage and the status line says so.
+- A batch of images added while a card is selected follows the selection, so clicking another card mid-batch redirects the rest. Probably fine; worth watching.
 
-## The review and what to do next
+## The review: what is built and what is next
 
-`FABLE_REVIEW.md` proposes about 40 changes, grouped as layout, card planning, design controls, export, saving, feedback, mobile and accessibility. Its top five, in build order:
+Built in session 2 (the review's top five, plus the bugs): D1, F1 with S2, C1 to C3, L1 with L3, L4 and A1, S3 and S1. Smaller pieces that came along: part of F4 (one status line, though download messages stay under the download button), part of C4 (the Bench panel section is gone; set-aside cards remain), part of C7 (per-card holo is in the inspector, its pattern menu says Auto), C6's progress line, and the README spacing from E5.
 
-1. **D1:** build the preview without engraved labels (4 to 30 times faster rebuilds on framed walls), and fix the duplicate file names in the same pass.
-2. **F1 and S2:** undo and redo, so destructive actions are safe.
-3. **C1 to C3:** the card selection model. A click only selects, new art goes to the selected card, and cards keep their row and column when the grid changes.
-4. **L1, with L3, L4 and A1:** split the panel into four tabs (Frame, Cards, Look, Print), give the bench its own row, make orbit and card dragging distinct, and stop rebuilding the whole panel on every change.
-5. **S3 and S1:** move card art to IndexedDB, and treat the open wall as a named frame.
+Cameron approved these UI calls for when they are built: the bench as its own row (done), hover outlines on cards (done), dimension lines in Front view (D4, off by default) and a red dot on failing controls (F2). He chose to skip E4 (one Bambu Studio project 3MF) until it can be tested in Bambu Studio.
 
-Cameron has not yet said which of these he wants. Ask before starting anything large, but the three known bugs above are safe to fix right away.
+Next, in the review's order: F2 (checks that offer the fix), E1 (part names by position and a wall map), M1 (phone layout). Then the rest of the review: L2, L5, L6, C4, C5, C8, D2 to D5, E2, E3, E5, E6, S4, F3, F5, M2, M3, A2 to A4.
+
+Cameron's own ideas for later:
+- **Frame collection page:** see every saved frame together on one wall and arrange them, with light snapping. The saved list in the menu is the starting point; S4 (thumbnails) would help.
 
 ## Session history, briefly
 
@@ -114,3 +116,4 @@ Cameron has not yet said which of these he wants. Ask before starting anything l
 7. **Restyles:** first to Cameron's earlier design system, then to the current minimal Switzer look.
 8. **Card planning:** card art, search, drag and drop, the bench, holo patterns, lighting, and saved frames and presets.
 9. **Late fixes:** the snap-on redesign and fit tests, and the engraved matching codes (now one layer deep).
+10. **Review build (session 2):** saved the pre-review build to `v1-pre-review`, merged the review, built its top five and the three bugs, added the PLA cost. Print files checked identical to v1 with `parity.js`.

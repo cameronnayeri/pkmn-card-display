@@ -22,9 +22,30 @@ button[disabled]{color:var(--faint)!important;cursor:default;opacity:.6}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
 
 /* stage */
-#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-width:0;height:100%}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;min-width:0;height:100%}
 #top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:12px max(20px,env(safe-area-inset-right,0px)) 12px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
 #mark{font:500 15px/1 var(--f);margin:0;white-space:nowrap}
+#top{position:relative}
+#brand{display:flex;align-items:center;gap:12px;min-width:0}
+#openName{display:flex;align-items:baseline;gap:8px;height:28px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;max-width:240px;font-size:13px;min-width:0}
+#openName:hover,#openName[aria-expanded=true]{background:var(--hover)}
+#openTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#openState{color:var(--mute);font-size:12px;white-space:nowrap}
+#openState.edited{color:var(--ink)}
+.hist{display:flex;gap:2px}
+.hist button{width:28px;height:28px;border-radius:6px;color:var(--mute);display:grid;place-items:center}
+.hist button:hover{background:var(--hover);color:var(--ink)}
+.hist svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#savedMenu{position:absolute;top:calc(100% - 4px);z-index:40;width:340px;max-width:calc(100vw - 24px);max-height:min(72vh,620px);overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:14px;display:grid;gap:10px;box-shadow:0 14px 36px #000a;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#savedMenu .saved{max-height:260px}
+.saved li.cur .sv b::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ink);margin:0 7px 2px 0;vertical-align:middle}
+.ubtn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.ubtn.pri:hover{background:var(--ink);opacity:.88}
+#say{position:absolute;left:max(20px,env(safe-area-inset-left,0px));bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;max-width:calc(100% - 40px);min-height:32px;padding:4px 10px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;font-size:13px;transition:opacity .15s}
+#say:not(.on){opacity:0;pointer-events:none}
+#say button{height:24px;padding:0 8px;border:1px solid var(--line2);border-radius:4px;font-size:13px;margin-right:-4px}
+#say button:hover{background:var(--hover)}
+@media (prefers-reduced-motion:reduce){#say{transition:none}}
 #top nav{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
 #top nav button{height:28px;padding:0 10px;border-radius:6px;color:var(--mute);white-space:nowrap}
 #top nav button:hover{color:var(--ink);background:var(--hover)}
@@ -84,7 +105,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #flag:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* panel */
-#panel{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;height:100%;border-left:1px solid var(--line);background:var(--panel)}
+#panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height:100%;border-left:1px solid var(--line);background:var(--panel)}
+#ptabwrap{padding:10px max(18px,env(safe-area-inset-right,0px)) 10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+#ptabs button{min-height:26px}
 #controls{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 .sec{padding:12px max(18px,env(safe-area-inset-right,0px)) 16px 18px;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .sec>h2{font:500 13px/1.3 var(--f);margin:0}
@@ -156,6 +179,12 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 .slot.holo::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:conic-gradient(#ff6b6b,#ffd56b,#6bffb5,#6bc6ff,#c66bff,#ff6b6b)}
 .slot.spare{opacity:.4}
 .slot[aria-pressed=true],.slot.over{outline:1px solid var(--ink);outline-offset:2px}
+.slot.arm{outline:1px dashed var(--ink);outline-offset:2px}
+.insp{display:grid;gap:8px;padding:10px;border:1px solid var(--line2);border-radius:6px}
+.insph{display:grid;gap:1px}
+.insph b{font-weight:500;font-size:13px}
+.insph span{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ubtn[aria-pressed=true]{border-color:var(--ink)}
 .slot:hover{border-color:var(--faint)}
 details summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none;padding:2px 0}
 details summary::-webkit-details-marker{display:none}
@@ -169,12 +198,10 @@ details summary:hover{color:var(--ink)}
 .sv:hover{background:var(--hover)}
 .sv b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv span{font-size:12px;color:var(--mute)}
-#reset{height:28px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;font-size:13px;color:var(--mute)}
-#reset:hover{color:var(--ink);background:var(--hover)}
 
 /* export */
 #exportBox{padding:12px max(18px,env(safe-area-inset-right,0px)) 14px 18px;border-top:1px solid var(--line);display:grid;gap:8px;background:var(--panel)}
-#btns{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#btns{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 #btns button{min-height:34px;border:1px solid var(--line2);border-radius:6px;padding:0 12px;white-space:nowrap;font-size:13px}
 #btns button:hover{background:var(--hover)}
 #btns .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
@@ -189,9 +216,13 @@ details summary:hover{color:var(--ink)}
 .pk:hover{outline:1px solid var(--ink);outline-offset:2px}
 .pkx{position:absolute;right:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--line2);font-size:10px;line-height:1;display:none}
 .pk:hover .pkx{display:block}
-#vbench{position:absolute;left:0;right:0;bottom:0;z-index:4;display:none;align-items:center;gap:12px;padding:8px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+#vbench{display:none;align-items:center;gap:12px;padding:4px max(20px,env(safe-area-inset-right,0px)) 4px max(20px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--line);min-width:0}
 #vbench.has,#vbench.drop{display:flex}
-#vbench.drop{border-top:1px dashed var(--ink)}
+#vbench.drop{outline:1px dashed var(--ink);outline-offset:-3px}
+#vbench .vbi{flex:1 1 auto;min-width:0}
+#vbench .ubtn{flex:none;height:26px;color:var(--mute)}
+#vbench .ubtn:hover{color:var(--ink)}
+.vbe{font-size:12px;color:var(--faint)}
 .vbl{font-size:12px;color:var(--mute);white-space:nowrap}
 .vbi{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:4px 2px;min-height:50px;align-items:center}
 .bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding:6px;border:1px dashed var(--line2);border-radius:6px;min-height:56px}
@@ -226,6 +257,9 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
   #demoLbl{display:none}
   #panel{display:block;height:auto;border-left:0}
   #controls{overflow:visible}
+  #ptabwrap{position:sticky;top:max(62vh,380px);z-index:4;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  #ptabs button{min-height:34px}
+  #openName{max-width:150px}
   .sec,#exportBox{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .row{min-height:34px}
   input[type=range]{height:34px}
@@ -238,7 +272,11 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
 <main id="app">
   <section id="stage" aria-label="Preview">
     <header id="top">
-      <h1 id="mark">Card frame builder</h1>
+      <div id="brand">
+        <h1 id="mark">Card frame builder</h1>
+        <button id="openName" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="savedMenu" title="Saved frames and presets"><span id="openTitle">Untitled wall</span><span id="openState"></span></button>
+        <span class="hist"><button id="undo" type="button" aria-label="Undo" title="Undo (Ctrl or Cmd+Z)" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H7"/></svg></button><button id="redo" type="button" aria-label="Redo" title="Redo (Ctrl or Cmd+Shift+Z)" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.5 6.5h-7a3.5 3.5 0 0 0 0 7H9"/></svg></button></span>
+      </div>
       <nav aria-label="Views">
         <button id="tab3d" aria-pressed="true">Model</button>
         <button id="tabPlates" aria-pressed="false">Plates</button>
@@ -251,6 +289,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
           <button data-cam="side" aria-pressed="false">Side</button>
         </span>
       </nav>
+      <div id="savedMenu" role="dialog" aria-label="Saved frames and presets" hidden></div>
     </header>
     <div id="area">
       <div class="pane" id="view">
@@ -259,13 +298,15 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
       </div>
       <div class="pane" id="plates" hidden></div>
       <div class="pane" id="partsPane" hidden><div class="info plain">
-        <section style="--c:var(--green)"><h2>Parts</h2><table id="parts"></table><p class="spec" id="hardware" style="margin:10px 0 0"></p></section>
-        <section style="--c:var(--violet)"><h2>How it goes together</h2><ol class="steps" id="steps"></ol></section>
+        <section><h2>Parts</h2><table id="parts"></table><p class="spec" id="hardware" style="margin:10px 0 0"></p></section>
+        <section><h2>How it goes together</h2><ol class="steps" id="steps"></ol></section>
       </div></div>
       <div class="pane" id="checksPane" hidden><div class="info plain">
-        <section style="--c:var(--blue)"><h2>Fit checks</h2><ul class="checks" id="checks"></ul></section>
+        <section><h2>Fit checks</h2><ul class="checks" id="checks"></ul></section>
       </div></div>
+      <div id="say" role="status" aria-live="polite"><span id="sayText"></span><button id="sayUndo" type="button" hidden>Undo</button></div>
     </div>
+    <div id="vbench" data-benchzone="1" aria-label="Bench"></div>
     <div id="demoRow">
       <button id="play">Play loading</button>
       <input type="range" id="demo" min="0" max="1" step="0.01" value="0" aria-label="Loading demo">
@@ -275,14 +316,15 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
       <div><small>Wall size</small><b id="figSize">–</b></div>
       <div><small>Pieces</small><b id="figPieces">–</b></div>
       <div><small>Plates</small><b id="figPlates">–</b></div>
-      <div><small>PLA</small><b id="figGrams">–</b></div>
+      <div><small>PLA<span id="figCost"></span></small><b id="figGrams">–</b></div>
       <div id="status"><span class="spec plain" id="spec"></span><button id="flag" class="plain" type="button">Checking…</button></div>
     </footer>
   </section>
-  <aside id="panel" aria-label="Parameters">
-    <div id="controls"></div>
+  <aside id="panel" aria-label="Settings">
+    <div id="ptabwrap"><div id="ptabs" class="seg" role="tablist" aria-label="Settings"></div></div>
+    <div id="controls" role="tabpanel"></div>
     <div id="exportBox">
-      <div id="btns"><button class="pri" id="export" disabled>Download print files</button><button id="fitTest" disabled title="Small prints for checking bowtie key and snap-on fit with a new filament">Fit tests</button></div>
+      <div id="btns"><button class="pri" id="export" disabled>Download print files</button></div>
       <span id="exportStatus" role="status" aria-live="polite"></span>
     </div>
   </aside>
@@ -298,7 +340,7 @@ import Module from './lib/manifold.js';
 const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto',light:'studio'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
-const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}};
+const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}touch()};
 
 const CARD_PRESETS={std:['Sleeve 66 × 91',66,91],jp:['Small sleeve 62 × 89',62,89],bare:['Bare card 63 × 88',63,88],perfect:['Perfect fit 64 × 89',64,89],custom:['Custom',null,null]};
 const PRINTERS={bambu:['P1S / X1 / A1',256,256],mini:['A1 mini',180,180],mk4:['Prusa MK4',250,210],ender:['Ender 3',220,220],custom:['Custom',null,null]};
@@ -317,25 +359,107 @@ function colorOf(kind){return (P.cp&&P.cp[kind])||P[BASE_OF[kind]]||'#cccccc'}
 function advKinds(){const m=P.mech,o=[['backer',m==='tilt'?'Wall plates':m==='hinge'?'Modules':'Backers']];
  if(m!=='hinge')o.push(['front',m==='tilt'?'Holder faces':'Fronts']);if(m==='tilt')o.push(['body','Holder bodies']);
  if(P.frame)o.push(['frame','Outer frame']);if(P.keys)o.push(['key','Keys']);return o}
-// card art: kept in memory, and in this browser's storage when it fits
-let ART=[];   // one entry per card slot in reading order (top-left first); null = empty
-try{ART=(JSON.parse(localStorage.getItem('cardframe.art')||'[]')||[]).map(u=>!u?null:typeof u==='string'?{url:u}:u.url?{url:u.url,name:u.name,id:u.id,holo:['full','window','reverse'].includes(u.holo)?u.holo:null,rarity:typeof u.rarity==='string'?u.rarity:undefined,pattern:typeof u.pattern==='string'?u.pattern:undefined}:null)}catch(e){ART=[]}
-let artNote='',artSel=-1,artSearch={q:'',items:[],page:0,more:false,busy:false,msg:''};
+// ---- card art. One item per card: {img, url, name, id, holo, rarity, pattern}. Each image is stored once in
+// IndexedDB, keyed by a hash of its content (img); the wall, the bench and saved frames keep only that id.
+// url is the image itself, held in memory once loaded. If the image store is not available, url is stored instead.
+const HOLO_KINDS=['full','window','reverse'],PAT_RE=/^(mirror|sheen|starlight|cosmos|cracked|swirl|etched|rainbow|gold)$/,DATA_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/,IMG_RE=/^[a-z0-9]{8,80}$/;
+function readItem(o,xy){if(!o||typeof o!=='object')return null;
+ const img=typeof o.img==='string'&&IMG_RE.test(o.img)?o.img:undefined,url=typeof o.url==='string'&&DATA_RE.test(o.url)?o.url:undefined;if(!img&&!url)return null;
+ const a={img,url,name:typeof o.name==='string'?o.name.slice(0,80):undefined,id:typeof o.id==='string'?o.id.slice(0,40):undefined,holo:HOLO_KINDS.includes(o.holo)?o.holo:null,rarity:typeof o.rarity==='string'?o.rarity.slice(0,40):undefined,pattern:typeof o.pattern==='string'&&PAT_RE.test(o.pattern)?o.pattern:undefined};
+ if(xy){a.x=Math.min(.97,Math.max(.03,+o.x||.1));a.y=Math.min(.97,Math.max(.03,+o.y||.1))}return a}
+const ser=(a,xy)=>{const o={name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern};if(a.img)o.img=a.img;else o.url=a.url;if(xy){o.x=a.x;o.y=a.y}return o};
+let UID=0;const uidOf=a=>a.uid||(a.uid=++UID);
+const loadList=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}};
+let ART=loadList('cardframe.art').map(u=>readItem(typeof u==='string'?{url:u}:u));   // one entry per card in reading order (top-left first); null = empty
+let BENCH=loadList('cardframe.bench').map(o=>readItem(o)).filter(Boolean);   // cards off the wall: replaced, removed, or that didn't fit
+let PARK=loadList('cardframe.parked').map(o=>readItem(o,true)).filter(Boolean);   // cards set aside in the preview, x and y as fractions of the view
+{const n=P.cols*P.rows;if(ART.length>n){ART.slice(n).forEach(a=>a&&BENCH.unshift(a));ART.length=n}}   // spare cards from older versions go to the bench
+let artSel=-1,swapArm=-1,artSearch={q:'',items:[],page:0,more:false,busy:false,msg:''};
 const trimArt=()=>{while(ART.length&&!ART[ART.length-1])ART.pop()};
-const saveArt=()=>{trimArt();try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null)));artNote=''}catch(e){artNote='Too large to keep after a reload. It stays for this session.'}};
-const freeArt=a=>{if(a){a.mat&&a.mat.dispose();a.tex&&a.tex.dispose()}};
+const freeArt=a=>{if(a){a.mat&&a.mat.dispose();a.tex&&a.tex.dispose();a.mat=a.tex=null}};
 function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.86))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
-let BENCH=[];   // cards taken off the frame: replaced, removed, or that didn't fit
-try{BENCH=(JSON.parse(localStorage.getItem('cardframe.bench')||'[]')||[]).filter(o=>o&&o.url).map(o=>({...o,holo:['full','window','reverse'].includes(o.holo)?o.holo:null}))}catch(e){BENCH=[]}
-const saveBench=()=>{try{localStorage.setItem('cardframe.bench',JSON.stringify(BENCH.map(({url,name,id,holo,rarity,pattern})=>({url,name,id,holo,rarity,pattern}))))}catch(e){}};
+
+// ---- one status line, at the bottom of the stage, with an optional Undo
+const sayEl=document.getElementById('say'),sayTxt=document.getElementById('sayText'),sayBtn=document.getElementById('sayUndo');
+let sayFn=null,sayT=null;
+function say(msg,undoable){clearTimeout(sayT);sayTxt.textContent=msg||'';sayFn=undoable===true?undo:typeof undoable==='function'?undoable:null;sayBtn.hidden=!sayFn;sayEl.classList.toggle('on',!!msg);
+ if(msg){const hide=()=>{if(sayEl.matches(':hover,:focus-within'))sayT=setTimeout(hide,3000);else sayEl.classList.remove('on')};sayT=setTimeout(hide,sayFn?10000:6000)}}
+sayBtn.addEventListener('click',()=>{const f=sayFn;sayFn=null;sayBtn.hidden=true;if(f)f()});
+
+// ---- IndexedDB: saved frames and presets, and the card images
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('cardframe',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('saved'))db.createObjectStore('saved',{keyPath:'id'});if(!db.objectStoreNames.contains('images'))db.createObjectStore('images',{keyPath:'h'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+ const run=async(store,mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+ return {all:()=>run('saved','readonly',st=>st.getAll()),put:o=>run('saved','readwrite',st=>st.put(o)),del:id=>run('saved','readwrite',st=>st.delete(id)),
+  img:{get:h=>run('images','readonly',st=>st.get(h)),put:o=>run('images','readwrite',st=>st.put(o)),keys:()=>run('images','readonly',st=>st.getAllKeys()),del:hs=>run('images','readwrite',st=>{hs.forEach(h=>st.delete(h))})}}})();
+const IMGS=new Map();   // image id -> image, for images already in memory
+let imgWarned=false;
+async function hashOf(s){try{if(crypto.subtle){const b=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));return 's'+[...b.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ const u=new TextEncoder().encode(s);return 'c'+crc32(u).toString(16).padStart(8,'0')+u.length.toString(16)}
+async function storeImg(a){if(!a||a.img||!a.url)return;try{const h=await hashOf(a.url);if(!IMGS.has(h))await IDB.img.put({h,url:a.url,t:Date.now()});IMGS.set(h,a.url);a.img=h}
+ catch(e){if(!imgWarned){imgWarned=true;say('Card images can\'t be stored in this browser view, so a big wall may not survive a reload.')}}}
+async function hydrate(items){await Promise.all(items.filter(a=>a&&!a.url&&a.img).map(async a=>{let u=IMGS.get(a.img);if(!u){try{const r=await IDB.img.get(a.img);u=r&&r.url}catch(e){}}if(u&&DATA_RE.test(u)){IMGS.set(a.img,u);a.url=u}else a.missing=true}))}
+let workQ=Promise.resolve();
+function saveWork(){trimArt();touch();workQ=workQ.then(persistWork).catch(()=>{});return workQ}
+async function persistWork(){for(const a of [...ART,...BENCH,...PARK])if(a&&!a.img&&a.url)await storeImg(a);
+ try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?ser(a):null)));localStorage.setItem('cardframe.bench',JSON.stringify(BENCH.map(a=>ser(a))));localStorage.setItem('cardframe.parked',JSON.stringify(PARK.map(a=>ser(a,true))))}
+ catch(e){say('This browser\'s storage is full, so the wall may not be here after a reload. Save it as a frame, or export it.')}}
+const saveArt=saveWork,saveBench=saveWork,savePark=saveWork;
 const toBench=it=>{if(it){delete it.x;delete it.y;BENCH.unshift(it)}};
-// new art fills the first empty card on the wall; if the wall is full it goes to the bench
-function placeArt(item){const n=P.cols*P.rows;let i=ART.findIndex((x,k)=>!x&&k<n);if(i<0&&ART.length<n)i=ART.length;if(i<0){toBench(item);saveBench();return -1}ART[i]=item;return i}
-async function addArt(files){const list=[...(files||[])].filter(f=>/^image\//.test(f.type));if(!list.length)return;for(const f of list){const url=await shrink(f);if(url)placeArt({url})}saveArt();renderControls();repaint()}
-function dropArt(i){toBench(ART[i]);ART[i]=null;artSel=-1;saveArt();saveBench();renderControls();repaint()}
-function clearArt(){ART.forEach(a=>toBench(a));ART=[];artSel=-1;saveArt();saveBench();renderControls();repaint()}
-function clearBench(){BENCH.forEach(freeArt);BENCH=[];saveBench();renderControls();repaint()}
-function swapArt(i,j){if(i===j)return;const t=ART[i]||null;ART[i]=ART[j]||null;ART[j]=t;saveArt();renderControls();repaint()}
+
+// ---- undo and redo: snapshots of the settings and the card lists. Images are held by reference, so a snapshot is small.
+const UI_ONLY=['colAdvOpen'];
+const snapSettings=()=>{const o={...P,cp:{...P.cp}};UI_ONLY.forEach(k=>delete o[k]);return o};
+const LOOK_KEYS=['colBody','colFrame','cp','colAdvOpen','finish','setting','bg','holoOn','holoPattern','light'];   // preview only: never change the print files
+const geoKey=p=>{const o={...p};LOOK_KEYS.forEach(k=>delete o[k]);return JSON.stringify(o)};
+const HIST={list:[],i:-1,t:null};let restoring=false,gridBase=null;
+let OPEN=null;   // the saved frame that is open: {id,name,sig}; sig is the state when it was last saved or loaded
+try{const o=JSON.parse(localStorage.getItem('cardframe.open')||'null');if(o&&typeof o.id==='string'&&typeof o.name==='string')OPEN={id:o.id,name:o.name.slice(0,60),sig:typeof o.sig==='string'?o.sig:''}}catch(e){}
+const persistOpen=()=>{try{OPEN?localStorage.setItem('cardframe.open',JSON.stringify(OPEN)):localStorage.removeItem('cardframe.open')}catch(e){}};
+function stateSig(){const k=a=>a?(a.img||'u'+uidOf(a))+'/'+(a.holo||'')+'/'+(a.pattern||''):'';return JSON.stringify([snapSettings(),ART.map(k),BENCH.map(k),PARK.map(a=>k(a)+'@'+(+a.x).toFixed(3)+','+(+a.y).toFixed(3))])}
+function snapshot(){const it=a=>a&&{a,holo:a.holo,pattern:a.pattern,x:a.x,y:a.y};return {sig:stateSig(),p:snapSettings(),art:ART.map(it),bench:BENCH.map(it),park:PARK.map(it),open:OPEN&&{...OPEN}}}
+function touch(){if(restoring)return;clearTimeout(HIST.t);HIST.t=setTimeout(commit,350)}
+function commit(){clearTimeout(HIST.t);HIST.t=null;gridBase=null;const s=snapshot(),cur=HIST.list[HIST.i];
+ if(!cur||cur.sig!==s.sig){HIST.list.splice(HIST.i+1);HIST.list.push(s);if(HIST.list.length>51)HIST.list.shift();HIST.i=HIST.list.length-1}else cur.open=s.open;updateOpen()}
+function restore(s){restoring=true;const back=x=>{if(!x)return null;const a=x.a;a.holo=x.holo;a.pattern=x.pattern;if(x.x!==undefined){a.x=x.x;a.y=x.y}return a};
+ const g0=geoKey(P);P={...DEF,...s.p,cp:{...s.p.cp},colAdvOpen:P.colAdvOpen};ART=s.art.map(back);BENCH=s.bench.map(back);PARK=s.park.map(back);OPEN=s.open&&{...s.open};persistOpen();
+ if(artSel>=P.cols*P.rows)artSel=-1;swapArm=-1;gridBase=null;save();saveWork();restoring=false;
+ renderControls();if(geoKey(P)!==g0){demoT=0;schedule()}repaint();updateOpen()}
+function undo(){if(HIST.t)commit();if(HIST.i<=0){say('Nothing to undo.');return}HIST.i--;restore(HIST.list[HIST.i]);say('Undone.')}
+function redo(){if(HIST.t)commit();if(HIST.i>=HIST.list.length-1){say('Nothing to redo.');return}HIST.i++;restore(HIST.list[HIST.i]);say('Redone.')}
+const undoBtn=document.getElementById('undo'),redoBtn=document.getElementById('redo');
+undoBtn.onclick=undo;redoBtn.onclick=redo;
+function updateOpen(){
+ document.getElementById('openTitle').textContent=OPEN?OPEN.name:'Untitled wall';
+ const st=document.getElementById('openState'),edited=OPEN&&OPEN.sig!==stateSig();st.textContent=OPEN?(edited?'Edited':'Saved'):'Not saved';st.className=edited?'edited':'';
+ undoBtn.disabled=HIST.i<=0&&!HIST.t;redoBtn.disabled=HIST.i>=HIST.list.length-1}
+
+// ---- placing cards. Selection can be an empty card: new art goes there, then selection moves to the next empty card.
+const nSlots=()=>P.cols*P.rows;
+const posName=i=>`row ${Math.floor(i/P.cols)+1}, column ${i%P.cols+1}`;
+function nextEmpty(from){const n=nSlots();for(let k=1;k<=n;k++){const j=(from+k)%n;if(!ART[j])return j}return -1}
+function select(i){artSel=i>=0&&i<nSlots()?i:-1;swapArm=-1;renderControls();markCards()}
+function placeArt(item){const n=nSlots();let i=artSel>=0&&artSel<n?artSel:-1;const toSel=i>=0;
+ if(i<0){i=ART.findIndex((x,k)=>!x&&k<n);if(i<0&&ART.length<n)i=ART.length}
+ if(i<0){toBench(item);return -1}
+ if(ART[i])toBench(ART[i]);ART[i]=item;if(toSel)artSel=nextEmpty(i);return i}
+async function addArt(files,at=-1){const list=[...(files||[])].filter(f=>/^image\//.test(f.type));if(!list.length)return;
+ const keep=artSel,b0=BENCH.length;if(at>=0)artSel=at;let last=-1,k=0,n=0;
+ for(const f of list){k++;if(list.length>1)say(`Adding ${k} of ${list.length}…`);const url=await shrink(f);if(!url)continue;const it={url};await storeImg(it);last=placeArt(it);n++;if(n%5===0){saveWork();renderControls();repaint()}}
+ if(at>=0&&keep<0)artSel=-1;
+ saveWork();renderControls();repaint();const nb=BENCH.length-b0;
+ say(!n?'Those files could not be read as images.':n===1?(last>=0?`Image added to ${posName(last)}.${nb?' The card it replaced is on the bench.':''}`:'The wall is full, so the image went to the bench.'):`${n} images added.${nb?` ${nb} card${nb===1?'':'s'} went to the bench.`:''}`,n>0)}
+function dropArt(i){const a=ART[i];if(!a)return;toBench(a);ART[i]=null;saveWork();renderControls();repaint();say(`${a.name||'Card'} moved to the bench.`,true)}
+function clearArt(){const n=ART.filter(Boolean).length;ART.forEach(a=>toBench(a));ART=[];artSel=-1;saveWork();renderControls();repaint();say(`${n} card${n===1?'':'s'} moved to the bench.`,true)}
+function clearBench(){const n=BENCH.length;BENCH.forEach(freeArt);BENCH=[];saveWork();renderControls();repaint();say(`Cleared ${n} card${n===1?'':'s'} from the bench.`,true)}
+function swapArt(i,j){if(i===j)return;const t=ART[i]||null;ART[i]=ART[j]||null;ART[j]=t;saveWork();renderControls();repaint()}
+// cards keep their row and column when the grid changes; cards that fall outside go to the bench.
+// The grid before the change is kept until the change is committed, so sliding 3 to 2 to 3 puts every card back.
+function regrid(){const B=gridBase,A=Array(nSlots()).fill(null),out=[];
+ B.art.forEach((a,i)=>{if(!a)return;const r=Math.floor(i/B.cols),c=i%B.cols;if(i<B.cols*B.rows&&r<P.rows&&c<P.cols)A[r*P.cols+c]=a;else out.push(a)});
+ ART=A;BENCH=[...out,...B.bench];out.forEach(a=>{delete a.x;delete a.y});
+ if(B.sel>=0){const r=Math.floor(B.sel/B.cols),c=B.sel%B.cols;artSel=r<P.rows&&c<P.cols?r*P.cols+c:-1}
+ saveWork();renderBench();if(out.length)say(`${out.length} card${out.length===1?'':'s'} moved to the bench.`,true)}
+
 // card search: TCGdex (free, open source card database with full card scans)
 const TCG='https://api.tcgdex.net/v2/en/cards';
 async function tcgFetch(url,ms=12000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r}finally{clearTimeout(t)}}
@@ -346,9 +470,6 @@ async function searchCards(q,page=1){
   S.msg=S.items.length?'':`No cards found for “${q}”.`}
  catch(e){S.msg='Could not reach the card database from here. If this keeps happening, use the self-hosted copy of the builder, or save the image and drop it on the model.'}
  S.busy=false;renderControls();const box=document.getElementById('artQ');if(box){box.focus();box.setSelectionRange(box.value.length,box.value.length)}}
-let PARK=[];   // cards set aside in the preview: {url,name,id,x,y}, x and y as fractions of the view
-try{PARK=(JSON.parse(localStorage.getItem('cardframe.parked')||'[]')||[]).filter(o=>o&&o.url).map(o=>({...o,holo:['full','window','reverse'].includes(o.holo)?o.holo:null}))}catch(e){PARK=[]}
-const savePark=()=>{try{localStorage.setItem('cardframe.parked',JSON.stringify(PARK.map(({url,name,id,holo,rarity,pattern,x,y})=>({url,name,id,holo,rarity,pattern,x,y}))))}catch(e){}};
 // holo treatment from TCGdex rarity: full-art rarities shine edge to edge, regular holo rares shine in the art window
 const FULL_ART=/illustration rare|special illustration|hyper rare|secret rare|ultra rare|full art|shiny ultra|rainbow|gold|crown|immersive|character (holo )?rare|trainer gallery|vmax|vstar/i;
 const HOLO=/holo|double rare|radiant|amazing|prime|legend|lv\.?x|ace spec|shiny rare|star|ex\b|break|gx|v\b|rare/i;
@@ -368,42 +489,94 @@ function moveItem(item,from,dest){
  if(dest.type==='slot'){const prev=ART[dest.i]||null;ART[dest.i]=item;if(prev){if(from.type==='slot')ART[from.i]=prev;else toBench(prev)}}
  else if(dest.type==='bench')toBench(item);
  else{item.x=dest.x;item.y=dest.y;PARK.push(item)}
- saveBench();
- artSel=-1;saveArt();savePark();renderControls();repaint()}
+ if(dest.type==='slot'&&artSel>=0)artSel=dest.i;swapArm=-1;
+ saveWork();renderControls();repaint();
+ if(from.type==='new'&&dest.type==='slot')say(`${item.name||'Card'} added to ${posName(dest.i)}.`,true)}
 async function pickCard(i){const c=artSearch.items[i];if(!c)return;artSearch.msg=`Adding ${c.name}…`;renderControls();
- try{const at=placeArt(await loadCard(c));artSearch.msg=at<0?`The frame is full, so ${c.name} went to the bench.`:`${c.name} added to card ${at+1}.`;saveArt();saveBench();renderControls();repaint()}
+ try{const it=await loadCard(c);await storeImg(it);const b0=BENCH.length,at=placeArt(it);artSearch.msg='';saveWork();renderControls();repaint();
+  say(at<0?`The wall is full, so ${c.name} went to the bench.`:`${c.name} added to ${posName(at)}.${BENCH.length>b0?' The card it replaced is on the bench.':''}`,true)}
  catch(e){artSearch.msg='That card image could not be loaded here. Save it and drop it on the model instead.';renderControls()}}
+
 // ---- saved frames, presets and my default (this browser only; export to a file to keep a copy)
-const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('cardframe',1);r.onupgradeneeded=()=>r.result.createObjectStore('saved',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
- const run=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('saved',mode),q=fn(t.objectStore('saved'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
- return {all:()=>run('readonly',st=>st.getAll()),put:o=>run('readwrite',st=>st.put(o)),del:id=>run('readwrite',st=>st.delete(id))}})();
-let SAVED=[],savedMsg='',savedName='';
-const UI_ONLY=['colAdvOpen'];
-const snapSettings=()=>{const o={...P,cp:{...P.cp}};UI_ONLY.forEach(k=>delete o[k]);return o};
+let SAVED=[],savedName='',savedOK=false;
 const cleanSettings=o=>{const r={};for(const k of Object.keys(DEF)){if(k in o&&typeof o[k]===typeof DEF[k])r[k]=o[k]}r.cp={};if(o.cp&&typeof o.cp==='object')for(const k of ['backer','front','body','frame','key'])if(/^#[0-9a-f]{6}$/i.test(o.cp[k]||''))r.cp[k]=o.cp[k];for(const k of ['colBody','colFrame','bg'])if(r[k]&&!/^#[0-9a-f]{6}$/i.test(r[k]))delete r[k];return r};
-const cleanArt=a=>a&&typeof a.url==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.url)?{url:a.url,name:typeof a.name==='string'?a.name.slice(0,80):undefined,id:typeof a.id==='string'?a.id.slice(0,40):undefined,holo:['full','window','reverse'].includes(a.holo)?a.holo:null,rarity:typeof a.rarity==='string'?a.rarity.slice(0,40):undefined,pattern:typeof a.pattern==='string'&&/^(mirror|sheen|starlight|cosmos|cracked|swirl|etched|rainbow|gold)$/.test(a.pattern)?a.pattern:undefined}:null;
 let MYDEF=null;try{const m=JSON.parse(localStorage.getItem('cardframe.mydefault')||'null');if(m)MYDEF=cleanSettings(m)}catch(e){}
 let loadSeq=0;
-async function loadSaved(){const n=++loadSeq;let list;try{list=((await IDB.all())||[]).sort((a,b)=>b.t-a.t)}catch(e){list=[];savedMsg='Saving is not available in this browser view.'}if(n!==loadSeq)return;SAVED=list;renderControls()}
-async function saveEntry(type){const name=(savedName.trim()||`${type==='frame'?'Frame':'Preset'} ${SAVED.filter(x=>x.type===type).length+1}`).slice(0,60);
- const o={id:type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,name,t:Date.now(),p:snapSettings()};
- if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null);o.park=PARK.map(({url,name,id,holo,rarity,pattern,x,y})=>({url,name,id,holo,rarity,pattern,x,y}));o.bench=BENCH.map(({url,name,id,holo,rarity,pattern})=>({url,name,id,holo,rarity,pattern}))}
- try{await IDB.put(o);savedName='';savedMsg=`Saved “${name}”.`}catch(e){savedMsg='Could not save here. Try Export instead.'}await loadSaved()}
+async function loadSaved(){const n=++loadSeq;let list;try{list=((await IDB.all())||[]).sort((a,b)=>b.t-a.t);savedOK=true}catch(e){list=[];say('Saving is not available in this browser view.')}if(n!==loadSeq)return;SAVED=list;
+ if(OPEN&&savedOK&&!SAVED.some(x=>x.id===OPEN.id)){OPEN=null;persistOpen()}renderSaved();updateOpen()}
+const newId=type=>type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+// mode: 'frame' saves over the open frame (or makes a new one), 'new' always makes a new frame, 'preset' saves settings only
+async function saveEntry(mode){if(HIST.t)commit();await saveWork();const typed=savedName.trim().slice(0,60);
+ if(mode==='preset'){const name=typed||`Preset ${SAVED.filter(x=>x.type==='preset').length+1}`;
+  try{await IDB.put({id:newId('preset'),type:'preset',name,t:Date.now(),p:snapSettings()});say(`Saved the settings as the preset “${name}”.`)}catch(e){say('Could not save here. Try Export instead.')}await loadSaved();return}
+ const upd=mode==='frame'&&OPEN&&SAVED.some(x=>x.id===OPEN.id);
+ let name=typed||(upd?OPEN.name:`Frame ${SAVED.filter(x=>x.type==='frame').length+1}`);if(mode==='new'&&OPEN&&name===OPEN.name)name=(name+' copy').slice(0,60);
+ const o={id:upd?OPEN.id:newId('frame'),type:'frame',name,t:Date.now(),p:snapSettings(),art:ART.map(a=>a?ser(a):null),bench:BENCH.map(a=>ser(a)),park:PARK.map(a=>ser(a,true))};
+ try{await IDB.put(o);OPEN={id:o.id,name,sig:stateSig()};persistOpen();savedName=name;if(HIST.list[HIST.i])HIST.list[HIST.i].open={...OPEN};say(upd?`Saved “${name}”.`:`Saved as “${name}”.`)}catch(e){say('Could not save here. Try Export instead.')}
+ await loadSaved()}
 function applySettings(o){P={...DEF,...cleanSettings(o),cp:{...(cleanSettings(o).cp)},colAdvOpen:P.colAdvOpen};save()}
-function loadEntry(id){const o=SAVED.find(x=>x.id===id);if(!o)return;applySettings(o.p);
- if(o.type==='frame'){ART.forEach(freeArt);PARK.forEach(freeArt);BENCH.forEach(freeArt);BENCH=(o.bench||[]).map(cleanArt).filter(Boolean);ART=(o.art||[]).map(cleanArt);PARK=(o.park||[]).map(a=>{const c=cleanArt(a);return c?{...c,x:Math.min(.97,Math.max(.03,+a.x||.1)),y:Math.min(.97,Math.max(.03,+a.y||.1))}:null}).filter(Boolean);artSel=-1;saveArt();savePark();saveBench()}
- savedMsg=`Loaded “${o.name}”.`;demoT=0;renderControls();schedule();repaint();lastKey=''}
-async function deleteEntry(id){const o=SAVED.find(x=>x.id===id);try{await IDB.del(id);savedMsg=o?`Deleted “${o.name}”.`:''}catch(e){}await loadSaved()}
-function setMyDefault(){MYDEF=cleanSettings(snapSettings());try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF));savedMsg='Current settings are now your default. Reset goes back to them.'}catch(e){savedMsg='Could not store your default in this view.'}renderControls()}
-function clearMyDefault(){MYDEF=null;try{localStorage.removeItem('cardframe.mydefault')}catch(e){}savedMsg='Back to the factory default.';renderControls()}
-async function exportSaved(btn){const data=JSON.stringify({app:'card-frame-builder',v:1,mydefault:MYDEF,saved:SAVED},null,0);await saveZip(new TextEncoder().encode(data),'card_frames_saved.json',btn,'application/json')}
-async function importSaved(file){try{const js=JSON.parse(await file.text());if(!js||js.app!=='card-frame-builder'||!Array.isArray(js.saved))throw new Error('format');let n=0;
+async function loadEntry(id){const o=SAVED.find(x=>x.id===id);if(!o)return;if(HIST.t)commit();
+ if(o.type==='frame'){const art=(o.art||[]).map(a=>readItem(a)),bench=(o.bench||[]).map(a=>readItem(a)).filter(Boolean),park=(o.park||[]).map(a=>readItem(a,true)).filter(Boolean);
+  await hydrate([...art,...bench,...park]);const miss=[...art,...bench,...park].filter(a=>a&&a.missing).length;
+  applySettings(o.p);ART=art.map(a=>a&&!a.missing?a:null);BENCH=bench.filter(a=>!a.missing);PARK=park.filter(a=>!a.missing);artSel=-1;swapArm=-1;
+  saveWork();OPEN={id:o.id,name:o.name,sig:stateSig()};persistOpen();
+  say(`Loaded “${o.name}”.${miss?` ${miss} card image${miss===1?' was':'s were'} missing.`:''}`,true)}
+ else{applySettings(o.p);say(`Applied the preset “${o.name}”.`,true)}
+ commit();demoT=0;closeMenu();renderControls();schedule();repaint();lastKey=''}
+async function deleteEntry(id){const o=SAVED.find(x=>x.id===id);if(!o)return;
+ try{await IDB.del(id);if(OPEN&&OPEN.id===id){OPEN=null;persistOpen()}say(`Deleted “${o.name}”.`,async()=>{try{await IDB.put(o);say(`Restored “${o.name}”.`)}catch(e){}await loadSaved()})}catch(e){}await loadSaved()}
+function setMyDefault(){MYDEF=cleanSettings(snapSettings());try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF));say('Current settings are now your default. Reset goes back to them.')}catch(e){say('Could not store your default in this view.')}renderSaved()}
+function clearMyDefault(){MYDEF=null;try{localStorage.removeItem('cardframe.mydefault')}catch(e){}say('Back to the factory default.');renderSaved()}
+function resetSettings(){if(HIST.t)commit();if(MYDEF)applySettings(MYDEF);else{P={...DEF,cp:{},colAdvOpen:P.colAdvOpen};save()}closeMenu();renderControls();schedule();repaint();say(MYDEF?'Settings reset to your default.':'Settings reset to the factory default.',true)}
+async function exportSaved(btn){const imgs={};
+ for(const o of SAVED)for(const a of [...(o.art||[]),...(o.bench||[]),...(o.park||[])])if(a&&a.img&&!imgs[a.img]){let u=IMGS.get(a.img);if(!u){try{const r=await IDB.img.get(a.img);u=r&&r.url}catch(e){}}if(u)imgs[a.img]=u}
+ const data=JSON.stringify({app:'card-frame-builder',v:2,mydefault:MYDEF,saved:SAVED,images:imgs},null,0);await saveZip(new TextEncoder().encode(data),'card_frames_saved.json',btn,'application/json')}
+async function importSaved(file){try{const js=JSON.parse(await file.text());if(!js||js.app!=='card-frame-builder'||!Array.isArray(js.saved))throw new Error('format');
+  const map={};if(js.images&&typeof js.images==='object')for(const [h,u] of Object.entries(js.images).slice(0,3000))if(typeof u==='string'&&DATA_RE.test(u)){const a={url:u};await storeImg(a);if(a.img)map[h]=a.img;else map[h]={url:u}}
+  const fix=async a=>{if(!a)return null;if(a.img&&!a.url){const m=map[a.img];if(typeof m==='string')a.img=m;else if(m){a.img=undefined;a.url=m.url}else{await hydrate([a]);if(a.missing)return null}}if(!a.img)await storeImg(a);return a};
+  const L=async(arr,lim,xy)=>{const out=[];for(const x of (Array.isArray(arr)?arr:[]).slice(0,lim))out.push(await fix(readItem(x,xy)));return out};
+  let n=0;
   for(const o of js.saved.slice(0,200)){if(!o||!['frame','preset'].includes(o.type)||typeof o.name!=='string'||!o.p||typeof o.p!=='object')continue;
-   const e={id:o.type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:o.type,name:o.name.slice(0,60),t:+o.t||Date.now(),p:cleanSettings(o.p)};
-   if(o.type==='frame'){e.art=(Array.isArray(o.art)?o.art:[]).slice(0,200).map(cleanArt);e.bench=(Array.isArray(o.bench)?o.bench:[]).slice(0,200).map(cleanArt).filter(Boolean);e.park=(Array.isArray(o.park)?o.park:[]).slice(0,100).map(a=>{const c=cleanArt(a);return c?{...c,x:+a.x||.1,y:+a.y||.1}:null}).filter(Boolean)}
+   const e={id:newId(o.type),type:o.type,name:o.name.slice(0,60),t:+o.t||Date.now(),p:cleanSettings(o.p)};
+   if(o.type==='frame'){e.art=(await L(o.art,200)).map(a=>a?ser(a):null);e.bench=(await L(o.bench,200)).filter(Boolean).map(a=>ser(a));e.park=(await L(o.park,100,true)).filter(Boolean).map(a=>ser(a,true))}
    await IDB.put(e);n++}
   if(js.mydefault&&typeof js.mydefault==='object'&&!MYDEF){MYDEF=cleanSettings(js.mydefault);try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF))}catch(e){}}
-  savedMsg=`Imported ${n} saved item${n===1?'':'s'}.`}catch(e){savedMsg='That file is not a card frame export.'}await loadSaved()}
+  await loadSaved();say(`Imported ${n} saved item${n===1?'':'s'}.`)}catch(e){await loadSaved();say('That file is not a card frame export.')}}
+// images no frame, bench or wall uses any more; only at startup, before this session has an undo history to keep
+async function gcImages(){if(!savedOK)return;try{const keep=new Set(IMGS.keys()),add=a=>a&&a.img&&keep.add(a.img);[...ART,...BENCH,...PARK].forEach(add);for(const o of SAVED)[...(o.art||[]),...(o.bench||[]),...(o.park||[])].forEach(add);
+ const old=((await IDB.img.keys())||[]).filter(h=>!keep.has(h));if(old.length)await IDB.img.del(old)}catch(e){}}
+
+// ---- the saved menu, opened from the frame name in the top bar
+const menuEl=document.getElementById('savedMenu'),openBtn=document.getElementById('openName');
+function openMenu(){savedName=OPEN?OPEN.name:'';menuEl.hidden=false;renderSaved();openBtn.setAttribute('aria-expanded','true');
+ const w=Math.min(340,innerWidth-24);menuEl.style.left=Math.max(0,Math.min(openBtn.offsetLeft,innerWidth-w-24))+'px';const i=document.getElementById('saveName');if(i){i.focus();i.select()}}
+function closeMenu(){if(menuEl.hidden)return;menuEl.hidden=true;openBtn.setAttribute('aria-expanded','false')}
+openBtn.addEventListener('click',()=>menuEl.hidden?openMenu():closeMenu());
+document.addEventListener('pointerdown',e=>{if(!menuEl.hidden&&!menuEl.contains(e.target)&&!openBtn.contains(e.target))closeMenu()});
+function renderSaved(){if(menuEl.hidden)return;const fk=focusKey(menuEl);
+ const when=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+ const list=SAVED.length?`<ul class="saved">${SAVED.map(o=>`<li${OPEN&&OPEN.id===o.id?' class="cur"':''}><button class="sv" data-load="${esc(o.id)}" title="${o.type==='frame'?'Open':'Apply'} ${esc(o.name)}"><b>${esc(o.name)}</b><span>${o.type==='frame'?'Frame':'Preset'} · ${o.p?`${o.p.cols} × ${o.p.rows} · ${esc((MECH[o.p.mech]||{name:''}).name)} · `:''}${when(o.t)}${o.type==='frame'&&o.art?` · ${o.art.filter(Boolean).length} card${o.art.filter(Boolean).length===1?'':'s'}`:''}</span></button><button class="mini" data-del="${esc(o.id)}" aria-label="Delete ${esc(o.name)}" title="Delete">×</button></li>`).join('')}</ul>`:'<p class="note">Nothing saved yet.</p>';
+ menuEl.innerHTML=`<div class="lrow"><label for="saveName">Name</label><input id="saveName" class="txt" type="text" placeholder="Name this wall" value="${esc(savedName)}" autocomplete="off"></div>
+  <div class="artbtns"><button class="ubtn pri" id="saveFrame" title="Ctrl or Cmd+S">${OPEN?'Save':'Save frame'}</button>${OPEN?'<button class="ubtn" id="saveAsNew">Save as new</button>':''}<button class="ubtn" id="savePreset" title="Settings and colors only">Save as preset</button></div>
+  ${list}
+  <div class="artbtns"><button class="ubtn" id="setDef" title="Reset will go back to these settings">Make default</button>${MYDEF?'<button class="ubtn" id="clrDef" title="Reset goes back to the factory settings">Use factory default</button>':''}<button class="ubtn" id="reset">Reset to defaults</button></div>
+  <div class="artbtns"><button class="ubtn" id="expSaved">Export</button><label class="ubtn">Import<input type="file" id="impSaved" accept="application/json,.json" hidden></label></div>
+  <p class="note">Frames keep settings, colors and card art. Presets keep settings only. Stored in this browser; Export makes a file copy.</p>`;
+ if(fk){const n=menuEl.querySelector(fk);if(n)n.focus({preventScroll:true})}}
+menuEl.addEventListener('input',e=>{if(e.target.id==='saveName')savedName=e.target.value});
+menuEl.addEventListener('keydown',e=>{if(e.target.id==='saveName'&&e.key==='Enter'){e.preventDefault();saveEntry('frame')}});
+menuEl.addEventListener('change',e=>{const t=e.target;if(t.id==='impSaved'){const f=t.files&&t.files[0];t.value='';if(f)importSaved(f)}});
+menuEl.addEventListener('click',e=>{const t=e.target;
+ if(t.id==='saveFrame'){saveEntry('frame');return}
+ if(t.id==='saveAsNew'){saveEntry('new');return}
+ if(t.id==='savePreset'){saveEntry('preset');return}
+ if(t.id==='setDef'){setMyDefault();return}
+ if(t.id==='clrDef'){clearMyDefault();return}
+ if(t.id==='reset'){resetSettings();return}
+ if(t.id==='expSaved'){exportSaved(t);return}
+ const ld=t.closest('[data-load]');if(ld){loadEntry(ld.dataset.load);return}
+ const dl=t.closest('[data-del]');if(dl){deleteEntry(dl.dataset.del);return}});
+
 const PATTERNS=[['mirror','Mirror foil'],['sheen','Sheen'],['starlight','Starlight'],['cosmos','Cosmos'],['cracked','Cracked ice'],['swirl','Swirl'],['etched','Etched'],['rainbow','Rainbow'],['gold','Gold']];
 const PAT_INDEX=Object.fromEntries(PATTERNS.map(([k],i)=>[k,i]));
 const COVERS={window:0,full:1,reverse:2};
@@ -418,32 +591,31 @@ function autoPattern(a){const r=String(a.rarity||''),set=String(a.id||'').split(
  if(/p$/.test(set))return 'cosmos';
  return 'sheen'}
 function patternOf(a){if(a.pattern&&PAT_INDEX[a.pattern]!==undefined)return a.pattern;if(P.holoPattern&&P.holoPattern!=='auto'&&PAT_INDEX[P.holoPattern]!==undefined)return P.holoPattern;return autoPattern(a)}
+// the panel has four tabs; each group of settings lives in one
+const PTABS=[['frame','Frame'],['cards','Cards'],['look','Look'],['print','Print']];
+let PTAB='frame';try{const t=localStorage.getItem('cardframe.ptab');if(PTABS.some(x=>x[0]===t))PTAB=t}catch(e){}
 const FIELDS=[
- {g:'Saved',saved:true},
- {g:'Cards',items:[
+ {g:'Cards',tab:'frame',items:[
   {id:'cardPreset',type:'select',label:'Card or sleeve',opts:CARD_PRESETS},
   {id:'cardW',label:'Width',min:40,max:120,step:0.5,u:'mm'},
   {id:'cardH',label:'Height',min:50,max:160,step:0.5,u:'mm'},
   {id:'sleeve',label:'Sleeved card thickness',min:0.2,max:2,step:0.05,u:'mm',hint:'Single sleeve about 0.6, double sleeve about 0.9.'},
   {id:'clr',label:'Side-to-side play',min:0.3,max:3,step:0.1,u:'mm'},
   {id:'cover',label:'Card edge hidden by lip',min:0.5,max:5,step:0.1,u:'mm'}]},
- {g:'Layout',items:[
+ {g:'Layout',tab:'frame',items:[
   {id:'cols',label:'Cards across',min:1,max:12,step:1,u:''},
   {id:'rows',label:'Cards down',min:1,max:12,step:1,u:''},
   {id:'gapX',label:'Space between cards, across',min:3,max:40,step:0.5,u:'mm'},
   {id:'gapY',label:'Space between cards, down',min:3,max:40,step:0.5,u:'mm'},
   {id:'edge',label:'Flat outer border',min:0,max:40,step:0.5,u:'mm',hint:'Flat band level with the card fronts, like a mat inside the outer frame.'}]},
- {g:'Loading mechanism',mech:true},
- {g:'Pieces',items:[
+ {g:'Loading mechanism',tab:'frame',mech:true},
+ {g:'Pieces',tab:'frame',items:[
   {id:'panelMode',type:'select',label:'How to split the wall',opts:{'1x1':['One card per piece'],auto:['Fewest pieces'],custom:['Custom blocks']}},
   {id:'pc',label:'Block width (cards)',min:1,max:12,step:1,u:'',show:p=>p.panelMode==='custom'},
   {id:'pr',label:'Block height (cards)',min:1,max:12,step:1,u:'',show:p=>p.panelMode==='custom'},
   {id:'keys',type:'check',label:'Bowtie keys join pieces on the back'},
-  {id:'keyFit',type:'select',label:'Key fit',opts:{both:['Snug + tight sets'],snug:['Snug 0.15'],tight:['Tight 0.20'],custom:['Custom']},hint:'Tight keys have a dot on top. Frame tongues use snug unless you pick tight. New filament? Print the fit tests.',show:p=>p.keys||p.frame},
-  {id:'keyAdj',label:'Custom key size',min:-0.2,max:0.5,step:0.05,u:'mm',hint:'Grows keys and frame tongues on every edge. 15 on the fit test means 0.15.',show:p=>(p.keys||p.frame)&&p.keyFit==='custom'},
-  {id:'snapCatch',label:'Snap catch',min:0.05,max:0.6,step:0.05,u:'mm',hint:'How far the snap-on prongs hook under the backer. Lower is easier to open. Use the number from the snap test in Fit tests.',show:p=>p.mech==='snap'},
   {id:'keyholes',type:'check',label:'Keyhole hangers (#6 pan-head screw)'}]},
- {g:'Outer frame',items:[
+ {g:'Outer frame',tab:'frame',items:[
   {id:'frame',type:'check',label:'Add an outer frame around the grid'},
   {id:'fW',label:'Frame width',min:6,max:40,step:0.5,u:'mm',show:p=>p.frame},
   {id:'fP',label:'Stands proud of the card fronts',min:0,max:20,step:0.5,u:'mm',show:p=>p.frame},
@@ -451,22 +623,27 @@ const FIELDS=[
   {id:'fIn',type:'select',label:'Inner edge',opts:{bevel:['45° bevel'],square:['Square']},show:p=>p.frame},
   {id:'fOut',type:'select',label:'Outer edge',opts:{square:['Square'],bevel:['45° bevel']},show:p=>p.frame},
   {id:'fBev',label:'Bevel size',min:0.5,max:12,step:0.5,u:'mm',show:p=>p.frame&&(p.fIn==='bevel'||p.fOut==='bevel')}]},
- {g:'Look',look:true},
- {g:'Bench',bench:true},
- {g:'Scene',scene:true},
- {g:'Printer',items:[
+ {g:'Card art',tab:'cards',art:true},
+ {g:'Filament colors',tab:'look',colors:true},
+ {g:'Scene',tab:'look',scene:true},
+ {g:'Printer',tab:'print',items:[
   {id:'printer',type:'select',label:'Printer',opts:PRINTERS},
   {id:'bedX',label:'Bed width',min:100,max:500,step:1,u:'mm'},
   {id:'bedY',label:'Bed depth',min:100,max:500,step:1,u:'mm'},
   {id:'margin',label:'Keep clear of bed edge',min:0,max:20,step:0.5,u:'mm'},
   {id:'layer',label:'Layer height',min:0.08,max:0.32,step:0.02,u:'mm'},
   {id:'nozzle',label:'Nozzle',min:0.2,max:0.8,step:0.2,u:'mm'},
+  {id:'frameT',label:'Front plate thickness',min:0.8,max:3,step:0.1,u:'mm'}]},
+ {g:'Fit',tab:'print',fit:true,items:[
   {id:'tol',label:'Fit clearance',min:0.05,max:0.4,step:0.01,u:'mm',hint:'Gap added to every slot. Raise it if parts are too tight.'},
-  {id:'frameT',label:'Front plate thickness',min:0.8,max:3,step:0.1,u:'mm'}]}
+  {id:'keyFit',type:'select',label:'Key fit',opts:{both:['Snug + tight sets'],snug:['Snug 0.15'],tight:['Tight 0.20'],custom:['Custom']},hint:'Tight keys have a dot on top. Frame tongues use snug unless you pick tight. New filament? Print the fit tests.',show:p=>p.keys||p.frame},
+  {id:'keyAdj',label:'Custom key size',min:-0.2,max:0.5,step:0.05,u:'mm',hint:'Grows keys and frame tongues on every edge. 15 on the fit test means 0.15.',show:p=>(p.keys||p.frame)&&p.keyFit==='custom'},
+  {id:'snapCatch',label:'Snap catch',min:0.05,max:0.6,step:0.05,u:'mm',hint:'How far the snap-on prongs hook under the backer. Lower is easier to open. Use the number from the snap test in Fit tests.',show:p=>p.mech==='snap'}]}
 ];
 
 /* ---------------- controls ---------------- */
 const ctl=document.getElementById('controls');
+let engineReady=false;
 function cardPresetKey(){for(const[k,v]of Object.entries(CARD_PRESETS))if(v[1]===P.cardW&&v[2]===P.cardH)return k;return 'custom'}
 function printerKey(){for(const[k,v]of Object.entries(PRINTERS))if(v[1]===P.bedX&&v[2]===P.bedY)return k;return 'custom'}
 const SHORT={snapCatch:'Snap catch',cardPreset:'Card',cardW:'Width',cardH:'Height',sleeve:'Thickness',clr:'Side play',cover:'Lip cover',cols:'Across',rows:'Down',gapX:'Gap across',gapY:'Gap down',edge:'Flat border',panelMode:'Split',pc:'Block width',pr:'Block height',keyFit:'Key fit',keyAdj:'Key size',fW:'Width',fP:'Proud',fIn:'Inner edge',fOut:'Outer edge',fBev:'Bevel',printer:'Printer',bedX:'Bed width',bedY:'Bed depth',margin:'Bed margin',layer:'Layer',nozzle:'Nozzle',tol:'Clearance',frameT:'Front plate'};
@@ -476,64 +653,74 @@ const saveCollapsed=()=>{try{localStorage.setItem('cardframe.collapsed',JSON.str
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const pct=f=>((P[f.id]-f.min)/(f.max-f.min)*100).toFixed(1)+'%';
 const n1=v=>String(+(+v).toFixed(1));
+const shortColor=h=>{const m=PLA.find(x=>x[1].toLowerCase()===String(h).toLowerCase());return m?m[0]:String(h).toUpperCase()};
 function secInfo(g){
- if(g.g==='Saved')return SAVED.length?`${SAVED.length} saved`:'';
  if(g.g==='Cards')return `${n1(P.cardW)} × ${n1(P.cardH)} mm`;
  if(g.g==='Layout')return `${P.cols} × ${P.rows}`;
  if(g.g==='Loading mechanism')return MECH[P.mech].name;
  if(g.g==='Outer frame')return P.frame?`${n1(P.fW)} mm`:'Off';
  if(g.g==='Printer')return `${P.bedX} × ${P.bedY}`;
+ if(g.g==='Fit')return `${P.tol} mm clearance`;
  if(g.g==='Scene')return P.setting==='wall'?'On a wall':'Floating';
- if(g.g==='Bench')return BENCH.length?`${BENCH.length} card${BENCH.length===1?'':'s'}`:'Empty';
- if(g.g==='Look'){const n=ART.filter(Boolean).length;return n?`${n} art`:''}
+ if(g.g==='Filament colors')return P.frame&&P.colFrame.toLowerCase()!==P.colBody.toLowerCase()?`${shortColor(P.colBody)} · ${shortColor(P.colFrame)}`:shortColor(P.colBody);
+ if(g.g==='Card art'){const n=ART.slice(0,nSlots()).filter(Boolean).length;return `${n} of ${nSlots()}`}
  return ''}
+// the control with focus, as a selector that finds it again after the panel is redrawn
+function focusKey(root){const el=document.activeElement;if(!el||!root.contains(el)||el===root)return null;if(el.id)return '#'+CSS.escape(el.id);
+ for(const a of ['data-mech','data-slot','data-pick','data-sec','data-cpclear','data-load','data-del'])if(el.hasAttribute(a))return `[${a}="${CSS.escape(el.getAttribute(a))}"]`;
+ if(el.dataset.seg)return `[data-seg="${CSS.escape(el.dataset.seg)}"][data-v="${CSS.escape(el.dataset.v)}"]`;
+ if(el.dataset.col)return `[data-col="${CSS.escape(el.dataset.col)}"][data-target="${CSS.escape(el.dataset.target)}"]`;return null}
+function setTab(t){if(!PTABS.some(x=>x[0]===t))return;if(t===PTAB)return;scrollMem[PTAB]=ctl.scrollTop;PTAB=t;try{localStorage.setItem('cardframe.ptab',t)}catch(e){}
+ if(t!=='cards')swapArm=-1;renderControls();ctl.scrollTop=scrollMem[t]||0;markCards();hoverSlot=-1}
+const scrollMem={};
+const ptabsEl=document.getElementById('ptabs');
+ptabsEl.innerHTML=PTABS.map(([k,l],i)=>`<button role="tab" id="pt_${k}" data-ptab="${k}" aria-controls="controls" title="${l} (${i+1})">${l}</button>`).join('');
+ptabsEl.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if(b)setTab(b.dataset.ptab)});
+ptabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const i=PTABS.findIndex(x=>x[0]===PTAB),j=(i+(e.key==='ArrowRight'?1:PTABS.length-1))%PTABS.length;setTab(PTABS[j][0]);document.getElementById('pt_'+PTABS[j][0]).focus()});
 function renderControls(){
- const keep=ctl.scrollTop;
- ctl.innerHTML=FIELDS.map(g=>{
+ for(const [k] of PTABS){const b=document.getElementById('pt_'+k);b.setAttribute('aria-selected',k===PTAB);b.setAttribute('aria-pressed',k===PTAB);b.tabIndex=k===PTAB?0:-1}
+ ctl.setAttribute('aria-labelledby','pt_'+PTAB);
+ const keep=ctl.scrollTop,fk=focusKey(ctl),fe=document.activeElement,sel=fe&&fe.type==='search'||fe&&fe.type==='text'?[fe.selectionStart,fe.selectionEnd]:null;
+ ctl.innerHTML=FIELDS.filter(g=>g.tab===PTAB).map(g=>{
   const open=!COLLAPSED.has(g.g),head=`<h2><button class="sechead" data-sec="${esc(g.g)}" aria-expanded="${open}">${g.g}<span>${esc(secInfo(g))}</span></button></h2>`;
-  if(g.saved){
-   const when=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-   const list=SAVED.length?`<ul class="saved">${SAVED.map(o=>`<li><button class="sv" data-load="${esc(o.id)}" title="Load ${esc(o.name)}"><b>${esc(o.name)}</b><span>${o.type==='frame'?'Frame':'Preset'} · ${when(o.t)}${o.type==='frame'&&o.art?` · ${o.art.filter(Boolean).length} art`:''}</span></button><button class="mini" data-del="${esc(o.id)}" title="Delete ${esc(o.name)}">×</button></li>`).join('')}</ul>`:'';
-   return `<div class="sec${open?'':' closed'}">${head}
-    <input id="saveName" class="txt" type="text" placeholder="Name this frame or preset" value="${esc(savedName)}" autocomplete="off" aria-label="Name to save as"><div class="artbtns"><button class="ubtn" id="saveFrame" title="Settings, colors, card art and set-aside cards">Save frame</button><button class="ubtn" id="savePreset" title="Settings and colors only">Save preset</button></div>
-    ${list}
-    <div class="artbtns"><button class="ubtn" id="setDef" title="Reset will go back to these settings">Make default</button>${MYDEF?'<button class="ubtn" id="clrDef" title="Reset goes back to the factory settings">Use factory default</button>':''}<button class="ubtn" id="expSaved">Export</button><label class="ubtn">Import<input type="file" id="impSaved" accept="application/json,.json" hidden></label></div>
-    <p class="note">${savedMsg?esc(savedMsg):'Frames keep settings, colors and card art. Presets keep settings only. Stored in this browser; Export makes a file copy.'}</p></div>`}
   if(g.scene){
    const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-seg="${key}" data-v="${v}" aria-pressed="${P[key]===v}">${l}</button>`).join('')}</div>`;
    const BG=[['Stage','#121213'],['Charcoal','#2B2D31'],['Slate','#6B6E73'],['White wall','#ECEAE6'],['Greige','#D8CFC4'],['Sage','#B9C4BE'],['Navy','#2F3B4C'],['Brick','#7A3E2E'],['Black','#000000'],['Clay','#C98F6B'],['Sky','#AFC8DA'],['Butter','#EFE1A8'],['Forest','#2E4A3A'],['Plum','#4B2E45']];
    return `<div class="sec${open?'':' closed'}">${head}
     <div class="lrow"><label title="How the card faces look in the preview">Sleeves</label>${seg('finish',[['glossy','Glossy'],['matte','Matte'],['none','None']])}</div>
-    <label class="chk" title="Rainbow holo on full-art and holo rare cards. Each card's type comes from the card database, or the Holo button on a selected card"><input type="checkbox" id="holoOn" ${P.holoOn?'checked':''}>Holo cards</label>
+    <label class="chk" title="Rainbow holo on full-art and holo rare cards. Each card's type comes from the card database, or the Holo setting on a selected card in Cards"><input type="checkbox" id="holoOn" ${P.holoOn?'checked':''}>Holo cards</label>
     ${P.holoOn?`<div class="lrow"><label title="Auto picks a foil from each card's rarity and era">Pattern</label><select id="holoPattern"><option value="auto" ${P.holoPattern==='auto'?'selected':''}>Auto (rarity and era)</option>${PATTERNS.map(([k,n])=>`<option value="${k}" ${P.holoPattern===k?'selected':''}>${n}</option>`).join('')}</select></div>`:''}
     <div class="lrow"><label title="How the preview is lit">Lighting</label><select id="light">${[['studio','Studio'],['gallery','Gallery spotlight'],['daylight','Daylight window'],['warm','Warm lamp'],['picture','Picture light'],['flat','Flat (color check)']].map(([k,n])=>`<option value="${k}" ${P.light===k?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="lrow"><label title="Hang the frames on a wall, or float them">Setting</label>${seg('setting',[['wall','Wall'],['space','Floating']])}</div>
-    <div class="crow"><label title="${P.setting==='wall'?'Wall paint':'Background'}">${P.setting==='wall'?'Wall':'Backdrop'}</label><div class="sw">${BG.map(([n,h])=>`<button data-col="${h}" data-target="bg" title="${n}" aria-pressed="${P.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div><span class="cpair"><input type="color" id="bg" value="${P.bg}" title="Custom color"></span></div>
-    <p class="note">Preview only. It doesn't change the print files.${P.finish==='none'&&cardPresetKey()!=='bare'?' For bare cards, also pick Bare card 63 × 88 under Cards.':''}</p></div>`}
-  if(g.bench){
+    <div class="crow"><label title="${P.setting==='wall'?'Wall paint':'Background'}">${P.setting==='wall'?'Wall':'Backdrop'}</label><div class="sw">${BG.map(([n,h])=>`<button data-col="${h}" data-target="bg" title="${n}" aria-label="${n}" aria-pressed="${P.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div><span class="cpair"><input type="color" id="bg" value="${P.bg}" title="Custom color" aria-label="Custom backdrop color"></span></div>
+    <p class="note">Preview only. It doesn't change the print files.${P.finish==='none'&&cardPresetKey()!=='bare'?' For bare cards, also pick Bare card 63 × 88 under Frame.':''}</p></div>`}
+  if(g.colors){
+   const swatches=(target,cur)=>`<div class="sw">${PLA.map(([n,h])=>`<button data-col="${h}" data-target="${target}" title="${n}" aria-label="${n}" aria-pressed="${String(cur).toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div>`;
+   const crow=(target,label,tip,cur,extra='')=>`<div class="crow"><label title="${tip}">${label}</label>${swatches(target,cur)}<span class="cpair"><input type="color" id="${target}" value="${cur}" title="Custom color" aria-label="Custom ${esc(label)} color">${extra}</span></div>`;
+   const adv=advKinds().map(([k,l])=>crow('cp_'+k,l,'Color for the '+l,colorOf(k),P.cp[k]?`<button class="mini" data-cpclear="${k}" title="Back to the ${BASE_OF[k]==='colBody'?'body':'frame'} color" aria-label="Reset ${esc(l)} color">×</button>`:'')).join('');
    return `<div class="sec${open?'':' closed'}">${head}
-    ${BENCH.length?`<div class="bench" data-benchzone="1">${BENCH.map((o,i)=>`<div class="bc${o.holo?' holo':''}" data-bench="${i}" title="${esc(o.name||'Card')}${o.rarity?' ('+esc(o.rarity)+')':''}. Drag onto a card${artSel>=0?', or click to put it on the selected card':''}" style="background-image:url('${o.url}')"><button class="pkx" data-unbench="${i}" title="Delete">×</button></div>`).join('')}</div>`:`<div class="bench empty" data-benchzone="1">Drop cards here</div>`}
-    <div class="artbtns">${BENCH.length?'<button class="ubtn" id="benchClear">Clear bench</button>':''}</div>
-    <p class="note">Cards replaced or removed from the frame land here. Drag them back onto a card in the grid or the model.</p></div>`}
-  if(g.look){
-   const swatches=(target,cur)=>`<div class="sw">${PLA.map(([n,h])=>`<button data-col="${h}" data-target="${target}" title="${n}" aria-pressed="${String(cur).toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div>`;
-   const crow=(target,label,tip,cur,extra='')=>`<div class="crow"><label title="${tip}">${label}</label>${swatches(target,cur)}<span class="cpair"><input type="color" id="${target}" value="${cur}" title="Custom color">${extra}</span></div>`;
-   const nSlots=Math.max(P.cols*P.rows,ART.length),nRows=Math.ceil(nSlots/P.cols),fitW=Math.floor((300-(P.cols-1)*6)/P.cols),fitH=Math.floor((340-(nRows-1)*6)/nRows*P.cardW/P.cardH),cw=Math.max(16,Math.min(fitW,fitH,120));
-   const slots=Array.from({length:Math.ceil(nSlots/P.cols)*P.cols},(_,i)=>{const a=ART[i];return `<button class="slot${i>=P.cols*P.rows?' spare':''}${a?'':' empty'}${a&&a.holo?' holo':''}" data-slot="${i}" aria-pressed="${artSel===i}" title="${i>=P.cols*P.rows?'Spare, not on the wall':'Card '+(i+1)}${a&&a.name?': '+esc(a.name):''}${a&&a.rarity?' ('+esc(a.rarity)+')':''}${a&&a.holo?`, ${a.holo==='full'?'full card':a.holo==='window'?'art window':'reverse'} ${(PATTERNS.find(x=>x[0]===patternOf(a))||[0,'holo'])[1].toLowerCase()}`:''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a?`background-image:url('${a.url}')`:''}"></button>`}).join('');
-   const S=artSearch;
-   const res=S.items.length?`<div class="results">${S.items.map((c,i)=>`<button data-pick="${i}" title="${esc(c.name)} · ${esc(c.id)}"><img loading="lazy" alt="${esc(c.name)}" src="${esc(c.image)}/low.webp"></button>`).join('')}</div>${S.more?'<button class="ubtn" id="artMore" style="justify-self:start">More results</button>':''}`:'';
-   const adv=advKinds().map(([k,l])=>crow('cp_'+k,l,'Color for the '+l,colorOf(k),P.cp[k]?`<button class="mini" data-cpclear="${k}" title="Back to the ${BASE_OF[k]==='colBody'?'body':'frame'} color">×</button>`:'')).join('');
-   const filled=ART.filter(Boolean).length,sel=artSel>=0&&ART[artSel];
-   return `<div class="sec${open?'':' closed'}">${head}
-    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?'<button class="ubtn" id="artDel" title="Move this card to the bench">To bench</button>':''}${filled?'<button class="ubtn" id="artClear" title="Move every card on the frame to the bench">Clear frame</button>':''}</div></div>
-    ${sel?`<div class="lrow"><label title="${esc(sel.name||'Selected card')}">Holo</label><div class="pair2"><select id="cardCover" title="Where the foil goes on this card">${[['off','Off'],['window','Art window'],['full','Full card'],['reverse','Reverse']].map(([k,n])=>`<option value="${k}" ${(sel.holo||'off')===k?'selected':''}>${n}</option>`).join('')}</select><select id="cardPattern" title="Foil pattern for this card">${[['default',`Default (${(PATTERNS.find(x=>x[0]===patternOf({...sel,pattern:undefined}))||[0,''])[1]})`],...PATTERNS].map(([k,n])=>`<option value="${k}" ${(sel.pattern||'default')===k?'selected':''}>${n}</option>`).join('')}</select></div></div>`:''}
-    <form class="srch" id="artForm"><input id="artQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards by name"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
-    ${res}${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
-    ${filled||S.items.length?`<div class="slots" data-benchzone="0" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div><p class="note">Drag to rearrange, or tap one card then another to swap.${artNote?' '+artNote:''}</p>`:`<p class="note">Add images, search above, or drop images on the model. They stay on this device.</p>`}
     ${crow('colBody','Body','Backers, fronts, wall plates, holders and keys',P.colBody)}
     ${crow('colFrame','Frame','Outer frame strips'+(P.frame?'':' (the outer frame is off)'),P.colFrame)}
-    <details id="colAdv" ${P.colAdvOpen?'open':''}><summary>Advanced colors</summary><div class="advs">${adv}</div></details></div>`}
-  if(g.mech)return `<div class="sec${open?'':' closed'}">${head}<div class="mechs">${Object.entries(MECH).map(([k,m])=>`<button class="mech" data-mech="${k}" aria-pressed="${P.mech===k}" title="${esc(m.line)}"><svg viewBox="0 0 44 44">${m.icon}</svg>${m.name}</button>`).join('')}</div><p class="note" id="mechLine">${esc(MECH[P.mech].line)}.</p></div>`;
+    <details id="colAdv" ${P.colAdvOpen?'open':''}><summary>Advanced colors</summary><div class="advs">${adv}</div></details>
+    <p class="note">Colors are approximate Bambu PLA Basic. The download lists a filament for each plate.</p></div>`}
+  if(g.art){
+   const n=nSlots(),fitW=Math.floor((300-(P.cols-1)*6)/P.cols),fitH=Math.floor((340-(P.rows-1)*6)/P.rows*P.cardW/P.cardH),cw=Math.max(16,Math.min(fitW,fitH,120));
+   const slots=Array.from({length:n},(_,i)=>{const a=ART[i];return `<button class="slot${a?'':' empty'}${a&&a.holo?' holo':''}${swapArm===i?' arm':''}" data-slot="${i}" aria-pressed="${artSel===i}" aria-label="${posName(i)}${a?': '+esc(a.name||'card'):', empty'}" title="${posName(i)[0].toUpperCase()+posName(i).slice(1)}${a&&a.name?': '+esc(a.name):a?'':', empty'}${a&&a.rarity?' ('+esc(a.rarity)+')':''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a&&a.url?`background-image:url('${a.url}')`:''}"></button>`}).join('');
+   const S=artSearch;
+   const res=S.items.length?`<div class="results">${S.items.map((c,i)=>`<button data-pick="${i}" title="${esc(c.name)} · ${esc(c.id)}"><img loading="lazy" alt="${esc(c.name)}" src="${esc(c.image)}/low.webp"></button>`).join('')}</div>${S.more?'<button class="ubtn" id="artMore" style="justify-self:start">More results</button>':''}`:'';
+   const filled=ART.slice(0,n).filter(Boolean).length,sa=artSel>=0?ART[artSel]:null;
+   const insp=artSel<0?'':`<div class="insp">
+     <div class="insph"><b>${posName(artSel)[0].toUpperCase()+posName(artSel).slice(1)}</b><span>${sa?esc(sa.name||'Your image')+(sa.rarity?' · '+esc(sa.rarity):''):'Empty. A search result or image you add goes here.'}</span></div>
+     ${sa?`<div class="lrow"><label for="cardCover" title="Holo foil on this card">Holo</label><div class="pair2"><select id="cardCover" title="Where the foil goes on this card">${[['off','Off'],['window','Art window'],['full','Full card'],['reverse','Reverse']].map(([k,nm])=>`<option value="${k}" ${(sa.holo||'off')===k?'selected':''}>${nm}</option>`).join('')}</select><select id="cardPattern" title="Foil pattern for this card. Auto picks ${esc((PATTERNS.find(x=>x[0]===patternOf({...sa,pattern:undefined}))||[0,''])[1].toLowerCase())} for this card">${[['default','Auto'],...PATTERNS].map(([k,nm])=>`<option value="${k}" ${(sa.pattern||'default')===k?'selected':''}>${nm}</option>`).join('')}</select></div></div>`:''}
+     <div class="artbtns">${sa?'<button class="ubtn" id="artDel" title="Move this card to the bench (B)">To bench</button>':''}<label class="ubtn">${sa?'Replace':'Add image'}<input type="file" id="artRep" accept="image/*" hidden></label>${sa?`<button class="ubtn" id="artSwap" aria-pressed="${swapArm>=0}" title="Then click the card to swap with">${swapArm>=0?'Pick a card…':'Swap'}</button>`:''}<button class="ubtn" id="artDesel" title="Esc">Done</button></div></div>`;
+   return `<div class="sec${open?'':' closed'}">${head}
+    <div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${filled?'<button class="ubtn" id="artClear" title="Move every card on the wall to the bench">Clear wall</button>':''}</div>
+    <form class="srch" id="artForm"><input id="artQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards by name"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
+    ${res}${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
+    <div class="slots" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div>
+    ${insp}
+    <p class="note">${swapArm>=0?'Click the card to swap with. Esc cancels.':'Click a card to edit it. Drag to rearrange. Images stay on this device.'}</p></div>`}
+  if(g.mech)return `<div class="sec${open?'':' closed'}">${head}<div class="mechs">${Object.entries(MECH).map(([k,m])=>`<button class="mech" data-mech="${k}" aria-pressed="${P.mech===k}" title="${esc(m.line)}"><svg viewBox="0 0 44 44" aria-hidden="true">${m.icon}</svg>${m.name}</button>`).join('')}</div><p class="note" id="mechLine">${esc(MECH[P.mech].line)}.</p></div>`;
   return `<div class="sec${open?'':' closed'}">${head}${g.items.map(f=>{
    if(f.show&&!f.show(P))return '';
    const tip=esc(f.label+(f.hint?'. '+f.hint:'')),lab=`<label for="${f.id}" title="${tip}">${SHORT[f.id]||f.label}</label>`,note=f.hint&&NOTE[f.id]?`<p class="note">${esc(f.hint)}</p>`:'';
@@ -541,41 +728,42 @@ function renderControls(){
     return `<div class="lrow">${lab}<select id="${f.id}" title="${tip}">${Object.entries(f.opts).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v[0])}</option>`).join('')}</select></div>${note}`}
    if(f.type==='check')return `<label class="chk" title="${tip}"><input type="checkbox" id="${f.id}" ${P[f.id]?'checked':''}>${esc(f.label)}</label>`;
    return `<div class="row">${lab}<input type="range" id="${f.id}_r" min="${f.min}" max="${f.max}" step="${f.step}" value="${P[f.id]}" style="--p:${pct(f)}" aria-label="${esc(f.label)}"><input class="val" id="${f.id}" type="text" inputmode="decimal" value="${P[f.id]}" title="${tip}${f.u?' ('+f.u+')':''}"></div>${note}`;
-  }).join('')}</div>`}).join('')+`<div class="sec" style="--c:var(--ink)"><button id="reset" style="justify-self:start">Reset to defaults</button></div>`;
+  }).join('')}${g.fit?`<div class="artbtns"><button class="ubtn" id="fitTest" ${engineReady?'':'disabled'} title="Small prints for checking bowtie key and snap-on fit with a new filament">Download fit tests</button></div><p class="note">Keys 00 to 35 and snap-on pairs 15 to 55, engraved with their size. Print them when you switch filament, then enter the numbers you liked above.</p>`:''}</div>`}).join('');
  ctl.scrollTop=keep;
+ if(fk){const el=ctl.querySelector(fk);if(el){el.focus({preventScroll:true});if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
-renderControls();loadSaved();
+renderControls();
 function setVal(id,v,fromRange){
  const f=FIELDS.flatMap(g=>g.items||[]).find(x=>x.id===id);
  if(f&&f.min!==undefined){v=Math.min(f.max,Math.max(f.min,+v));if(!isFinite(v))return}
+ if((id==='cols'||id==='rows')&&v!==P[id]){if(!gridBase)gridBase={cols:P.cols,rows:P.rows,art:ART.slice(),bench:BENCH.slice(),sel:artSel};P[id]=v;regrid()}
  P[id]=v;
  const n=document.getElementById(id),r=document.getElementById(id+'_r');
  if(fromRange&&n)n.value=v; if(!fromRange&&r)r.value=v;
  if(r&&f)r.style.setProperty('--p',pct(f));
  updateHeads();save();schedule();
 }
-function setColor(id,v){if(id.startsWith('cp_'))P.cp[id.slice(3)]=v;else P[id]=v;save();repaint()}
+// colors, lighting and backdrop change the preview in place; sleeves, holo and the wall change the cards
+function setColor(id,v){if(id.startsWith('cp_'))P.cp[id.slice(3)]=v;else P[id]=v;save();restyle()}
 ctl.addEventListener('submit',e=>{if(e.target.id==='artForm'){e.preventDefault();searchCards(document.getElementById('artQ').value)}});
-ctl.addEventListener('toggle',e=>{if(e.target.id==='colAdv'){P.colAdvOpen=e.target.open;save()}},true);
-function updateHeads(){const hs=ctl.querySelectorAll('.sec>h2 .sechead>span');FIELDS.forEach((g,i)=>{if(hs[i])hs[i].textContent=secInfo(g)})}
+ctl.addEventListener('toggle',e=>{if(e.target.id==='colAdv'){P.colAdvOpen=e.target.open;try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(err){}}},true);
+function updateHeads(){ctl.querySelectorAll('.sechead').forEach(h=>{const g=FIELDS.find(x=>x.g===h.dataset.sec),s=h.querySelector('span');if(g&&s)s.textContent=secInfo(g)})}
 ctl.addEventListener('input',e=>{
  const t=e.target;if(!t.id)return;
  if(t.type==='range')setVal(t.id.replace(/_r$/,''),+t.value,true);
  else if(t.type==='color'){setColor(t.id,t.value)}
  else if(t.id==='artQ'){artSearch.q=t.value}
- else if(t.id==='saveName'){savedName=t.value}
  else if(t.classList.contains('val')){const v=parseFloat(t.value);if(t.value.trim()!==''&&isFinite(v))setVal(t.id,v,false)}
 });
 ctl.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('val'))t.value=P[t.id]});
-ctl.addEventListener('keydown',e=>{const t=e.target;if(t.id==='saveName'&&e.key==='Enter'){e.preventDefault();saveEntry('frame');return}if(t.classList&&t.classList.contains('val')&&e.key==='Enter')t.blur()});
+ctl.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('val')&&e.key==='Enter')t.blur()});
 ctl.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='impSaved'){const f=t.files&&t.files[0];t.value='';if(f)importSaved(f);return}
- if(t.type==='file'){addArt(t.files);t.value='';return}
+ if(t.id==='artIn'||t.id==='artRep'){addArt(t.files);t.value='';return}
  if(t.type==='color'){setColor(t.id,t.value);renderControls();return}
- if(t.id==='light'){P.light=t.value;save();repaint();return}
+ if(t.id==='light'){P.light=t.value;save();restyle();return}
  if(t.id==='holoPattern'){P.holoPattern=t.value;save();repaint();return}
- if(t.id==='cardCover'||t.id==='cardPattern'){const a=ART[artSel];if(a){if(t.id==='cardCover')a.holo=t.value==='off'?null:t.value;else a.pattern=t.value==='default'?undefined:t.value;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
+ if(t.id==='cardCover'||t.id==='cardPattern'){const a=ART[artSel];if(a){if(t.id==='cardCover')a.holo=t.value==='off'?null:t.value;else a.pattern=t.value==='default'?undefined:t.value;if(a.holo&&!P.holoOn){P.holoOn=true;save();say('Holo cards switched on in Look.')}saveWork();renderControls();repaint()}return}
  if(t.id==='holoOn'){P.holoOn=t.checked;save();renderControls();repaint();return}
  if(t.type==='checkbox'){P[t.id]=t.checked;save();renderControls();schedule();return}
  if(t.tagName!=='SELECT')return;
@@ -590,25 +778,30 @@ ctl.addEventListener('click',e=>{
  const sh=e.target.closest('.sechead');if(sh){const k=sh.dataset.sec,sec=sh.closest('.sec'),open=COLLAPSED.has(k);if(open)COLLAPSED.delete(k);else COLLAPSED.add(k);sec.classList.toggle('closed',!open);sh.setAttribute('aria-expanded',open);saveCollapsed();return}
  const sg=e.target.closest('[data-seg]');if(sg){P[sg.dataset.seg]=sg.dataset.v;save();renderControls();repaint();return}
  const sw=e.target.closest('[data-col]');if(sw){setColor(sw.dataset.target,sw.dataset.col);renderControls();return}
- const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(artSel<0){if(ART[i]){artSel=i;renderControls()}}else if(artSel===i){artSel=-1;renderControls()}else{const j=artSel;artSel=-1;swapArt(j,i)}return}
+ const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;
+  if(swapArm>=0){const j=swapArm;swapArm=-1;if(j!==i){artSel=i;swapArt(j,i);say(`Swapped ${posName(j)} and ${posName(i)}.`,true)}else renderControls();markCards();return}
+  select(artSel===i?-1:i);return}
  const pk=e.target.closest('[data-pick]');if(pk){pickCard(+pk.dataset.pick);return}
  if(e.target.id==='artMore'){searchCards(artSearch.q,artSearch.page+1);return}
- if(false&&e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
  if(e.target.id==='artDel'){if(artSel>=0)dropArt(artSel);return}
+ if(e.target.id==='artSwap'){swapArm=swapArm>=0?-1:artSel;renderControls();return}
+ if(e.target.id==='artDesel'){select(-1);return}
  if(e.target.id==='artClear'){clearArt();return}
- if(e.target.id==='benchClear'){clearBench();return}
- const ub=e.target.closest('[data-unbench]');if(ub){const o=BENCH.splice(+ub.dataset.unbench,1)[0];freeArt(o);saveBench();renderControls();repaint();return}
- const bc=e.target.closest('[data-bench]');if(bc&&artSel>=0){const o=BENCH[+bc.dataset.bench];if(o)moveItem(o,{type:'bench'},{type:'slot',i:artSel});return}
- const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();repaint();return}
- if(e.target.id==='reset'){if(MYDEF)applySettings(MYDEF);else{P={...DEF,cp:{}};save()}savedMsg='';renderControls();schedule();repaint()}
- if(e.target.id==='saveFrame'){saveEntry('frame');return}
- if(e.target.id==='savePreset'){saveEntry('preset');return}
- if(e.target.id==='setDef'){setMyDefault();return}
- if(e.target.id==='clrDef'){clearMyDefault();return}
- if(e.target.id==='expSaved'){exportSaved(e.target);return}
- const ld=e.target.closest('[data-load]');if(ld){loadEntry(ld.dataset.load);return}
- const dl=e.target.closest('[data-del]');if(dl){deleteEntry(dl.dataset.del);return}
+ const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();restyle();return}
+ if(e.target.id==='fitTest'){runFitTests(e.target);return}
 });
+// keyboard: undo and redo, save, panel tabs, and Esc to close or deselect
+document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName,mod=e.ctrlKey||e.metaKey,k=e.key.length===1?e.key.toLowerCase():e.key;
+ const typing=t&&((tag==='INPUT'&&!['checkbox','range','color','file','button','radio'].includes(t.type))||tag==='TEXTAREA'||tag==='SELECT'||t.isContentEditable);
+ if(mod&&!e.altKey&&k==='s'){e.preventDefault();saveEntry('frame');return}
+ if(e.key==='Escape'){if(!menuEl.hidden){closeMenu();openBtn.focus();return}if(drag)return;if(swapArm>=0){swapArm=-1;renderControls();return}if(artSel>=0&&!typing){select(-1);return}return}
+ if(typing)return;
+ if(mod&&!e.altKey&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if(mod&&!e.altKey&&k==='y'){e.preventDefault();redo();return}
+ if(mod||e.altKey)return;
+ if(/^[1-4]$/.test(e.key)){setTab(PTABS[+e.key-1][0]);return}
+ if(k==='b'&&PTAB==='cards'&&artSel>=0&&ART[artSel]){dropArt(artSel);return}});
+commit();
 
 /* ---------------- geometry engine ---------------- */
 let W=null;const pool=[];
@@ -881,7 +1074,7 @@ function build(p){
  let FR=null;
  if(p.frame){FR=frameParts(p,d);if(FR.error)return {d,error:FR.error,checks:[['err',FR.error]]};
   const seen=new Map();for(const sg of FR.segs){if(!seen.has(sg.sig))seen.set(sg.sig,{sg,count:0,sides:new Set()});const v=seen.get(sg.sig);v.count++;v.sides.add(sg.side)}
-  for(const [sig,v] of seen){const pt=mkPart(FR.strip(v.sg),`Frame ${frameSideName(v.sides)} strip${v.sg.e?' with band':''}, ${Math.round(v.sg.len)} mm`,'frame',v.count,sig,0,false);pt.orient='Back down (ironing on)';parts.push(pt)}}
+  for(const [sig,v] of seen){const codes=labelsOn(p)&&v.sg.codes.length?' '+v.sg.codes.join(' '):'';const pt=mkPart(FR.strip(v.sg),`Frame ${frameSideName(v.sides)} strip${codes}${v.sg.e?' with band':''}, ${Math.round(v.sg.len)} mm`,'frame',v.count,sig,0,false);pt.orient='Back down (ironing on)';parts.push(pt)}}
  const nKeys=p.keys?(pz.cb.length-1)*p.rows+(pz.rb.length-1)*p.cols:0;
  if(nKeys){
   const kp=(c,dot)=>{let m=polyZ(bowtie(c),0,1.6);if(dot)m=K(m.subtract(cylZ(0,0,1.6-markDepth(),1.7,0.9,24)));return m};
@@ -983,14 +1176,23 @@ const lum=c=>0.2126*c.r+0.7152*c.g+0.0722*c.b;
 function geo(mesh){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(mesh.pos,3));g.setIndex(new THREE.BufferAttribute(mesh.idx,1));g.computeVertexNormals();g.userData.edges=new THREE.EdgesGeometry(g,28);return g}
 function obj(g,mat){const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;m.add(new THREE.LineSegments(g.userData.edges,!mat.vertexColors&&lum(mat.color)<0.03?LINE_L:LINE));return m}
 MAT.frame=new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:.8,flatShading:true});
+const OL_SEL=new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true,opacity:1}),OL_HOV=new THREE.LineBasicMaterial({color:0xffffff,depthTest:false,transparent:true,opacity:.45});
 MAT.sleeveEdge=new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:.35});
 MAT.gloss=new THREE.MeshPhysicalMaterial({color:0x000000,transparent:true,blending:THREE.AdditiveBlending,roughness:0.06,metalness:0,clearcoat:1,clearcoatRoughness:0.02,envMap:ENV,envMapIntensity:0.38,depthWrite:false});
 MAT.matte=new THREE.MeshStandardMaterial({color:0xf4f4f4,transparent:true,opacity:0.2,roughness:0.95,metalness:0,depthWrite:false});
 function applyColors(p){MAT.backer.color.set(colorOf('backer'));MAT.front.color.set(p.mech==='hinge'?colorOf('backer'):colorOf('front'));MAT.body.color.set(colorOf('body'));MAT.frame.color.set(colorOf('frame'))}
-function artMat(a,p){if(!a.tex){const im=new Image();a.tex=new THREE.Texture(im);a.tex.colorSpace=THREE.SRGBColorSpace;a.tex.center.set(0.5,0.5);im.onload=()=>{a.w=im.width;a.h=im.height;a.tex.needsUpdate=true;fitArt(a,p)};im.src=a.url;a.mat=new THREE.MeshStandardMaterial({map:a.tex,roughness:.5,envMap:ENV,envMapIntensity:0.35})}fitArt(a,p);return a.mat}
+function artMat(a,p){if(!a.url)return MAT.card;if(!a.tex){const im=new Image();a.tex=new THREE.Texture(im);a.tex.colorSpace=THREE.SRGBColorSpace;a.tex.center.set(0.5,0.5);im.onload=()=>{a.w=im.width;a.h=im.height;a.tex.needsUpdate=true;fitArt(a,p)};im.src=a.url;a.mat=new THREE.MeshStandardMaterial({map:a.tex,roughness:.5,envMap:ENV,envMapIntensity:0.35})}fitArt(a,p);return a.mat}
 function fitArt(a,p){if(!a.w)return;const cA=p.cardW/p.cardH;let iA=a.w/a.h,rot=iA>1&&cA<1;if(rot)iA=1/iA;a.tex.rotation=rot?-Math.PI/2:0;if(iA>cA)a.tex.repeat.set(rot?1:cA/iA,rot?cA/iA:1);else a.tex.repeat.set(rot?iA/cA:1,rot?1:iA/cA)}
 const CARDS=[];
-function repaint(){renderParked();if(model&&!model.error)populate(model,model.p);if(model&&!model.error)renderPlates(model,model.p);updateHeads()}
+function repaint(){renderParked();if(model&&!model.error)populate(model,model.p);refreshViews();updateHeads()}
+// color, lighting and backdrop changes: set materials and lights in place instead of rebuilding the scene
+let STAGE=null;
+function tintBand(){if(!STAGE||!STAGE.band.length)return;const hi=new THREE.Color(colorOf('backer')),lo=hi.clone().multiplyScalar(0.8);for(const g of STAGE.band){const pos=g.attributes.position;let col=g.attributes.color;if(!col){col=new THREE.BufferAttribute(new Float32Array(pos.count*3),3);g.setAttribute('color',col)}for(let i=0;i<pos.count;i++){const c=pos.getZ(i)>STAGE.depth-0.05?hi:lo;col.setXYZ(i,c.r,c.g,c.b)}col.needsUpdate=true}}
+function restyle(){if(!model||model.error||!STAGE){repaint();return}applyColors(model.p);tintBand();scene.background=new THREE.Color(P.bg);if(STAGE.wall)STAGE.wall.material.color.set(P.bg);applyLighting(STAGE.c,STAGE.sz,STAGE.R);
+ root.traverse(o=>{if(o.isLineSegments&&o.parent&&o.parent.material&&!o.parent.material.vertexColors&&o.parent.material.color)o.material=lum(o.parent.material.color)<0.03?LINE_L:LINE});
+ if(!platesEl.hidden&&PLATES_M)renderPlates(PLATES_M,PLATES_M.p);updateHeads()}
+let hoverSlot=-1;
+function markCards(){const on=PTAB==='cards';for(const c of CARDS){const ol=c.userData.ol;if(!ol)continue;const s=c.userData.slot,sel=on&&s===artSel,hov=on&&s===hoverSlot&&s!==artSel;ol.visible=sel||hov;ol.material=sel?OL_SEL:OL_HOV}}
 let model=null,demo={},bbox=null,camMode='angle';
 function disposeRoot(){root.traverse(o=>{if(o.geometry&&!o.isLineSegments){o.geometry.userData.edges?.dispose();o.geometry.dispose()}});scene.remove(root);root=new THREE.Group();scene.add(root)}
 // a card in the preview: the card face, and over it a clear sleeve (glossy or matte) unless the finish is none
@@ -1034,14 +1236,16 @@ function makeCard(p,face,art){
  if(sleeved){const inset=Math.min(1.5,W*0.03),pl=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),face);pl.position.z=T/2+0.02;pl.receiveShadow=true;card.add(pl);
   const sl=new THREE.Mesh(new THREE.PlaneGeometry(W,H),fin==='glossy'?MAT.gloss:MAT.matte);sl.position.z=T/2+0.06;sl.renderOrder=2;card.add(sl)}
  if(art&&art.holo&&P.holoOn){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(patternOf(art),rot&&art.holo==='window'?'full':art.holo,W/H));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
+ {const o=1.6,z=T/2+0.2,ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-W/2-o,-H/2-o],[W/2+o,-H/2-o],[W/2+o,H/2+o],[-W/2-o,H/2+o]].map(([x,y])=>new THREE.Vector3(x,y,z))),OL_SEL);ol.visible=false;ol.renderOrder=9;card.userData.ol=ol;card.add(ol)}
  return card}
+let POPS=0;
 function populate(M,p){
- disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);
+ POPS++;disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);
  const gm={};for(const pt of M.parts)if(pt.kind!=='key')gm[pt.kind+'|'+pt.sig]=geo(pt.asm);for(const k in M.extra)gm[k]=geo(M.extra[k]);
  const cardG=new THREE.BoxGeometry(p.cardW,p.cardH,p.sleeve);
  // raised flat band on drop-down and tilt-out: tint the band top like the fronts so it reads as level with them
  const bandVC=p.edge>0&&(p.mech==='hinge'||p.mech==='tilt');
- if(bandVC){const hi=new THREE.Color(colorOf('backer')),lo=hi.clone().multiplyScalar(0.8);for(const k in gm){if(!k.startsWith('backer|'))continue;const pos=gm[k].attributes.position,col=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){const c=pos.getZ(i)>d.depth-0.05?hi:lo;col[3*i]=c.r;col[3*i+1]=c.g;col[3*i+2]=c.b}gm[k].setAttribute('color',new THREE.BufferAttribute(col,3))}}
+ STAGE={band:bandVC?Object.keys(gm).filter(k=>k.startsWith('backer|')).map(k=>gm[k]):[],depth:d.depth,wall:null,c:null,sz:null,R:0};tintBand();
  const demoCell=p.mech==='hinge'?[0,p.rows-1]:[0,0];
  for(const q of M.pz.panels){
   const g=new THREE.Group();g.position.set(q.c0*d.px,q.r0*d.py,0);root.add(g);
@@ -1079,9 +1283,9 @@ function populate(M,p){
  bbox=new THREE.Box3().setFromObject(root);
  {const c=bbox.getCenter(new THREE.Vector3()),sz=bbox.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y)*0.5+20;
   scene.background=new THREE.Color(P.bg);
-  if(P.setting==='wall'){const w=new THREE.Mesh(new THREE.PlaneGeometry(R*14,R*14),new THREE.MeshStandardMaterial({color:P.bg,roughness:0.95}));w.position.set(c.x,c.y,-0.25);w.receiveShadow=true;root.add(w)}
-  applyLighting(c,sz,R)}
- applyDemo();
+  if(P.setting==='wall'){const w=new THREE.Mesh(new THREE.PlaneGeometry(R*14,R*14),new THREE.MeshStandardMaterial({color:P.bg,roughness:0.95}));w.position.set(c.x,c.y,-0.25);w.receiveShadow=true;root.add(w);STAGE.wall=w}
+  STAGE.c=c;STAGE.sz=sz;STAGE.R=R;applyLighting(c,sz,R)}
+ applyDemo();markCards();
 }
 function frameCam(){
  if(!bbox)return;const c=bbox.getCenter(new THREE.Vector3()),s=bbox.getSize(new THREE.Vector3());
@@ -1092,7 +1296,7 @@ function frameCam(){
 function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h||!renderer)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(()=>{resize()}).observe(view);
 view.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
-view.addEventListener('drop',e=>{e.preventDefault();addArt(e.dataTransfer.files)});
+view.addEventListener('drop',e=>{e.preventDefault();const i=cardAt(e.clientX,e.clientY);addArt(e.dataTransfer.files,i>=0&&i<nSlots()?i:-1)});
 (function loop(){if(!renderer)return;requestAnimationFrame(loop);orbit.update();renderer.render(scene,cam)})();
 document.getElementById('cams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;camMode=b.dataset.cam;document.querySelectorAll('#cams button').forEach(x=>x.setAttribute('aria-pressed',x===b));frameCam()});
 
@@ -1133,38 +1337,52 @@ function pack(parts,p){
      if(sx+ww<=ux&&sy+hh<=uy){return {r,ww,hh}}
      if(sy+sh+gap+hh<=uy&&ww<=ux){return {r,ww,hh,newShelf:true}}}
     return null};
+   if(!fits(w,h,p))continue;
    if(!plate)newPlate();
    let pl=tryPlace();if(!pl){newPlate();pl=tryPlace()}if(!pl)continue;
    if(pl.newShelf){sy+=sh+gap;sx=0;sh=0}
    plate.items.push({pt:it,x:sx+p.margin,y:sy+p.margin,w:pl.ww,h:pl.hh,rot:pl.r});sx+=pl.ww+gap;sh=Math.max(sh,pl.hh);
   }
  }
- return plates;
+ return plates.filter(pl=>pl.items.length);
 }
-function renderPlates(M,p){
+// plate titles by contents: "6 × backer 1×1", "5 × backer 1×1 (A to E)", "4 frame strips", "24 keys"
+const letterRange=ls=>{const u=[...new Set(ls)].sort(),c=u.map(x=>x.charCodeAt(0));return u.length>2&&c.every((v,i)=>!i||v===c[i-1]+1)?`${u[0]} to ${u[u.length-1]}`:u.join(', ')};
+function plateTitle(pl,p){const n=pl.items.length;if(pl.kind==='key')return `${n} key${n===1?'':'s'}`;
+ const names=[...new Set(pl.items.map(it=>it.pt.name.replace(/ \(one per card\)/,'')))];
+ const lc=x=>x[0].toLowerCase()+x.slice(1);
+ if(names.length===1)return `${n} × ${lc(names[0])}`;
+ const lt=names.map(x=>(x.match(/ ([A-Z])$/)||[])[1]);
+ if(lt.every(Boolean)){const base=names[0].replace(/ [A-Z]$/,'');if(names.every(x=>x.replace(/ [A-Z]$/,'')===base))return `${n} × ${lc(base)} (${letterRange(lt)})`}
+ const noun=pl.kind==='backer'?(p.mech==='tilt'?'wall plates':p.mech==='hinge'?'hinged modules':'backers'):{front:p.mech==='tilt'?'holder faces':'fronts',body:'holder bodies',frame:'frame strips'}[pl.kind]||'parts';
+ return `${n} ${noun}`+(lt.every(Boolean)?` (${letterRange(lt)})`:'')}
+let PLATES_M=null;
+function renderPlates(M,p){PLATES_M=M;
  const el=document.getElementById('plates');
  if(M.error){el.innerHTML='';return}
- el.innerHTML=M.plates.map((pl,i)=>`<div class="plate"><h4>Plate ${i+1} <span>· ${pl.items.length} × ${pl.kind==='key'?'keys':pl.items[0].pt.name.replace(/ \(one per card\)/,'').toLowerCase()}</span></h4><svg viewBox="0 0 ${p.bedX} ${p.bedY}"><rect x="${p.margin}" y="${p.margin}" width="${p.bedX-2*p.margin}" height="${p.bedY-2*p.margin}" fill="none" class="bed"/>${pl.items.map(it=>`<rect x="${it.x}" y="${p.bedY-it.y-it.h}" width="${it.w}" height="${it.h}" class="pt ${pl.kind}" style="fill:${colorOf(pl.kind)}"/>`).join('')}</svg></div>`).join('');
+ el.innerHTML=M.plates.map((pl,i)=>`<div class="plate"><h4>Plate ${i+1} <span>· ${esc(plateTitle(pl,p))}</span></h4><svg viewBox="0 0 ${p.bedX} ${p.bedY}"><rect x="${p.margin}" y="${p.margin}" width="${p.bedX-2*p.margin}" height="${p.bedY-2*p.margin}" fill="none" class="bed"/>${pl.items.map(it=>`<rect x="${it.x}" y="${p.bedY-it.y-it.h}" width="${it.w}" height="${it.h}" class="pt ${pl.kind}" style="fill:${colorOf(pl.kind)}"/>`).join('')}</svg></div>`).join('');
 }
 
 /* ---------------- report ---------------- */
+const PLA_PER_KG=17.5;   // filament price for the cost estimate, in dollars per kg spool
 function grams(pt){const t=pt.size[2];const f=Math.min(1,(1.6+0.15*Math.max(0,t-1.6))/t+0.12);return pt.vol/1000*1.24*f*pt.count}
 function setFlag(M){const f=document.getElementById('flag'),n=k=>M.checks.filter(c=>c[0]===k).length,e=n('err'),w=n('warn');
  f.className=e?'err':w?'warn':'';f.textContent=e?`${e} problem${e>1?'s':''} to fix before download`:w?`${w} warning${w>1?'s':''}, see checks`:'All fit checks pass';
  if(e)setStat('Fix the red checks to download print files.',true);else if(expStat.classList.contains('err')&&/red checks/.test(expStat.textContent))setStat('')}
+function renderParts(M){document.getElementById('parts').innerHTML=`<thead><tr><th>Part</th><th>Size</th><th style="text-align:right">Qty</th><th>Print</th></tr></thead><tbody>${M.parts.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${fmt(x.size[0])} × ${fmt(x.size[1])} × ${fmt(x.size[2])}</td><td class="n">${x.count}</td><td>${x.orient||{backer:'Wall side down',front:'Face down',body:'Back down',key:'Flat'}[x.kind]}</td></tr>`).join('')}</tbody>`}
 function report(M,p){
  const chk=document.getElementById('checks');
  chk.innerHTML=M.checks.map(([k,s])=>`<li class="${k==='ok'?'':k}"></li>`).join('');
  [...chk.children].forEach((li,i)=>li.append(document.createTextNode(M.checks[i][1])));
  const steps=document.getElementById('steps'),tbl=document.getElementById('parts');
- if(M.error){['figSize','figPieces','figPlates','figGrams'].forEach(id=>document.getElementById(id).textContent='–');tbl.innerHTML='';steps.innerHTML='';document.getElementById('export').disabled=true;setFlag(M);return}
+ if(M.error){['figSize','figPieces','figPlates','figGrams'].forEach(id=>document.getElementById(id).textContent='–');document.getElementById('figCost').textContent='';tbl.innerHTML='';steps.innerHTML='';document.getElementById('export').disabled=true;setFlag(M);return}
  const d=M.d,E=M.p.edge,fb=M.FR?2*(M.FR.g+M.FR.B):0;const w=p.cols*d.px+2*E+fb,h=p.rows*d.py+2*E+fb-(M.p.mech==='hinge'&&!M.FR?E:0);
  document.getElementById('figSize').innerHTML=`${Math.round(w)} × ${Math.round(h)}<i>mm</i>`;
  const pieces=M.parts.reduce((a,x)=>a+x.count,0);
  document.getElementById('figPieces').textContent=pieces;
  document.getElementById('figPlates').textContent=M.plates.length;
- document.getElementById('figGrams').innerHTML=Math.round(M.parts.reduce((a,x)=>a+grams(x),0))+'<i>g</i>';
- tbl.innerHTML=`<thead><tr><th>Part</th><th>Size</th><th style="text-align:right">Qty</th><th>Print</th></tr></thead><tbody>${M.parts.map(x=>`<tr><td>${x.name}</td><td class="n">${fmt(x.size[0])} × ${fmt(x.size[1])} × ${fmt(x.size[2])}</td><td class="n">${x.count}</td><td>${x.orient||{backer:'Wall side down',front:'Face down',body:'Back down',key:'Flat'}[x.kind]}</td></tr>`).join('')}</tbody>`;
+ {const g=M.parts.reduce((a,x)=>a+grams(x),0),fg=document.getElementById('figGrams');fg.innerHTML=Math.round(g)+'<i>g</i>';document.getElementById('figCost').textContent=' · $'+(g/1000*PLA_PER_KG).toFixed(2);fg.title=`About ${Math.round(g)} g of PLA, about $${(g/1000*PLA_PER_KG).toFixed(2)} at $${PLA_PER_KG.toFixed(2)} per kg`}
+ if(M.preview)tbl.innerHTML='<tbody><tr><td class="spec">Preparing the parts list…</td></tr></tbody>';else renderParts(M);
  const top=M.pz.panels.filter(q=>q.T).reduce((a,q)=>a+q.nc,0);
  const pins='';
  document.getElementById('hardware').textContent=`Card pitch ${fmt(d.px)} × ${fmt(d.py)} mm · depth ${fmt(d.depth)} mm · ${p.keyholes?`${top} keyholes along the top row for #6 screws`:'no keyholes'}${M.nKeys?` · ${M.nKeys} keys${p.keyFit==='both'?' in each of two sets':''}`:''}${pins}.`;
@@ -1225,13 +1443,14 @@ async function saveZip(data,fname,btn,type='application/zip'){
    setStat(window.claude?'If no file appeared, this shared view blocks downloads. Sign in to claude.ai, or use a self-hosted copy of the builder.':'Saved '+fname+'.',!!window.claude)}
 }
 expBtn.addEventListener('click',async()=>{
- if(!model||model.error)return;const M=model,p=P;
+ if(!model||model.error)return;
  const label=expBtn.textContent;expBtn.disabled=true;expBtn.textContent='Preparing…';setStat('');
  try{
-  const files=[];
-  M.plates.forEach((pl,i)=>files.push({name:`plates/plate_${String(i+1).padStart(2,'0')}_${slug(pl.kind==='key'?'keys':pl.items[0].pt.name)}.3mf`,data:threemf(pl,p)}));
-  M.parts.forEach(pt=>files.push({name:`parts/${slug(pt.name)}_x${pt.count}.stl`,data:stl(pt.print)}));
-  const lines=[`CARD FRAME, ${MECH[p.mech].name} mechanism`,`${p.cols} x ${p.rows} cards, ${p.cardW} x ${p.cardH} mm sleeves, wall ${document.getElementById('figSize').textContent}`,'',...M.parts.map(x=>`${x.count} x ${x.name}  (${fmt(x.size[0])} x ${fmt(x.size[1])} x ${fmt(x.size[2])} mm)`),'','plates/ : one 3MF per build plate, arranged for a '+p.bedX+' x '+p.bedY+' mm bed.','parts/  : one STL per unique part, already in print orientation.','','Steps:',...[...document.querySelectorAll('#steps li')].map((li,i)=>`${i+1}. ${li.textContent}`),'','Filament per plate (colors are approximate):',...M.plates.map((pl,i)=>`plate ${String(i+1).padStart(2,'0')} (${pl.kind==='key'?'keys':pl.items[0].pt.name.replace(/ \(one per card\)/,'').toLowerCase()}): ${colorName(p.mech==='hinge'&&pl.kind==='backer'?colorOf('backer'):colorOf(pl.kind))}`),'','Settings: '+JSON.stringify(p)];
+  const M=await ensureFull(),p=M.p;if(!M||M.error)throw new Error(M?M.error:'no model');
+  const files=[],used=new Set(),uniq=n=>{let u=n,k=2;while(used.has(u))u=n.replace(/(\.\w+)$/,`_${k++}$1`);used.add(u);return u};
+  M.plates.forEach((pl,i)=>files.push({name:uniq(`plates/plate_${String(i+1).padStart(2,'0')}_${slug(plateTitle(pl,p))}.3mf`),data:threemf(pl,p)}));
+  M.parts.forEach(pt=>files.push({name:uniq(`parts/${slug(pt.name)}_x${pt.count}.stl`),data:stl(pt.print)}));
+  const lines=[`CARD FRAME, ${MECH[p.mech].name} mechanism`,`${p.cols} x ${p.rows} cards, ${p.cardW} x ${p.cardH} mm sleeves, wall ${document.getElementById('figSize').textContent.replace(/(\d)mm$/,'$1 mm')}`,`About ${Math.round(M.parts.reduce((a,x)=>a+grams(x),0))} g of PLA, about $${(M.parts.reduce((a,x)=>a+grams(x),0)/1000*PLA_PER_KG).toFixed(2)} at $${PLA_PER_KG.toFixed(2)} per kg`,'',...M.parts.map(x=>`${x.count} x ${x.name}  (${fmt(x.size[0])} x ${fmt(x.size[1])} x ${fmt(x.size[2])} mm)`),'','plates/ : one 3MF per build plate, arranged for a '+p.bedX+' x '+p.bedY+' mm bed.','parts/  : one STL per unique part, already in print orientation.','','Steps:',...[...document.querySelectorAll('#steps li')].map((li,i)=>`${i+1}. ${li.textContent}`),'','Filament per plate (colors are approximate):',...M.plates.map((pl,i)=>`plate ${String(i+1).padStart(2,'0')} (${plateTitle(pl,p)}): ${colorName(p.mech==='hinge'&&pl.kind==='backer'?colorOf('backer'):colorOf(pl.kind))}`),'','Settings: '+JSON.stringify(p)];
   files.push({name:'README.txt',data:lines.join('\n')});
   const data=zip(files),fname=`card_frame_${p.cols}x${p.rows}_${p.mech}.zip`;
   await saveZip(data,fname,expBtn);
@@ -1239,8 +1458,7 @@ expBtn.addEventListener('click',async()=>{
  finally{expBtn.textContent=label;expBtn.disabled=!!(model&&model.checks&&model.checks.some(c=>c[0]==='err'))}
 });
 
-const fitBtn=document.getElementById('fitTest');
-fitBtn.addEventListener('click',async()=>{
+async function runFitTests(fitBtn){
  if(!W)return;const p=P;const label=fitBtn.textContent;fitBtn.disabled=true;fitBtn.textContent='Preparing…';setStat('');
  try{
   const parts=[...fitTestParts(p),...snapTestParts(p)],plates=pack(parts,p);freePool();
@@ -1253,69 +1471,84 @@ fitBtn.addEventListener('click',async()=>{
    '3. Each key has its size engraved on one end: 00 is the base size and each step adds 0.05 mm (15 means 0.15 mm).',
    '4. Press keys into the sockets, smallest first. The dots on Coupon B mark every other socket so you can keep track.',
    '5. Snug: presses in by hand and holds the coupons together when you lift them. Tight: needs a firm push or a light tap.',
-   '6. In the card frame builder, set Key fit to Custom and enter the number of the key you liked.','',
+   '6. In the card frame builder, open Print, set Key fit to Custom under Fit and enter the number of the key you liked.','',
    `Sockets cut at fit clearance ${p.tol} mm. If you change that setting, print a new test.`,'',
    '2) SNAP-ON FRONTS',
    'Five pairs, each a small backer and a small front with two prongs like a real snap-on front. The number on each piece is the snap catch: how far the prongs hook under the backer (15 means 0.15 mm).',
    '1. Match each front to the backer with the same number.',
    '2. Press the front straight down until it clicks, then pull it off with a fingernail at one end.',
    '3. Pick the one that clicks on firmly and still comes off without straining the prongs. If they all feel too tight, try 15; if 55 still falls off, raise the fit clearance a little less.',
-   '4. In the card frame builder, pick Snap-on, then set Snap catch (under Pieces) to that number.'].join('\n')});
+   '4. In the card frame builder, pick Snap-on, then set Snap catch (Print, under Fit) to that number.'].join('\n')});
   await saveZip(zip(files),'fit_tests.zip',fitBtn);
  }catch(e){console.error(e);setStat('Could not build the fit test: '+(e&&e.message||e),true)}
  finally{fitBtn.textContent=label;fitBtn.disabled=false}
-});
+}
 
 /* ---------------- tabs + build loop ---------------- */
 const PANES={'3d':['tab3d','view'],plates:['tabPlates','plates'],parts:['tabParts','partsPane'],checks:['tabChecks','checksPane']};
 function tab(which){for(const [k,[b,p]] of Object.entries(PANES)){document.getElementById(b).setAttribute('aria-pressed',k===which);document.getElementById(p).hidden=k!==which}
- const is3=which==='3d';document.querySelectorAll('#cams button').forEach(x=>x.hidden=!is3);document.getElementById('demoRow').style.visibility=is3?'visible':'hidden';if(is3)resize()}
+ const is3=which==='3d';document.querySelectorAll('#cams button').forEach(x=>x.hidden=!is3);document.getElementById('demoRow').style.visibility=is3?'visible':'hidden';if(is3)resize();refreshViews()}
 for(const [k,[b]] of Object.entries(PANES))document.getElementById(b).onclick=()=>tab(k);
 document.getElementById('flag').onclick=()=>tab('checks');
 const platesEl=document.getElementById('plates');
 
 let timer=null,lastKey='';const busy=document.getElementById('busy'),overlay=document.getElementById('overlay');
 function schedule(){clearTimeout(timer);busy.hidden=false;timer=setTimeout(run,220)}
+// The engraved labels are on the back and never show in the preview, but they make every edge piece unique,
+// so the preview is built without them. The labelled build is made when Plates, Parts or a download needs it.
+let FULL=null,fullP=null;
+function ensureFull(){const M=model;if(!M||M.error||!M.preview)return Promise.resolve(M);const k=geoKey(M.p);if(FULL&&FULL.key===k)return Promise.resolve(FULL.M);
+ if(!fullP)fullP=new Promise(res=>{busy.textContent='Preparing…';busy.hidden=false;setTimeout(()=>{let F=null;try{const M2=model,k2=geoKey(M2.p);if(FULL&&FULL.key===k2)F=FULL.M;else{F=build({...M2.p});F.p=M2.p;if(!F.error)F.plates=pack(F.parts,F.p);FULL={key:k2,M:F}}}catch(e){console.error(e);freePool()}fullP=null;busy.textContent='Building…';busy.hidden=!timer;res(F)},30)});
+ return fullP}
+let viewSeq=0;
+function refreshViews(){const M=model;if(!M||M.error)return;const pl=!document.getElementById('plates').hidden,pa=!document.getElementById('partsPane').hidden;if(!pl&&!pa)return;
+ if(!M.preview){if(pl)renderPlates(M,M.p);if(pa)renderParts(M);return}
+ const n=++viewSeq;ensureFull().then(F=>{if(n!==viewSeq||!F||F.error||model!==M)return;if(pl)renderPlates(F,F.p);if(pa)renderParts(F)})}
 function run(){
- if(!W)return;const p={...P};
+ if(!W)return;const p={...P};timer=null;
  try{
-  const M=build(p);
+  const pv=labelsOn(p)?{...p,labels:false}:p,M=build(pv);M.p=p;M.preview=pv!==p;
   if(!M.error){M.plates=pack(M.parts,p);populate(M,p);const k=[p.cols,p.rows,p.cardW,p.cardH,p.gapX,p.gapY,p.edge,p.mech,p.frame,p.fW].join();if(k!==lastKey){frameCam();lastKey=k}}
-  model=M;report(M,p);renderPlates(M,p);
+  model=M;report(M,p);refreshViews();
   overlay.textContent=M.error?'Adjust the parameters':`${p.cols} × ${p.rows} · ${MECH[p.mech].name} · drag to orbit`;if(!renderer){noGL();tab('plates')}
  }catch(e){console.error(e);overlay.textContent='Could not build this combination. Try other values.';freePool()}
  busy.hidden=true;
 }
-// ---------------- drag cards between search, slots, the model and the preview ----------------
+// ---------------- drag cards between search, slots, the model, the bench and the preview ----------------
 const parkEl=document.createElement('div');parkEl.id='parked';view.append(parkEl);
-const benchEl=document.createElement('div');benchEl.id='vbench';benchEl.dataset.benchzone='1';view.append(benchEl);
-function renderBench(){benchEl.classList.toggle('has',BENCH.length>0);benchEl.innerHTML=`<span class="vbl">Bench${BENCH.length?' · '+BENCH.length:''}</span><div class="vbi">${BENCH.map((o,i)=>`<div class="bc${o.holo?' holo':''}" data-bench="${i}" title="${esc(o.name||'Card')}. Drag onto a card" style="background-image:url('${o.url}')"><button class="pkx" data-unbench="${i}" title="Delete">×</button></div>`).join('')}</div>`}
-benchEl.addEventListener('click',e=>{const ub=e.target.closest('[data-unbench]');if(ub){const o=BENCH.splice(+ub.dataset.unbench,1)[0];freeArt(o);saveBench();renderControls();repaint()}});
-function renderParked(){renderBench();parkEl.innerHTML=PARK.map((o,i)=>`<div class="pk" data-park="${i}" title="${esc(o.name||'Set-aside card')}. Drag onto a card to place it" style="left:${(o.x*100).toFixed(2)}%;top:${(o.y*100).toFixed(2)}%;background-image:url('${o.url}')"><button class="pkx" data-unpark="${i}" title="Remove">×</button></div>`).join('')}
-parkEl.addEventListener('click',e=>{const b=e.target.closest('[data-unpark]');if(b){const o=PARK.splice(+b.dataset.unpark,1)[0];freeArt(o);savePark();renderParked()}});
+const benchEl=document.getElementById('vbench');
+function renderBench(){benchEl.classList.toggle('has',BENCH.length>0);
+ benchEl.innerHTML=`<span class="vbl">Bench${BENCH.length?' · '+BENCH.length:''}</span><div class="vbi">${BENCH.length?BENCH.map((o,i)=>`<div class="bc${o.holo?' holo':''}" data-bench="${i}" title="${esc(o.name||'Card')}${o.rarity?' ('+esc(o.rarity)+')':''}. Drag onto a card${artSel>=0?', or click to put it on the selected card':''}" style="${o.url?`background-image:url('${o.url}')`:''}"><button class="pkx" data-unbench="${i}" aria-label="Delete ${esc(o.name||'card')}" title="Delete">×</button></div>`).join(''):'<span class="vbe">Drop a card here to take it off the wall</span>'}</div>${BENCH.length?'<button class="ubtn" id="benchClear">Clear bench</button>':''}`}
+benchEl.addEventListener('click',e=>{
+ const ub=e.target.closest('[data-unbench]');if(ub){const o=BENCH.splice(+ub.dataset.unbench,1)[0];freeArt(o);saveWork();renderControls();repaint();say(`Deleted ${o&&o.name||'the card'} from the bench.`,true);return}
+ if(e.target.id==='benchClear'){clearBench();return}
+ const bc=e.target.closest('[data-bench]');if(bc&&artSel>=0){const o=BENCH[+bc.dataset.bench];if(o)moveItem(o,{type:'bench'},{type:'slot',i:artSel})}});
+function renderParked(){renderBench();parkEl.innerHTML=PARK.map((o,i)=>`<div class="pk" data-park="${i}" title="${esc(o.name||'Set-aside card')}. Drag onto a card to place it" style="left:${(o.x*100).toFixed(2)}%;top:${(o.y*100).toFixed(2)}%;${o.url?`background-image:url('${o.url}')`:''}"><button class="pkx" data-unpark="${i}" aria-label="Remove ${esc(o.name||'card')}" title="Remove">×</button></div>`).join('')}
+parkEl.addEventListener('click',e=>{const b=e.target.closest('[data-unpark]');if(b){const o=PARK.splice(+b.dataset.unpark,1)[0];freeArt(o);saveWork();renderParked();say(`Removed ${o&&o.name||'the card'}.`,true)}});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function cardAt(cx,cy){if(!renderer||view.hidden)return -1;const r=renderer.domElement.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return -1;
- ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);for(const h of ray.intersectObjects(CARDS,true)){let o=h.object;while(o&&o.userData.slot===undefined)o=o.parent;if(o)return o.userData.slot}return -1}
+ ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);for(const h of ray.intersectObjects(CARDS,true)){if(h.object.isLine)continue;let o=h.object;while(o&&o.userData.slot===undefined)o=o.parent;if(o)return o.userData.slot}return -1}
 function dropTarget(cx,cy){
- const el=document.elementFromPoint(cx,cy);const bz=el&&el.closest&&el.closest('[data-benchzone="1"]');if(bz)return {type:'bench',label:'bench'};const sl=el&&el.closest&&el.closest('[data-slot]');if(sl)return {type:'slot',i:+sl.dataset.slot,label:'card '+(+sl.dataset.slot+1)};
+ const el=document.elementFromPoint(cx,cy);const bz=el&&el.closest&&el.closest('[data-benchzone="1"]');if(bz)return {type:'bench',label:'bench'};const sl=el&&el.closest&&el.closest('[data-slot]');if(sl)return {type:'slot',i:+sl.dataset.slot,label:posName(+sl.dataset.slot)};
  const r=view.getBoundingClientRect();if(view.hidden||cx<r.left||cx>r.right||cy<r.top||cy>r.bottom||(el&&el.closest&&!el.closest('#view')))return null;
  const x=(cx-r.left)/r.width,y=(cy-r.top)/r.height,c=cardAt(cx,cy);
- if(c>=0&&c<P.cols*P.rows)return {type:'slot',i:c,x,y,label:'card '+(c+1)};
+ if(c>=0&&c<nSlots())return {type:'slot',i:c,x,y,label:posName(c)};
  return {type:'park',x:Math.min(0.97,Math.max(0.03,x)),y:Math.min(0.97,Math.max(0.03,y)),label:'set aside'}}
 let drag=null,eatClick=false;const ghost=document.createElement('div');ghost.id='ghost';ghost.hidden=true;ghost.innerHTML='<i></i><span></span>';document.body.append(ghost);
+// cards on the model can be picked up only in the Cards tab; in the other tabs every drag on the model orbits
 function sourceAt(e){
  const t=e.target;if(!t.closest)return null;
  const pk=t.closest('[data-pick]');if(pk){const c=artSearch.items[+pk.dataset.pick];return c?{kind:'new',card:c,url:c.image+'/low.webp'}:null}
  const sl=t.closest('[data-slot]');if(sl&&ART[+sl.dataset.slot]){const i=+sl.dataset.slot;return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url}}
  const bn=t.closest('[data-bench]');if(bn&&!t.closest('[data-unbench]')){const o=BENCH[+bn.dataset.bench];return o?{kind:'bench',from:{type:'bench'},item:o,url:o.url}:null}
  const pr=t.closest('[data-park]');if(pr&&!t.closest('[data-unpark]')){const o=PARK[+pr.dataset.park];return o?{kind:'park',from:{type:'park'},item:o,url:o.url}:null}
- if(renderer&&t===renderer.domElement){const i=cardAt(e.clientX,e.clientY);if(i>=0&&ART[i])return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url,fromModel:true}}
+ if(renderer&&t===renderer.domElement&&PTAB==='cards'){const i=cardAt(e.clientX,e.clientY);if(i>=0&&ART[i])return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url,fromModel:true}}
  return null}
 document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const src=sourceAt(e);if(!src)return;
  if(src.fromModel)orbit.enabled=false;
  drag={src,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}},true);
 document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
- if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.on=true;ghost.hidden=false;benchEl.classList.add('drop');ghost.firstChild.style.backgroundImage=`url('${drag.src.url}')`;document.documentElement.classList.add('dragging')}
+ if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.on=true;ghost.hidden=false;benchEl.classList.add('drop');ghost.firstChild.style.backgroundImage=drag.src.url?`url('${drag.src.url}')`:'';document.documentElement.classList.add('dragging')}
  ghost.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;const d=dropTarget(e.clientX,e.clientY);ghost.lastChild.textContent=d?d.label:(drag.src.kind==='new'?'':'cancel');
  ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));if(d&&d.type==='slot'){const s=ctl.querySelector(`[data-slot="${d.i}"]`);s&&s.classList.add('over')}});
 async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.enabled=true;ghost.hidden=true;benchEl.classList.remove('drop');document.documentElement.classList.remove('dragging');ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));
@@ -1327,10 +1560,17 @@ async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.en
 document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)endDrag(e,false)},true);
 document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)endDrag(e,true)},true);
 document.addEventListener('click',e=>{if(eatClick){e.stopPropagation();e.preventDefault();eatClick=false}},true);
+// in the Cards tab a click on a model card selects it, and hovering shows an outline and a grab cursor
+if(renderer){const cv=renderer.domElement;let down=null,hovRaf=0,hx=0,hy=0;
+ cv.addEventListener('pointerdown',e=>{down=e.button===0?{x:e.clientX,y:e.clientY,id:e.pointerId}:null});
+ cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||d.id!==e.pointerId||PTAB!=='cards'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>=6)return;const i=cardAt(e.clientX,e.clientY);select(i>=0&&i<nSlots()&&i!==artSel?i:-1)});
+ const hover=()=>{hovRaf=0;const i=PTAB==='cards'&&!drag?cardAt(hx,hy):-1,h=i>=0&&i<nSlots()?i:-1;cv.style.cursor=h<0?'':ART[h]?'grab':'pointer';if(h!==hoverSlot){hoverSlot=h;markCards()}};
+ cv.addEventListener('pointermove',e=>{if(e.buttons){if(hoverSlot>=0){hoverSlot=-1;cv.style.cursor='';markCards()}return}hx=e.clientX;hy=e.clientY;if(!hovRaf)hovRaf=requestAnimationFrame(hover)});
+ cv.addEventListener('pointerleave',()=>{if(hoverSlot>=0){hoverSlot=-1;markCards()}cv.style.cursor=''});}
 renderParked();
 window.__cardXY=i=>{const c=CARDS.find(m=>m.userData.slot===i);if(!c)return null;const v=c.getWorldPosition(new THREE.Vector3()).project(cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
-Module().then(w=>{w.setup();W=w;document.getElementById('fitTest').disabled=false;run()}).catch(e=>{console.error(e);overlay.textContent='The geometry engine failed to load.'});
-window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},
+Module().then(w=>{w.setup();W=w;engineReady=true;if(PTAB==='print')renderControls();run()}).catch(e=>{console.error(e);overlay.textContent='The geometry engine failed to load.'});
+window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
  cam(p,t,fov){if(fov){cam.fov=fov}cam.position.set(...p);orbit.target.set(...t);cam.near=1;cam.far=1e5;cam.updateProjectionMatrix();orbit.update()},
  degen(){const M=model;return M.parts.map(pt=>{const p=pt.print.pos,ix=pt.print.idx;let n=0;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];const ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;if(ar<1e-6)n++}return [pt.name,ix.length/3,n]})},
  snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const W=16,H=30,wP=10,BT=d.BT,t=d.t;
@@ -1348,4 +1588,9 @@ window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},
    out.locked=at(0,0);out.raised=at(d.TR,0);out.raised_lift1=at(d.TR,1);out.raised_lift4=at(d.TR,4);out.locked_pull05=at(0,0.5);out.locked_pull1=at(0,1);out.half_raised_pull1=at(d.TR/2,1);}
   if(p.mech==='tilt'){const {bk}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);const th=tiltHolder(d,p),h=K(th.body.add(th.face));out.faceBody=+K(th.body.intersect(th.face)).volume().toFixed(3);const r=a=>K(K(K(h.translate([0,-d.PY,-d.PZ])).rotate([a,0,0])).translate([0,d.PY,d.PZ]));for(const a of [0,2,4,4.5,5,5.5,6,8])out[a]=+K(bk.intersect(r(a))).volume().toFixed(3);}
   freePool();return out}};
+// startup: load the saved list and the card images, move old inline images into the image store, then start the undo history
+(async()=>{await loadSaved();const all=[...ART,...BENCH,...PARK];await hydrate(all);
+ const miss=all.filter(a=>a&&a.missing).length;ART=ART.map(a=>a&&!a.missing?a:null);BENCH=BENCH.filter(a=>!a.missing);PARK=PARK.filter(a=>!a.missing);
+ if(miss)say(`${miss} card image${miss===1?' was':'s were'} missing from this browser's storage.`);
+ await saveWork();HIST.list=[];HIST.i=-1;commit();renderControls();repaint();gcImages()})();
 </script>

@@ -9,6 +9,6 @@ await pg.click('.mech[data-mech=snap]');await pg.waitForTimeout(3000);
 console.log('panel lift->overlap',JSON.stringify(await pg.evaluate(()=>window.__cf.interfere())));
 console.log('test pairs (lift 0,0.2,0.5,1,2,3,5.5)',JSON.stringify(await pg.evaluate(()=>window.__cf.snapTest())));
 console.log('snapCatch field',await pg.locator('#snapCatch').count(),'checks',JSON.stringify(await pg.evaluate(()=>window.__cf.model.checks.filter(c=>c[0]!=='ok'&&c[0]!=='info'))));
-const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#fitTest')]);await dl.saveAs('fit_tests.zip');console.log('dl',dl.suggestedFilename());
+const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#pt_print').then(()=>pg.click('#fitTest'))]);await dl.saveAs('fit_tests.zip');console.log('dl',dl.suggestedFilename());
 const [d2]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#export')]);await d2.saveAs('snap_frame.zip');console.log('dl',d2.suggestedFilename());
 console.log('ERRS',errs);await b.close();srv.close()})();

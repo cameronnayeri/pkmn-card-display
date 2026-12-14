@@ -9,8 +9,9 @@ const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('http://localhost:8808/');await pg.evaluate(()=>{try{localStorage.clear();indexedDB.deleteDatabase('cardframe')}catch(e){}});await pg.reload();
 await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});await pg.click('[data-cam=front]');
 // 3x2 = 6 slots; upload 7 -> one to bench
-await pg.setInputFiles('#artIn',[1,2,3,4,5,1,2].map(i=>`art/card${i}.png`));await pg.waitForTimeout(3000);
-const st=()=>pg.evaluate(()=>({frame:[...document.querySelectorAll('.slot')].filter(x=>!x.classList.contains('empty')).length,bench:document.querySelectorAll('#controls .bench .bc').length,vbench:document.querySelectorAll('#vbench .bc').length,slotW:document.querySelector('.slot')?.getBoundingClientRect().width|0}));
+await pg.click('#pt_cards');
+await pg.setInputFiles('#artIn',[1,2,3,4,5,1,2].map(i=>`art/card${i}.png`));await pg.waitForFunction(n=>new RegExp(n+' images added').test(document.getElementById('sayText').textContent),'7',{timeout:90000});
+const st=()=>pg.evaluate(()=>({frame:[...document.querySelectorAll('.slot')].filter(x=>!x.classList.contains('empty')).length,vbench:document.querySelectorAll('#vbench .bc').length,slotW:document.querySelector('.slot')?.getBoundingClientRect().width|0}));
 console.log('after 7 uploads',JSON.stringify(await st()));
 // replace card 1 with a search result dropped on the model -> displaced goes to bench
 await pg.locator('#artQ').scrollIntoViewIfNeeded();await pg.fill('#artQ','pika');await pg.press('#artQ','Enter');await pg.waitForTimeout(1200);
@@ -23,8 +24,8 @@ console.log('after model->bench',JSON.stringify(await st()));
 // drag from the preview bench onto card 2 on the model
 console.log('vbench->card2',await drag('#vbench .bc',await pg.evaluate(()=>window.__cardXY(1))),JSON.stringify(await st()));
 // panel: select slot 3 then click a panel bench card -> placed, displaced to bench
-await pg.locator('[data-slot="2"]').scrollIntoViewIfNeeded();await pg.click('[data-slot="2"]');await pg.click('#controls .bench .bc >> nth=0');await pg.waitForTimeout(1500);console.log('click-place',JSON.stringify(await st()));
+await pg.locator('[data-slot="2"]').scrollIntoViewIfNeeded();await pg.click('[data-slot="2"]');await pg.click('#vbench .bc >> nth=0');await pg.waitForTimeout(1500);console.log('click-place',JSON.stringify(await st()));
 await pg.click('[data-slot="0"]');await pg.click('#artDel');await pg.waitForTimeout(1000);console.log('to bench',JSON.stringify(await st()));
-await pg.screenshot({path:'bench_view.png'});await pg.locator('#controls .bench').scrollIntoViewIfNeeded();await pg.screenshot({path:'bench_panel.png',clip:{x:1100,y:0,width:340,height:900}});
+await pg.screenshot({path:'bench_view.png'});await pg.screenshot({path:'bench_panel.png',clip:{x:1100,y:0,width:340,height:900}});
 await pg.reload();await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});await pg.waitForTimeout(1200);console.log('after reload',JSON.stringify(await st()));
 console.log('ERRS',errs);await b.close();srv.close()})();

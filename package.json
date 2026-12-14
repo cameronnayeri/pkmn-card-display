@@ -4,7 +4,7 @@
   "description": "Card frame builder: parametric 3D printed wall frames for sleeved trading cards",
   "scripts": {
     "build": "python3 build/build.py",
-    "test": "cd tests && node ui2.js && node fit.js && node search.js && node dnd.js && node scene.js && node saved.js"
+    "test": "cd tests && node review.js && node ui2.js && node fit.js && node search.js && node dnd.js && node scene.js && node saved.js"
   },
   "devDependencies": {
     "esbuild": "0.24.2",

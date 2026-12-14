@@ -7,7 +7,7 @@ await ctx.route('https://api.tcgdex.net/**',r=>{const items=Array.from({length:2
 await ctx.route('https://assets.tcgdex.net/**',r=>{const m=r.request().url().match(/\/(\d+)\/(low|high)\.webp$/);r.fulfill({status:200,contentType:'image/webp',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(`art/mock${+m[1]-100}_${m[2]}.webp`)})});
 const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('http://localhost:8800/');await pg.evaluate(()=>{try{localStorage.clear()}catch(e){}});await pg.reload();
-await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});await pg.click('[data-cam=front]');await pg.waitForTimeout(800);
+await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});await pg.click('[data-cam=front]');await pg.click('#pt_cards');await pg.waitForTimeout(800);
 await pg.locator('#artQ').scrollIntoViewIfNeeded();await pg.fill('#artQ','meowth');await pg.press('#artQ','Enter');await pg.waitForTimeout(1500);
 await pg.hover('[data-pick="5"]',{position:{x:30,y:12}});await pg.waitForTimeout(300);await pg.screenshot({path:'dnd_results.png',clip:{x:1080,y:0,width:360,height:900}});
 const drag=async(sel,to)=>{const bx=await pg.locator(sel).boundingBox();const x0=bx.x+bx.width/2,y0=bx.y+Math.min(14,bx.height/2);await pg.mouse.move(x0,y0);await pg.mouse.down();await pg.mouse.move(x0+20,y0+10,{steps:4});await pg.mouse.move(to[0],to[1],{steps:12});await pg.waitForTimeout(100);const lab=await pg.textContent('#ghost span');await pg.mouse.up();await pg.waitForTimeout(1500);return lab};

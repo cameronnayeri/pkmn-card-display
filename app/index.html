@@ -189,6 +189,19 @@ details summary:hover{color:var(--ink)}
 .pk:hover{outline:1px solid var(--ink);outline-offset:2px}
 .pkx{position:absolute;right:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--line2);font-size:10px;line-height:1;display:none}
 .pk:hover .pkx{display:block}
+#vbench{position:absolute;left:0;right:0;bottom:0;z-index:4;display:none;align-items:center;gap:12px;padding:8px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+#vbench.has,#vbench.drop{display:flex}
+#vbench.drop{border-top:1px dashed var(--ink)}
+.vbl{font-size:12px;color:var(--mute);white-space:nowrap}
+.vbi{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;padding:4px 2px;min-height:50px;align-items:center}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding:6px;border:1px dashed var(--line2);border-radius:6px;min-height:56px}
+.bench.empty{display:grid;place-items:center;color:var(--faint);font-size:12px}
+.bc{position:relative;width:36px;aspect-ratio:66/91;background-size:cover;background-position:center;border:1px solid var(--line2);border-radius:3px;cursor:grab;touch-action:none;flex:none}
+.bench .bc{width:100%}
+.bc:hover{outline:1px solid var(--ink);outline-offset:2px}
+.bc .pkx{position:absolute;right:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--line2);font-size:10px;line-height:1;display:none}
+.bc:hover .pkx{display:block}
+.bc.holo::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:conic-gradient(#ff6b6b,#ffd56b,#6bffb5,#6bc6ff,#c66bff,#ff6b6b)}
 #ghost{position:fixed;left:0;top:0;z-index:98;pointer-events:none;display:grid;justify-items:center;gap:4px;margin:-40px 0 0 -29px}
 #ghost i{display:block;width:58px;aspect-ratio:66/91;background-size:cover;background-position:center;border:1px solid var(--ink);border-radius:3px;box-shadow:0 8px 20px #000a;opacity:.92}
 #ghost span{font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);padding:1px 6px;border-radius:4px}
@@ -312,10 +325,16 @@ const trimArt=()=>{while(ART.length&&!ART[ART.length-1])ART.pop()};
 const saveArt=()=>{trimArt();try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null)));artNote=''}catch(e){artNote='Too large to keep after a reload. It stays for this session.'}};
 const freeArt=a=>{if(a){a.mat&&a.mat.dispose();a.tex&&a.tex.dispose()}};
 function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.86))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
-function placeArt(item){let i=ART.findIndex(x=>!x);if(i<0)i=ART.length;ART[i]=item;return i}
+let BENCH=[];   // cards taken off the frame: replaced, removed, or that didn't fit
+try{BENCH=(JSON.parse(localStorage.getItem('cardframe.bench')||'[]')||[]).filter(o=>o&&o.url).map(o=>({...o,holo:['full','window','reverse'].includes(o.holo)?o.holo:null}))}catch(e){BENCH=[]}
+const saveBench=()=>{try{localStorage.setItem('cardframe.bench',JSON.stringify(BENCH.map(({url,name,id,holo,rarity,pattern})=>({url,name,id,holo,rarity,pattern}))))}catch(e){}};
+const toBench=it=>{if(it){delete it.x;delete it.y;BENCH.unshift(it)}};
+// new art fills the first empty card on the wall; if the wall is full it goes to the bench
+function placeArt(item){const n=P.cols*P.rows;let i=ART.findIndex((x,k)=>!x&&k<n);if(i<0&&ART.length<n)i=ART.length;if(i<0){toBench(item);saveBench();return -1}ART[i]=item;return i}
 async function addArt(files){const list=[...(files||[])].filter(f=>/^image\//.test(f.type));if(!list.length)return;for(const f of list){const url=await shrink(f);if(url)placeArt({url})}saveArt();renderControls();repaint()}
-function dropArt(i){freeArt(ART[i]);ART[i]=null;artSel=-1;saveArt();renderControls();repaint()}
-function clearArt(){ART.forEach(freeArt);ART=[];artSel=-1;saveArt();renderControls();repaint()}
+function dropArt(i){toBench(ART[i]);ART[i]=null;artSel=-1;saveArt();saveBench();renderControls();repaint()}
+function clearArt(){ART.forEach(a=>toBench(a));ART=[];artSel=-1;saveArt();saveBench();renderControls();repaint()}
+function clearBench(){BENCH.forEach(freeArt);BENCH=[];saveBench();renderControls();repaint()}
 function swapArt(i,j){if(i===j)return;const t=ART[i]||null;ART[i]=ART[j]||null;ART[j]=t;saveArt();renderControls();repaint()}
 // card search: TCGdex (free, open source card database with full card scans)
 const TCG='https://api.tcgdex.net/v2/en/cards';
@@ -342,14 +361,17 @@ async function loadCard(c){
 // move an item to a slot or a parking spot; whatever was in the target slot goes back where the item came from
 function moveItem(item,from,dest){
  if(from.type==='slot'&&dest.type==='slot'&&from.i===dest.i)return;
+ if(from.type==='bench'&&dest.type==='bench')return;
  if(from.type==='slot')ART[from.i]=null;
- let back=null;if(from.type==='park'){const k=PARK.indexOf(item);back=k>=0?{x:PARK[k].x,y:PARK[k].y}:null;if(k>=0)PARK.splice(k,1)}
- if(dest.type==='slot'){const prev=ART[dest.i]||null;ART[dest.i]=item;
-  if(prev){if(from.type==='slot')ART[from.i]=prev;else{const at=back||{x:Math.min(0.95,dest.x??0.08),y:Math.min(0.95,dest.y??0.1)};prev.x=at.x;prev.y=at.y;PARK.push(prev)}}}
+ if(from.type==='park'){const k=PARK.indexOf(item);if(k>=0)PARK.splice(k,1)}
+ if(from.type==='bench'){const k=BENCH.indexOf(item);if(k>=0)BENCH.splice(k,1)}
+ if(dest.type==='slot'){const prev=ART[dest.i]||null;ART[dest.i]=item;if(prev){if(from.type==='slot')ART[from.i]=prev;else toBench(prev)}}
+ else if(dest.type==='bench')toBench(item);
  else{item.x=dest.x;item.y=dest.y;PARK.push(item)}
+ saveBench();
  artSel=-1;saveArt();savePark();renderControls();repaint()}
 async function pickCard(i){const c=artSearch.items[i];if(!c)return;artSearch.msg=`Adding ${c.name}…`;renderControls();
- try{const at=placeArt(await loadCard(c));artSearch.msg=`${c.name} added to card ${at+1}.`;saveArt();renderControls();repaint()}
+ try{const at=placeArt(await loadCard(c));artSearch.msg=at<0?`The frame is full, so ${c.name} went to the bench.`:`${c.name} added to card ${at+1}.`;saveArt();saveBench();renderControls();repaint()}
  catch(e){artSearch.msg='That card image could not be loaded here. Save it and drop it on the model instead.';renderControls()}}
 // ---- saved frames, presets and my default (this browser only; export to a file to keep a copy)
 const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('cardframe',1);r.onupgradeneeded=()=>r.result.createObjectStore('saved',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -365,11 +387,11 @@ let loadSeq=0;
 async function loadSaved(){const n=++loadSeq;let list;try{list=((await IDB.all())||[]).sort((a,b)=>b.t-a.t)}catch(e){list=[];savedMsg='Saving is not available in this browser view.'}if(n!==loadSeq)return;SAVED=list;renderControls()}
 async function saveEntry(type){const name=(savedName.trim()||`${type==='frame'?'Frame':'Preset'} ${SAVED.filter(x=>x.type===type).length+1}`).slice(0,60);
  const o={id:type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,name,t:Date.now(),p:snapSettings()};
- if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null);o.park=PARK.map(({url,name,id,holo,rarity,pattern,x,y})=>({url,name,id,holo,rarity,pattern,x,y}))}
+ if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null);o.park=PARK.map(({url,name,id,holo,rarity,pattern,x,y})=>({url,name,id,holo,rarity,pattern,x,y}));o.bench=BENCH.map(({url,name,id,holo,rarity,pattern})=>({url,name,id,holo,rarity,pattern}))}
  try{await IDB.put(o);savedName='';savedMsg=`Saved “${name}”.`}catch(e){savedMsg='Could not save here. Try Export instead.'}await loadSaved()}
 function applySettings(o){P={...DEF,...cleanSettings(o),cp:{...(cleanSettings(o).cp)},colAdvOpen:P.colAdvOpen};save()}
 function loadEntry(id){const o=SAVED.find(x=>x.id===id);if(!o)return;applySettings(o.p);
- if(o.type==='frame'){ART.forEach(freeArt);PARK.forEach(freeArt);ART=(o.art||[]).map(cleanArt);PARK=(o.park||[]).map(a=>{const c=cleanArt(a);return c?{...c,x:Math.min(.97,Math.max(.03,+a.x||.1)),y:Math.min(.97,Math.max(.03,+a.y||.1))}:null}).filter(Boolean);artSel=-1;saveArt();savePark()}
+ if(o.type==='frame'){ART.forEach(freeArt);PARK.forEach(freeArt);BENCH.forEach(freeArt);BENCH=(o.bench||[]).map(cleanArt).filter(Boolean);ART=(o.art||[]).map(cleanArt);PARK=(o.park||[]).map(a=>{const c=cleanArt(a);return c?{...c,x:Math.min(.97,Math.max(.03,+a.x||.1)),y:Math.min(.97,Math.max(.03,+a.y||.1))}:null}).filter(Boolean);artSel=-1;saveArt();savePark();saveBench()}
  savedMsg=`Loaded “${o.name}”.`;demoT=0;renderControls();schedule();repaint();lastKey=''}
 async function deleteEntry(id){const o=SAVED.find(x=>x.id===id);try{await IDB.del(id);savedMsg=o?`Deleted “${o.name}”.`:''}catch(e){}await loadSaved()}
 function setMyDefault(){MYDEF=cleanSettings(snapSettings());try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF));savedMsg='Current settings are now your default. Reset goes back to them.'}catch(e){savedMsg='Could not store your default in this view.'}renderControls()}
@@ -378,7 +400,7 @@ async function exportSaved(btn){const data=JSON.stringify({app:'card-frame-build
 async function importSaved(file){try{const js=JSON.parse(await file.text());if(!js||js.app!=='card-frame-builder'||!Array.isArray(js.saved))throw new Error('format');let n=0;
   for(const o of js.saved.slice(0,200)){if(!o||!['frame','preset'].includes(o.type)||typeof o.name!=='string'||!o.p||typeof o.p!=='object')continue;
    const e={id:o.type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:o.type,name:o.name.slice(0,60),t:+o.t||Date.now(),p:cleanSettings(o.p)};
-   if(o.type==='frame'){e.art=(Array.isArray(o.art)?o.art:[]).slice(0,200).map(cleanArt);e.park=(Array.isArray(o.park)?o.park:[]).slice(0,100).map(a=>{const c=cleanArt(a);return c?{...c,x:+a.x||.1,y:+a.y||.1}:null}).filter(Boolean)}
+   if(o.type==='frame'){e.art=(Array.isArray(o.art)?o.art:[]).slice(0,200).map(cleanArt);e.bench=(Array.isArray(o.bench)?o.bench:[]).slice(0,200).map(cleanArt).filter(Boolean);e.park=(Array.isArray(o.park)?o.park:[]).slice(0,100).map(a=>{const c=cleanArt(a);return c?{...c,x:+a.x||.1,y:+a.y||.1}:null}).filter(Boolean)}
    await IDB.put(e);n++}
   if(js.mydefault&&typeof js.mydefault==='object'&&!MYDEF){MYDEF=cleanSettings(js.mydefault);try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF))}catch(e){}}
   savedMsg=`Imported ${n} saved item${n===1?'':'s'}.`}catch(e){savedMsg='That file is not a card frame export.'}await loadSaved()}
@@ -430,6 +452,7 @@ const FIELDS=[
   {id:'fOut',type:'select',label:'Outer edge',opts:{square:['Square'],bevel:['45° bevel']},show:p=>p.frame},
   {id:'fBev',label:'Bevel size',min:0.5,max:12,step:0.5,u:'mm',show:p=>p.frame&&(p.fIn==='bevel'||p.fOut==='bevel')}]},
  {g:'Look',look:true},
+ {g:'Bench',bench:true},
  {g:'Scene',scene:true},
  {g:'Printer',items:[
   {id:'printer',type:'select',label:'Printer',opts:PRINTERS},
@@ -461,6 +484,7 @@ function secInfo(g){
  if(g.g==='Outer frame')return P.frame?`${n1(P.fW)} mm`:'Off';
  if(g.g==='Printer')return `${P.bedX} × ${P.bedY}`;
  if(g.g==='Scene')return P.setting==='wall'?'On a wall':'Floating';
+ if(g.g==='Bench')return BENCH.length?`${BENCH.length} card${BENCH.length===1?'':'s'}`:'Empty';
  if(g.g==='Look'){const n=ART.filter(Boolean).length;return n?`${n} art`:''}
  return ''}
 function renderControls(){
@@ -485,21 +509,26 @@ function renderControls(){
     <div class="lrow"><label title="Hang the frames on a wall, or float them">Setting</label>${seg('setting',[['wall','Wall'],['space','Floating']])}</div>
     <div class="crow"><label title="${P.setting==='wall'?'Wall paint':'Background'}">${P.setting==='wall'?'Wall':'Backdrop'}</label><div class="sw">${BG.map(([n,h])=>`<button data-col="${h}" data-target="bg" title="${n}" aria-pressed="${P.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div><span class="cpair"><input type="color" id="bg" value="${P.bg}" title="Custom color"></span></div>
     <p class="note">Preview only. It doesn't change the print files.${P.finish==='none'&&cardPresetKey()!=='bare'?' For bare cards, also pick Bare card 63 × 88 under Cards.':''}</p></div>`}
+  if(g.bench){
+   return `<div class="sec${open?'':' closed'}">${head}
+    ${BENCH.length?`<div class="bench" data-benchzone="1">${BENCH.map((o,i)=>`<div class="bc${o.holo?' holo':''}" data-bench="${i}" title="${esc(o.name||'Card')}${o.rarity?' ('+esc(o.rarity)+')':''}. Drag onto a card${artSel>=0?', or click to put it on the selected card':''}" style="background-image:url('${o.url}')"><button class="pkx" data-unbench="${i}" title="Delete">×</button></div>`).join('')}</div>`:`<div class="bench empty" data-benchzone="1">Drop cards here</div>`}
+    <div class="artbtns">${BENCH.length?'<button class="ubtn" id="benchClear">Clear bench</button>':''}</div>
+    <p class="note">Cards replaced or removed from the frame land here. Drag them back onto a card in the grid or the model.</p></div>`}
   if(g.look){
    const swatches=(target,cur)=>`<div class="sw">${PLA.map(([n,h])=>`<button data-col="${h}" data-target="${target}" title="${n}" aria-pressed="${String(cur).toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div>`;
    const crow=(target,label,tip,cur,extra='')=>`<div class="crow"><label title="${tip}">${label}</label>${swatches(target,cur)}<span class="cpair"><input type="color" id="${target}" value="${cur}" title="Custom color">${extra}</span></div>`;
-   const nSlots=Math.max(P.cols*P.rows,ART.length),cw=Math.max(16,Math.min(40,Math.floor((316-(P.cols-1)*4)/P.cols)));
+   const nSlots=Math.max(P.cols*P.rows,ART.length),nRows=Math.ceil(nSlots/P.cols),fitW=Math.floor((300-(P.cols-1)*6)/P.cols),fitH=Math.floor((340-(nRows-1)*6)/nRows*P.cardW/P.cardH),cw=Math.max(16,Math.min(fitW,fitH,120));
    const slots=Array.from({length:Math.ceil(nSlots/P.cols)*P.cols},(_,i)=>{const a=ART[i];return `<button class="slot${i>=P.cols*P.rows?' spare':''}${a?'':' empty'}${a&&a.holo?' holo':''}" data-slot="${i}" aria-pressed="${artSel===i}" title="${i>=P.cols*P.rows?'Spare, not on the wall':'Card '+(i+1)}${a&&a.name?': '+esc(a.name):''}${a&&a.rarity?' ('+esc(a.rarity)+')':''}${a&&a.holo?`, ${a.holo==='full'?'full card':a.holo==='window'?'art window':'reverse'} ${(PATTERNS.find(x=>x[0]===patternOf(a))||[0,'holo'])[1].toLowerCase()}`:''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a?`background-image:url('${a.url}')`:''}"></button>`}).join('');
    const S=artSearch;
    const res=S.items.length?`<div class="results">${S.items.map((c,i)=>`<button data-pick="${i}" title="${esc(c.name)} · ${esc(c.id)}"><img loading="lazy" alt="${esc(c.name)}" src="${esc(c.image)}/low.webp"></button>`).join('')}</div>${S.more?'<button class="ubtn" id="artMore" style="justify-self:start">More results</button>':''}`:'';
    const adv=advKinds().map(([k,l])=>crow('cp_'+k,l,'Color for the '+l,colorOf(k),P.cp[k]?`<button class="mini" data-cpclear="${k}" title="Back to the ${BASE_OF[k]==='colBody'?'body':'frame'} color">×</button>`:'')).join('');
    const filled=ART.filter(Boolean).length,sel=artSel>=0&&ART[artSel];
    return `<div class="sec${open?'':' closed'}">${head}
-    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?'<button class="ubtn" id="artDel">Remove</button>':''}${filled?'<button class="ubtn" id="artClear">Clear</button>':''}</div></div>
+    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?'<button class="ubtn" id="artDel" title="Move this card to the bench">To bench</button>':''}${filled?'<button class="ubtn" id="artClear" title="Move every card on the frame to the bench">Clear frame</button>':''}</div></div>
     ${sel?`<div class="lrow"><label title="${esc(sel.name||'Selected card')}">Holo</label><div class="pair2"><select id="cardCover" title="Where the foil goes on this card">${[['off','Off'],['window','Art window'],['full','Full card'],['reverse','Reverse']].map(([k,n])=>`<option value="${k}" ${(sel.holo||'off')===k?'selected':''}>${n}</option>`).join('')}</select><select id="cardPattern" title="Foil pattern for this card">${[['default',`Default (${(PATTERNS.find(x=>x[0]===patternOf({...sel,pattern:undefined}))||[0,''])[1]})`],...PATTERNS].map(([k,n])=>`<option value="${k}" ${(sel.pattern||'default')===k?'selected':''}>${n}</option>`).join('')}</select></div></div>`:''}
     <form class="srch" id="artForm"><input id="artQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards by name"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
     ${res}${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
-    ${filled||S.items.length?`<div class="slots" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div><p class="note">Drag to rearrange, or tap one card then another to swap.${artNote?' '+artNote:''}</p>`:`<p class="note">Add images, search above, or drop images on the model. They stay on this device.</p>`}
+    ${filled||S.items.length?`<div class="slots" data-benchzone="0" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div><p class="note">Drag to rearrange, or tap one card then another to swap.${artNote?' '+artNote:''}</p>`:`<p class="note">Add images, search above, or drop images on the model. They stay on this device.</p>`}
     ${crow('colBody','Body','Backers, fronts, wall plates, holders and keys',P.colBody)}
     ${crow('colFrame','Frame','Outer frame strips'+(P.frame?'':' (the outer frame is off)'),P.colFrame)}
     <details id="colAdv" ${P.colAdvOpen?'open':''}><summary>Advanced colors</summary><div class="advs">${adv}</div></details></div>`}
@@ -565,6 +594,9 @@ ctl.addEventListener('click',e=>{
  if(false&&e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
  if(e.target.id==='artDel'){if(artSel>=0)dropArt(artSel);return}
  if(e.target.id==='artClear'){clearArt();return}
+ if(e.target.id==='benchClear'){clearBench();return}
+ const ub=e.target.closest('[data-unbench]');if(ub){const o=BENCH.splice(+ub.dataset.unbench,1)[0];freeArt(o);saveBench();renderControls();repaint();return}
+ const bc=e.target.closest('[data-bench]');if(bc&&artSel>=0){const o=BENCH[+bc.dataset.bench];if(o)moveItem(o,{type:'bench'},{type:'slot',i:artSel});return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();repaint();return}
  if(e.target.id==='reset'){if(MYDEF)applySettings(MYDEF);else{P={...DEF,cp:{}};save()}savedMsg='';renderControls();schedule();repaint()}
  if(e.target.id==='saveFrame'){saveEntry('frame');return}
@@ -1234,13 +1266,16 @@ function run(){
 }
 // ---------------- drag cards between search, slots, the model and the preview ----------------
 const parkEl=document.createElement('div');parkEl.id='parked';view.append(parkEl);
-function renderParked(){parkEl.innerHTML=PARK.map((o,i)=>`<div class="pk" data-park="${i}" title="${esc(o.name||'Set-aside card')}. Drag onto a card to place it" style="left:${(o.x*100).toFixed(2)}%;top:${(o.y*100).toFixed(2)}%;background-image:url('${o.url}')"><button class="pkx" data-unpark="${i}" title="Remove">×</button></div>`).join('')}
+const benchEl=document.createElement('div');benchEl.id='vbench';benchEl.dataset.benchzone='1';view.append(benchEl);
+function renderBench(){benchEl.classList.toggle('has',BENCH.length>0);benchEl.innerHTML=`<span class="vbl">Bench${BENCH.length?' · '+BENCH.length:''}</span><div class="vbi">${BENCH.map((o,i)=>`<div class="bc${o.holo?' holo':''}" data-bench="${i}" title="${esc(o.name||'Card')}. Drag onto a card" style="background-image:url('${o.url}')"><button class="pkx" data-unbench="${i}" title="Delete">×</button></div>`).join('')}</div>`}
+benchEl.addEventListener('click',e=>{const ub=e.target.closest('[data-unbench]');if(ub){const o=BENCH.splice(+ub.dataset.unbench,1)[0];freeArt(o);saveBench();renderControls();repaint()}});
+function renderParked(){renderBench();parkEl.innerHTML=PARK.map((o,i)=>`<div class="pk" data-park="${i}" title="${esc(o.name||'Set-aside card')}. Drag onto a card to place it" style="left:${(o.x*100).toFixed(2)}%;top:${(o.y*100).toFixed(2)}%;background-image:url('${o.url}')"><button class="pkx" data-unpark="${i}" title="Remove">×</button></div>`).join('')}
 parkEl.addEventListener('click',e=>{const b=e.target.closest('[data-unpark]');if(b){const o=PARK.splice(+b.dataset.unpark,1)[0];freeArt(o);savePark();renderParked()}});
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function cardAt(cx,cy){if(!renderer||view.hidden)return -1;const r=renderer.domElement.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return -1;
  ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);for(const h of ray.intersectObjects(CARDS,true)){let o=h.object;while(o&&o.userData.slot===undefined)o=o.parent;if(o)return o.userData.slot}return -1}
 function dropTarget(cx,cy){
- const el=document.elementFromPoint(cx,cy);const sl=el&&el.closest&&el.closest('[data-slot]');if(sl)return {type:'slot',i:+sl.dataset.slot,label:'card '+(+sl.dataset.slot+1)};
+ const el=document.elementFromPoint(cx,cy);const bz=el&&el.closest&&el.closest('[data-benchzone="1"]');if(bz)return {type:'bench',label:'bench'};const sl=el&&el.closest&&el.closest('[data-slot]');if(sl)return {type:'slot',i:+sl.dataset.slot,label:'card '+(+sl.dataset.slot+1)};
  const r=view.getBoundingClientRect();if(view.hidden||cx<r.left||cx>r.right||cy<r.top||cy>r.bottom||(el&&el.closest&&!el.closest('#view')))return null;
  const x=(cx-r.left)/r.width,y=(cy-r.top)/r.height,c=cardAt(cx,cy);
  if(c>=0&&c<P.cols*P.rows)return {type:'slot',i:c,x,y,label:'card '+(c+1)};
@@ -1250,6 +1285,7 @@ function sourceAt(e){
  const t=e.target;if(!t.closest)return null;
  const pk=t.closest('[data-pick]');if(pk){const c=artSearch.items[+pk.dataset.pick];return c?{kind:'new',card:c,url:c.image+'/low.webp'}:null}
  const sl=t.closest('[data-slot]');if(sl&&ART[+sl.dataset.slot]){const i=+sl.dataset.slot;return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url}}
+ const bn=t.closest('[data-bench]');if(bn&&!t.closest('[data-unbench]')){const o=BENCH[+bn.dataset.bench];return o?{kind:'bench',from:{type:'bench'},item:o,url:o.url}:null}
  const pr=t.closest('[data-park]');if(pr&&!t.closest('[data-unpark]')){const o=PARK[+pr.dataset.park];return o?{kind:'park',from:{type:'park'},item:o,url:o.url}:null}
  if(renderer&&t===renderer.domElement){const i=cardAt(e.clientX,e.clientY);if(i>=0&&ART[i])return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url,fromModel:true}}
  return null}
@@ -1257,10 +1293,10 @@ document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const src=sou
  if(src.fromModel)orbit.enabled=false;
  drag={src,x0:e.clientX,y0:e.clientY,on:false,id:e.pointerId}},true);
 document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
- if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.on=true;ghost.hidden=false;ghost.firstChild.style.backgroundImage=`url('${drag.src.url}')`;document.documentElement.classList.add('dragging')}
+ if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.on=true;ghost.hidden=false;benchEl.classList.add('drop');ghost.firstChild.style.backgroundImage=`url('${drag.src.url}')`;document.documentElement.classList.add('dragging')}
  ghost.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;const d=dropTarget(e.clientX,e.clientY);ghost.lastChild.textContent=d?d.label:(drag.src.kind==='new'?'':'cancel');
  ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));if(d&&d.type==='slot'){const s=ctl.querySelector(`[data-slot="${d.i}"]`);s&&s.classList.add('over')}});
-async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.enabled=true;ghost.hidden=true;document.documentElement.classList.remove('dragging');ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));
+async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.enabled=true;ghost.hidden=true;benchEl.classList.remove('drop');document.documentElement.classList.remove('dragging');ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));
  if(!g.on||cancel)return;eatClick=true;setTimeout(()=>eatClick=false,0);
  const d=dropTarget(e.clientX,e.clientY);if(!d)return;
  if(g.src.kind==='new'){artSearch.msg=`Adding ${g.src.card.name}…`;renderControls();

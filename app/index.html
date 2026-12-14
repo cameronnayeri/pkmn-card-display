@@ -269,7 +269,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
   <aside id="panel" aria-label="Parameters">
     <div id="controls"></div>
     <div id="exportBox">
-      <div id="btns"><button class="pri" id="export" disabled>Download print files</button><button id="fitTest" disabled title="A small print for checking bowtie key fit with a new filament">Joint fit test</button></div>
+      <div id="btns"><button class="pri" id="export" disabled>Download print files</button><button id="fitTest" disabled title="Small prints for checking bowtie key and snap-on fit with a new filament">Fit tests</button></div>
       <span id="exportStatus" role="status" aria-live="polite"></span>
     </div>
   </aside>
@@ -282,7 +282,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto'};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}};
@@ -417,8 +417,9 @@ const FIELDS=[
   {id:'pc',label:'Block width (cards)',min:1,max:12,step:1,u:'',show:p=>p.panelMode==='custom'},
   {id:'pr',label:'Block height (cards)',min:1,max:12,step:1,u:'',show:p=>p.panelMode==='custom'},
   {id:'keys',type:'check',label:'Bowtie keys join pieces on the back'},
-  {id:'keyFit',type:'select',label:'Key fit',opts:{both:['Snug + tight sets'],snug:['Snug 0.15'],tight:['Tight 0.20'],custom:['Custom']},hint:'Tight keys have a dot on top. Frame tongues use snug unless you pick tight. New filament? Print the joint fit test.',show:p=>p.keys||p.frame},
+  {id:'keyFit',type:'select',label:'Key fit',opts:{both:['Snug + tight sets'],snug:['Snug 0.15'],tight:['Tight 0.20'],custom:['Custom']},hint:'Tight keys have a dot on top. Frame tongues use snug unless you pick tight. New filament? Print the fit tests.',show:p=>p.keys||p.frame},
   {id:'keyAdj',label:'Custom key size',min:-0.2,max:0.5,step:0.05,u:'mm',hint:'Grows keys and frame tongues on every edge. 15 on the fit test means 0.15.',show:p=>(p.keys||p.frame)&&p.keyFit==='custom'},
+  {id:'snapCatch',label:'Snap catch',min:0.05,max:0.6,step:0.05,u:'mm',hint:'How far the snap-on prongs hook under the backer. Lower is easier to open. Use the number from the snap test in Fit tests.',show:p=>p.mech==='snap'},
   {id:'keyholes',type:'check',label:'Keyhole hangers (#6 pan-head screw)'}]},
  {g:'Outer frame',items:[
   {id:'frame',type:'check',label:'Add an outer frame around the grid'},
@@ -444,8 +445,8 @@ const FIELDS=[
 const ctl=document.getElementById('controls');
 function cardPresetKey(){for(const[k,v]of Object.entries(CARD_PRESETS))if(v[1]===P.cardW&&v[2]===P.cardH)return k;return 'custom'}
 function printerKey(){for(const[k,v]of Object.entries(PRINTERS))if(v[1]===P.bedX&&v[2]===P.bedY)return k;return 'custom'}
-const SHORT={cardPreset:'Card',cardW:'Width',cardH:'Height',sleeve:'Thickness',clr:'Side play',cover:'Lip cover',cols:'Across',rows:'Down',gapX:'Gap across',gapY:'Gap down',edge:'Flat border',panelMode:'Split',pc:'Block width',pr:'Block height',keyFit:'Key fit',keyAdj:'Key size',fW:'Width',fP:'Proud',fIn:'Inner edge',fOut:'Outer edge',fBev:'Bevel',printer:'Printer',bedX:'Bed width',bedY:'Bed depth',margin:'Bed margin',layer:'Layer',nozzle:'Nozzle',tol:'Clearance',frameT:'Front plate'};
-const NOTE={keyFit:1,edge:1};
+const SHORT={snapCatch:'Snap catch',cardPreset:'Card',cardW:'Width',cardH:'Height',sleeve:'Thickness',clr:'Side play',cover:'Lip cover',cols:'Across',rows:'Down',gapX:'Gap across',gapY:'Gap down',edge:'Flat border',panelMode:'Split',pc:'Block width',pr:'Block height',keyFit:'Key fit',keyAdj:'Key size',fW:'Width',fP:'Proud',fIn:'Inner edge',fOut:'Outer edge',fBev:'Bevel',printer:'Printer',bedX:'Bed width',bedY:'Bed depth',margin:'Bed margin',layer:'Layer',nozzle:'Nozzle',tol:'Clearance',frameT:'Front plate'};
+const NOTE={keyFit:1,edge:1,snapCatch:1};
 let COLLAPSED=new Set();try{COLLAPSED=new Set(JSON.parse(localStorage.getItem('cardframe.collapsed')||'[]'))}catch(e){}
 const saveCollapsed=()=>{try{localStorage.setItem('cardframe.collapsed',JSON.stringify([...COLLAPSED]))}catch(e){}};
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -553,7 +554,7 @@ ctl.addEventListener('change',e=>{
 });
 ctl.addEventListener('click',e=>{
  const m=e.target.closest('.mech');
- if(m){P.mech=m.dataset.mech;save();ctl.querySelectorAll('.mech').forEach(b=>b.setAttribute('aria-pressed',b===m));document.getElementById('mechLine').textContent=MECH[P.mech].line+'.';updateHeads();demoT=0;demoEl.value=0;schedule();return}
+ if(m){P.mech=m.dataset.mech;save();renderControls();demoT=0;demoEl.value=0;schedule();return}
  const sh=e.target.closest('.sechead');if(sh){const k=sh.dataset.sec,sec=sh.closest('.sec'),open=COLLAPSED.has(k);if(open)COLLAPSED.delete(k);else COLLAPSED.add(k);sec.classList.toggle('closed',!open);sh.setAttribute('aria-expanded',open);saveCollapsed();return}
  const sg=e.target.closest('[data-seg]');if(sg){P[sg.dataset.seg]=sg.dataset.v;save();renderControls();repaint();return}
  const sw=e.target.closest('[data-col]');if(sw){setColor(sw.dataset.target,sw.dataset.col);renderControls();return}
@@ -645,18 +646,37 @@ function fitTestParts(p){
   if(side==='B')for(let i=0;i<offs.length;i+=2)cuts.push(cylZ(2+sp/2+i*sp,D-2.2,-1,0.4,0.7,20)); // dots beside every other socket, on the socket side, to keep your place
   parts.push(mkPart(sub(m,cuts),`Coupon ${side}`,'key',1,'cp'+side,0,false))}
  return parts}
+// snap fit test: five pairs, each a small backer and front with two opposed prongs like a real front, labelled with the catch
+const SNAP_TEST=[0.15,0.25,0.35,0.45,0.55];
+function snapTestParts(p){const d=derive(p),BT=d.BT,FT=d.FT,t=d.t,W=16,H=30,wP=10,parts=[];
+ for(const c of SNAP_TEST){const lab=String(Math.round(c*100)).padStart(2,'0');
+  const prongs=[...prong(W/2,wP,5,false,BT,c,t),...prong(W/2,wP,H-5,true,BT,c,t)];
+  const slots=[...prongSlot(W/2,wP,5,false,BT,t,c),...prongSlot(W/2,wP,H-5,true,BT,t,c)];
+  const labB=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-0.45,BT+1),...digitBoxes(lab[1],W/2+0.7,H/2,BT-0.45,BT+1)];
+  parts.push(mkPart(sub(box(0,0,0,W,H,BT),[...slots,...labB]),`Snap test backer ${lab} (${c.toFixed(2)} mm)`,'key',1,'sb'+lab,0,false));
+  const labF=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-1,BT+0.45),...digitBoxes(lab[1],W/2+0.7,H/2,BT-1,BT+0.45)];
+  const front=sub(add(box(0,0,BT,W,H,BT+FT),prongs),labF);
+  parts.push(mkPart(front,`Snap test front ${lab} (${c.toFixed(2)} mm)`,'key',1,'sf'+lab,BT+FT,true))}
+ return parts}
 function bowtie(c){const L=7+c,w=2.5+c,Wd=4+c;return [[-L,-Wd],[0,-w],[L,-Wd],[L,Wd],[0,w],[-L,Wd]]}
 function socket(dir,x,y,d,p){const s=polyZ(bowtie(p.tol*0.8),-1,1.8);return dir==='v'?K(s.translate([x,y,0])):K(K(s.rotate([0,0,90])).translate([x,y,0]))}
 function keyhole(cx,yh){
  return [hull([cylZ(cx,yh,-1,1.6,2.3),cylZ(cx,yh+8,-1,1.6,2.3)]),hull([cylZ(cx,yh,1.6,4.0,4.6),cylZ(cx,yh+8,1.6,4.0,4.6)]),cylZ(cx,yh,-1,4.0,4.6)];
 }
-function prong(x,wP,yc,up,BT){ // barb toward +y if up
- const b=box(x-wP/2,yc-0.6,BT-3.4,x+wP/2,yc+0.6,BT+0.01);
- const w=up?prismYZ(x-wP/2,x+wP/2,[[yc,BT-3.35],[yc+1.2,BT-3.35],[yc+0.5,BT-2.3],[yc,BT-2.3]]):prismYZ(x-wP/2,x+wP/2,[[yc,BT-3.35],[yc,BT-2.3],[yc-0.5,BT-2.3],[yc-1.2,BT-3.35]]);
- return [b,w];
+// snap-on prong: a thin post with a diamond catch. A long ramp leads it in, a 45 degree ramp lets it out,
+// and the slot has a relief gap behind the post so it can bend. c = how far the catch hooks past the slot wall.
+const SNAP={L:5.0,pt:1.0,neck:2.1};
+function prong(x,wP,yc,up,BT,c,t){
+ const s=up?1:-1,h=SNAP.pt/2,e=c+t,zw=BT-SNAP.neck-e-0.05,zt=BT-SNAP.L,y0=yc+s*h;
+ const post=box(x-wP/2,yc-h,zt,x+wP/2,yc+h,BT+0.01);
+ const pts=[[y0-s*0.01,zt+0.2],[y0+s*e,zw],[y0-s*0.01,zw+e+0.02]];if(!up)pts.reverse();
+ return [post,prismYZ(x-wP/2,x+wP/2,pts)];
 }
-function prongSlot(x,wP,yc,up,BT,t){
- return [box(x-wP/2-t,yc-0.6-t,BT-3.8,x+wP/2+t,yc+0.6+t,BT+1),up?box(x-wP/2-t,yc-0.6-t,BT-3.8,x+wP/2+t,yc+1.3+t,BT-2.1):box(x-wP/2-t,yc-1.3-t,BT-3.8,x+wP/2+t,yc+0.6+t,BT-2.1)];
+function prongSlot(x,wP,yc,up,BT,t,c){
+ const s=up?1:-1,h=SNAP.pt/2,e=c+t,rel=c+0.25,zb=BT-SNAP.L-0.3;
+ const y1=up?yc-h-t-rel:yc-h-t-e-0.35,y2=up?yc+h+t+e+0.35:yc+h+t+rel;
+ const ny1=up?yc-h-t-rel:yc-h-t,ny2=up?yc+h+t:yc+h+t+rel;
+ return [box(x-wP/2-t,ny1,BT-SNAP.neck,x+wP/2+t,ny2,BT+1),box(x-wP/2-t,y1,zb,x+wP/2+t,y2,BT-SNAP.neck+0.01)];
 }
 const grip=(xc,y0,y1,zb)=>box(xc-8,y0,zb-0.01,xc+8,y1,zb+0.7); // hidden fingernail pocket under a window lip
 const vnotch=(xc,w,y,top,down)=>down?prismYZ(xc-w/2,xc+w/2,[[y-0.01,top+0.01],[y+1.2,top+0.01],[y-0.01,top-1.2]]):prismYZ(xc-w/2,xc+w/2,[[y+0.01,top+0.01],[y+0.01,top-1.2],[y-1.2,top+0.01]]);
@@ -682,8 +702,8 @@ function buildPanel(q,d,p){
   if(fr)fc.push(box(cx+d.bx+d.lip,cy+d.by+d.lip,d.BT-1,cx+d.px-d.bx-d.lip,cy+d.by+d.ph-d.lip,d.BT+d.FT+1));
   if(m==='snap'){
    for(const x of [cx+d.px*0.28,cx+d.px*0.72]){
-    fa.push(...prong(x,wP,cy+d.by/2,false,d.BT),...prong(x,wP,cy+d.py-d.by/2,true,d.BT));
-    cuts.push(...prongSlot(x,wP,cy+d.by/2,false,d.BT,d.t),...prongSlot(x,wP,cy+d.py-d.by/2,true,d.BT,d.t));
+    fa.push(...prong(x,wP,cy+d.by/2,false,d.BT,p.snapCatch,d.t),...prong(x,wP,cy+d.py-d.by/2,true,d.BT,p.snapCatch,d.t));
+    cuts.push(...prongSlot(x,wP,cy+d.by/2,false,d.BT,d.t,p.snapCatch),...prongSlot(x,wP,cy+d.py-d.by/2,true,d.BT,d.t,p.snapCatch));
    }
   }
   if(m==='slide'){
@@ -1147,10 +1167,10 @@ const fitBtn=document.getElementById('fitTest');
 fitBtn.addEventListener('click',async()=>{
  if(!W)return;const p=P;const label=fitBtn.textContent;fitBtn.disabled=true;fitBtn.textContent='Preparing…';setStat('');
  try{
-  const parts=fitTestParts(p),plates=pack(parts,p);freePool();
-  const files=[];plates.forEach((pl,i)=>files.push({name:`joint_fit_test_plate_${i+1}.3mf`,data:threemf(pl,p)}));
+  const parts=[...fitTestParts(p),...snapTestParts(p)],plates=pack(parts,p);freePool();
+  const files=[];plates.forEach((pl,i)=>files.push({name:`fit_tests_plate_${i+1}.3mf`,data:threemf(pl,p)}));
   parts.forEach(pt=>files.push({name:`parts/${slug(pt.name)}.stl`,data:stl(pt.print)}));
-  files.push({name:'README.txt',data:['JOINT FIT TEST','',
+  files.push({name:'README.txt',data:['FIT TESTS','','Print these whenever you switch filament. Use the same printer, nozzle and settings you use for the frames. Everything prints flat, no supports.','','1) BOWTIE KEYS',
    'Print this whenever you switch filament. Use the same printer, nozzle and settings you use for the frames.','',
    '1. Print the plate as is, no supports. Everything prints flat side down.',
    '2. Lay Coupon A and Coupon B on the table, socket side up, with the long socket edges touching.',
@@ -1158,8 +1178,14 @@ fitBtn.addEventListener('click',async()=>{
    '4. Press keys into the sockets, smallest first. The dots on Coupon B mark every other socket so you can keep track.',
    '5. Snug: presses in by hand and holds the coupons together when you lift them. Tight: needs a firm push or a light tap.',
    '6. In the card frame builder, set Key fit to Custom and enter the number of the key you liked.','',
-   `Sockets cut at fit clearance ${p.tol} mm. If you change that setting, print a new test.`].join('\n')});
-  await saveZip(zip(files),'joint_fit_test.zip',fitBtn);
+   `Sockets cut at fit clearance ${p.tol} mm. If you change that setting, print a new test.`,'',
+   '2) SNAP-ON FRONTS',
+   'Five pairs, each a small backer and a small front with two prongs like a real snap-on front. The number on each piece is the snap catch: how far the prongs hook under the backer (15 means 0.15 mm).',
+   '1. Match each front to the backer with the same number.',
+   '2. Press the front straight down until it clicks, then pull it off with a fingernail at one end.',
+   '3. Pick the one that clicks on firmly and still comes off without straining the prongs. If they all feel too tight, try 15; if 55 still falls off, raise the fit clearance a little less.',
+   '4. In the card frame builder, pick Snap-on, then set Snap catch (under Pieces) to that number.'].join('\n')});
+  await saveZip(zip(files),'fit_tests.zip',fitBtn);
  }catch(e){console.error(e);setStat('Could not build the fit test: '+(e&&e.message||e),true)}
  finally{fitBtn.textContent=label;fitBtn.disabled=false}
 });
@@ -1227,11 +1253,16 @@ Module().then(w=>{w.setup();W=w;document.getElementById('fitTest').disabled=fals
 window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},
  cam(p,t,fov){if(fov){cam.fov=fov}cam.position.set(...p);orbit.target.set(...t);cam.near=1;cam.far=1e5;cam.updateProjectionMatrix();orbit.update()},
  degen(){const M=model;return M.parts.map(pt=>{const p=pt.print.pos,ix=pt.print.idx;let n=0;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];const ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;if(ar<1e-6)n++}return [pt.name,ix.length/3,n]})},
+ snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const W=16,H=30,wP=10,BT=d.BT,t=d.t;
+   const bk=sub(box(0,0,0,W,H,BT),[...prongSlot(W/2,wP,5,false,BT,t,c),...prongSlot(W/2,wP,H-5,true,BT,t,c)]);
+   const fr=add(box(0,0,BT,W,H,BT+d.FT),[...prong(W/2,wP,5,false,BT,c,t),...prong(W/2,wP,H-5,true,BT,c,t)]);
+   out[c]=[0,0.2,0.5,1,2,3,5.5].map(z=>+K(bk.intersect(K(fr.translate([0,0,z])))).volume().toFixed(3))}freePool();return out},
  frameFit(E=0){const p={...P,cols:1,rows:1,frame:true,edge:E,panelMode:'1x1'},d=derive(p);HC=p.mech==='hinge'?hingeCell(d,p):null;const {bk}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);const F=frameParts(p,d);const out={};
   for(const sg of F.segs){let m=F.strip(sg);const f=F.off,place=(dx,dy)=>{let o=m;if(sg.side==='top')o=K(o.translate([sg.a+f,F.gh+F.g+dy+f,0]));if(sg.side==='bottom')o=K(K(o.rotate([0,0,180])).translate([sg.b+f,-F.g-dy+f+sg.e,0]));if(sg.side==='left')o=K(K(o.rotate([0,0,90])).translate([-F.g-dy+f,sg.a+f,0]));if(sg.side==='right')o=K(K(o.rotate([0,0,-90])).translate([F.gw+F.g+dy+f,sg.b+f,0]));return o};
    out[sg.side]={seated:+K(bk.intersect(place(0,0))).volume().toFixed(3),pulled_out_0p5:+K(bk.intersect(place(0,0.5))).volume().toFixed(3),pulled_out_1:+K(bk.intersect(place(0,1))).volume().toFixed(3),pulled_out_2:+K(bk.intersect(place(0,2))).volume().toFixed(3),lifted_off_z:+K(bk.intersect(K(place(0,0).translate([0,0,2])))).volume().toFixed(3)}}
   freePool();return out},
  interfere(){const p={...P,cols:1,rows:1,panelMode:'1x1',keys:false},d=derive(p);const out={};
+  if(p.mech==='snap'){const {bk,fr}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);for(const z of [0,0.2,0.4,0.8,1.2,1.8,2.4,3,4,5.5])out['lift'+z]=+K(bk.intersect(K(fr.translate([0,0,z])))).volume().toFixed(3);}
   if(p.mech==='hinge'){HC=hingeCell(d,p);const {bk}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);for(const a of [0,15,45,90,135,170,180])out[a]=+K(bk.intersect(rotHinge(HC.front,a,d))).volume().toFixed(3);out.printMinZ=K(rotHinge(HC.front,180,d)).boundingBox().min[2];if(p.frame){const F=frameParts(p,d),sg=F.segs.find(s=>s.side==='bottom'),st=K(K(F.strip(sg).rotate([0,0,180])).translate([sg.b+F.off,-F.g+F.off+sg.e,0]));for(const a of [30,45,60,75,80,85,90])out['strip'+a]=+K(st.intersect(rotHinge(HC.front,a,d))).volume().toFixed(3)}}
   if(p.mech==='slide'){const {bk,fr}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);const at=(dy,dz)=>+K(bk.intersect(K(fr.translate([0,dy,dz])))).volume().toFixed(3);
    out.locked=at(0,0);out.raised=at(d.TR,0);out.raised_lift1=at(d.TR,1);out.raised_lift4=at(d.TR,4);out.locked_pull05=at(0,0.5);out.locked_pull1=at(0,1);out.half_raised_pull1=at(d.TR/2,1);}

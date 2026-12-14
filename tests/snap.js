@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'));
+const srv=http.createServer((q,s)=>{s.writeHead(200,{'Content-Type':'text/html'});s.end(html)}).listen(8805);
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const errs=[];
+const pg=await (await b.newContext({acceptDownloads:true,viewport:{width:1440,height:900}})).newPage();pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('http://localhost:8805/');await pg.evaluate(()=>{try{localStorage.clear()}catch(e){}});await pg.reload();
+await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});
+await pg.click('.mech[data-mech=snap]');await pg.waitForTimeout(3000);
+console.log('panel lift->overlap',JSON.stringify(await pg.evaluate(()=>window.__cf.interfere())));
+console.log('test pairs (lift 0,0.2,0.5,1,2,3,5.5)',JSON.stringify(await pg.evaluate(()=>window.__cf.snapTest())));
+console.log('snapCatch field',await pg.locator('#snapCatch').count(),'checks',JSON.stringify(await pg.evaluate(()=>window.__cf.model.checks.filter(c=>c[0]!=='ok'&&c[0]!=='info'))));
+const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#fitTest')]);await dl.saveAs('fit_tests.zip');console.log('dl',dl.suggestedFilename());
+const [d2]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#export')]);await d2.saveAs('snap_frame.zip');console.log('dl',d2.suggestedFilename());
+console.log('ERRS',errs);await b.close();srv.close()})();

@@ -5,6 +5,6 @@ const srv=http.createServer((q,s)=>{s.writeHead(200,{'Content-Type':'text/html'}
 const pg=await (await b.newContext({acceptDownloads:true,viewport:{width:1440,height:1000},deviceScaleFactor:2})).newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.goto('http://localhost:8793/');await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});
 await pg.screenshot({path:'fit_header.png',clip:{x:0,y:0,width:1440,height:260}});
-const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#fitTest')]);await dl.saveAs('joint_fit_test.zip');console.log('dl',dl.suggestedFilename(),await pg.textContent('#exportStatus'));
+const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#fitTest')]);await dl.saveAs('fit_tests.zip');console.log('dl',dl.suggestedFilename(),await pg.textContent('#exportStatus'));
 const [dl2]=await Promise.all([pg.waitForEvent('download',{timeout:120000}),pg.click('#export')]);console.log('main export still ok',dl2.suggestedFilename());
 console.log('ERRS',errs);await b.close();srv.close()})();

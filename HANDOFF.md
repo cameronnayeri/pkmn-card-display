@@ -55,7 +55,7 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
   - Snap catch, default 0.25.
   - Fit clearance, default 0.15.
   - **Fit tests** download: keys 00 to 35, plus five snap-on pairs 15 to 55.
-- **Card art:** upload, paste-free drag and drop, TCGdex search, a slot grid that mirrors the wall, a bench for cards off the wall, set-aside cards loose on the stage, per-card holo.
+- **Card art:** upload, drag and drop onto the model, TCGdex search, a slot grid that mirrors the wall, a bench for cards off the wall, set-aside cards loose on the stage, per-card holo.
 - **Look and scene:**
   - Body and frame filament colors with per-part overrides.
   - Sleeves: glossy, matte or none.

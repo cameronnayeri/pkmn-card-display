@@ -1,0 +1,8 @@
+node_modules/
+build/app.js
+build/bundle.js
+build/wasm_b64.js
+tests/*.png
+tests/*.zip
+tests/*.json
+.DS_Store

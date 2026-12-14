@@ -1,0 +1,6 @@
+<script>
+(function(){var o=function(t){var e=document.getElementById('overlay');if(e)e.textContent=t};
+window.addEventListener('error',function(e){if(!window.__cf||!window.__cf.model)o('Could not start: '+(e.message||'script error')+'. Try reloading.')});
+window.addEventListener('unhandledrejection',function(e){if(!window.__cf||!window.__cf.model)o('Could not start: '+((e.reason&&e.reason.message)||e.reason||'error')+'. Try reloading.')});
+setTimeout(function(){if(!window.__cf||!window.__cf.model)o('Still loading the geometry engine. If this does not change, reload the page.')},25000)})();
+</script>

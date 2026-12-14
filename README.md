@@ -1,0 +1,74 @@
+# Card frame builder
+
+A browser app for designing modular, 3D printed wall frames for sleeved trading cards, with no glass or acrylic. Set the card size, grid and spacing, pick a loading mechanism, preview it in 3D with your own card art and filament colors, and download print-ready 3MF and STL files that are already split to fit your printer bed.
+
+Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with no supports.
+
+## Open it
+
+- **Single file:** `docs/index.html` is the whole app in one file. Double-click it, or turn on GitHub Pages for this repo (Settings > Pages > Deploy from branch > `main` / `docs`).
+- **Source:** `app/index.html` loads its libraries from `app/lib/`. Serve the `app` folder with any static server, for example `python3 -m http.server` inside `app/`.
+
+## What it does
+
+**Frames**
+- Card or sleeve presets (66 × 91 standard sleeve, small sleeve, bare card, perfect fit) or custom sizes.
+- Any grid from 1 × 1 up, with spacing, lip cover and side play.
+- Four loading mechanisms that keep the card flat at all times:
+  - **Slide-lock:** the front slides up 2 mm and lifts off.
+  - **Snap-on:** the front clips on with hidden prongs.
+  - **Drop-down:** prints in place with a built-in hinge.
+  - **Tilt-out:** the holder tips forward 5° and the card slides in from the top.
+- Hidden grip pockets under the lips, so the front stays clean.
+- Splits the wall into pieces that fit the bed, joined with bowtie keys on the back. Keyhole hangers for #6 screws.
+- Optional flat border (a mat-like band) and an outer frame that locks into the edge key slots, with width, height and bevel settings.
+- Key fit presets (snug 0.15, tight 0.20, custom) and a **Joint fit test** print for checking new filament.
+- Fit checks that flag problems before you download.
+
+**Preview**
+- Live 3D model with a loading animation, front, angle and side views.
+- Card art: upload images, drop them on the model, or search Pokémon cards (via the free TCGdex API). Drag cards between slots, onto the model, or off to the side, where they stay as small set-aside cards for planning.
+- Filament colors for body and frame, with per-part overrides.
+- Glossy, matte or no sleeves. Hang on a wall (with shadows) or float, with any wall or backdrop color.
+
+**Saving**
+- Save whole frames (settings, colors and art) or presets (settings only) in your browser.
+- Make any settings your default; Reset goes back to them.
+- Export and import everything as a `.json` file.
+
+**Download**
+- A zip with one 3MF per build plate, one STL per unique part in print orientation, and a README listing the parts, steps and which filament color goes on each plate.
+
+## Repo layout
+
+| Path | What it is |
+| --- | --- |
+| `app/index.html` | App source (HTML, CSS and JS in one file) |
+| `app/lib/` | three.js 0.160, OrbitControls, manifold-3d 3.5.4 (JS + WASM) |
+| `build/build.py` | Bundles the app, libraries and WASM into one file |
+| `docs/index.html` | The built single-file app |
+| `tests/` | Playwright checks for the UI, downloads, card search, drag and drop, scene and saving |
+| `tools/` | Python printability checks: layer-by-layer scan for floating islands, cantilevers and bridges |
+| `prints/` | Bowtie key fit test, joint fit test and the original test modules |
+| `concepts/` | Early mechanism concept sheets |
+
+## Build and test
+
+```
+npm install
+npm run build      # writes docs/index.html and build/artifact.html
+npm test           # runs the Playwright checks against docs/index.html
+```
+
+The printability tools need Python with `trimesh`, `shapely`, `rtree` and `manifold3d`:
+
+```
+python3 tools/layers_strict.py path/to/print_files.zip
+```
+
+## Credits
+
+- [three.js](https://threejs.org) (MIT) for the 3D preview.
+- [Manifold](https://github.com/elalish/manifold) (Apache 2.0) for the solid geometry.
+- [Switzer](https://www.fontshare.com/fonts/switzer) by Indian Type Foundry, via Fontshare, embedded in the page.
+- Card search uses the [TCGdex](https://tcgdex.dev) API. Card images belong to their owners and are not stored in this repo.

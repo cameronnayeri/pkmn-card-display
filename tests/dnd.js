@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'..','docs','index.html'));
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'));
 const srv=http.createServer((q,s)=>{s.writeHead(200,{'Content-Type':'text/html'});s.end(html)}).listen(8800);
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const errs=[];
 const ctx=await b.newContext({viewport:{width:1440,height:900}});

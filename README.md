@@ -6,7 +6,7 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 
 ## Open it
 
-- **Single file:** `docs/index.html` is the whole app in one file. Double-click it, or turn on GitHub Pages for this repo (Settings > Pages > Deploy from branch > `main` / `docs`).
+- **Single file:** `index.html` at the top of the repo is the whole app in one file. Double-click it, or turn on GitHub Pages for this repo (Settings > Pages > Deploy from branch > `main` / root).
 - **Source:** `app/index.html` loads its libraries from `app/lib/`. Serve the `app` folder with any static server, for example `python3 -m http.server` inside `app/`.
 
 ## What it does
@@ -46,7 +46,7 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 | `app/index.html` | App source (HTML, CSS and JS in one file) |
 | `app/lib/` | three.js 0.160, OrbitControls, manifold-3d 3.5.4 (JS + WASM) |
 | `build/build.py` | Bundles the app, libraries and WASM into one file |
-| `docs/index.html` | The built single-file app |
+| `index.html` | The built single-file app |
 | `tests/` | Playwright checks for the UI, downloads, card search, drag and drop, scene and saving |
 | `tools/` | Python printability checks: layer-by-layer scan for floating islands, cantilevers and bridges |
 | `prints/` | Bowtie key fit test, joint fit test and the original test modules |
@@ -56,8 +56,8 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 
 ```
 npm install
-npm run build      # writes docs/index.html and build/artifact.html
-npm test           # runs the Playwright checks against docs/index.html
+npm run build      # writes index.html and build/artifact.html
+npm test           # runs the Playwright checks against index.html
 ```
 
 The printability tools need Python with `trimesh`, `shapely`, `rtree` and `manifold3d`:

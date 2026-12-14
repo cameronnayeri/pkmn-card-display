@@ -151,6 +151,7 @@ input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
 .slots{display:grid;gap:4px}
 .slot{position:relative;border:1px solid var(--line2);border-radius:3px;background-size:cover;background-position:center;touch-action:none}
 .slot.empty{border-style:dashed}
+.pair2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .slot.holo{box-shadow:inset 0 0 0 1px #fff3,0 0 0 1px transparent;background-blend-mode:normal}
 .slot.holo::after{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:conic-gradient(#ff6b6b,#ffd56b,#6bffb5,#6bc6ff,#c66bff,#ff6b6b)}
 .slot.spare{opacity:.4}
@@ -281,7 +282,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}};
@@ -305,10 +306,10 @@ function advKinds(){const m=P.mech,o=[['backer',m==='tilt'?'Wall plates':m==='hi
  if(P.frame)o.push(['frame','Outer frame']);if(P.keys)o.push(['key','Keys']);return o}
 // card art: kept in memory, and in this browser's storage when it fits
 let ART=[];   // one entry per card slot in reading order (top-left first); null = empty
-try{ART=(JSON.parse(localStorage.getItem('cardframe.art')||'[]')||[]).map(u=>!u?null:typeof u==='string'?{url:u}:u.url?{url:u.url,name:u.name,id:u.id,holo:['full','window'].includes(u.holo)?u.holo:null,rarity:typeof u.rarity==='string'?u.rarity:undefined}:null)}catch(e){ART=[]}
+try{ART=(JSON.parse(localStorage.getItem('cardframe.art')||'[]')||[]).map(u=>!u?null:typeof u==='string'?{url:u}:u.url?{url:u.url,name:u.name,id:u.id,holo:['full','window','reverse'].includes(u.holo)?u.holo:null,rarity:typeof u.rarity==='string'?u.rarity:undefined,pattern:typeof u.pattern==='string'?u.pattern:undefined}:null)}catch(e){ART=[]}
 let artNote='',artSel=-1,artSearch={q:'',items:[],page:0,more:false,busy:false,msg:''};
 const trimArt=()=>{while(ART.length&&!ART[ART.length-1])ART.pop()};
-const saveArt=()=>{trimArt();try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity}:null)));artNote=''}catch(e){artNote='Too large to keep after a reload. It stays for this session.'}};
+const saveArt=()=>{trimArt();try{localStorage.setItem('cardframe.art',JSON.stringify(ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null)));artNote=''}catch(e){artNote='Too large to keep after a reload. It stays for this session.'}};
 const freeArt=a=>{if(a){a.mat&&a.mat.dispose();a.tex&&a.tex.dispose()}};
 function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.86))};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
 function placeArt(item){let i=ART.findIndex(x=>!x);if(i<0)i=ART.length;ART[i]=item;return i}
@@ -327,8 +328,8 @@ async function searchCards(q,page=1){
  catch(e){S.msg='Could not reach the card database from here. If this keeps happening, use the self-hosted copy of the builder, or save the image and drop it on the model.'}
  S.busy=false;renderControls();const box=document.getElementById('artQ');if(box){box.focus();box.setSelectionRange(box.value.length,box.value.length)}}
 let PARK=[];   // cards set aside in the preview: {url,name,id,x,y}, x and y as fractions of the view
-try{PARK=(JSON.parse(localStorage.getItem('cardframe.parked')||'[]')||[]).filter(o=>o&&o.url).map(o=>({...o,holo:['full','window'].includes(o.holo)?o.holo:null}))}catch(e){PARK=[]}
-const savePark=()=>{try{localStorage.setItem('cardframe.parked',JSON.stringify(PARK.map(({url,name,id,holo,rarity,x,y})=>({url,name,id,holo,rarity,x,y}))))}catch(e){}};
+try{PARK=(JSON.parse(localStorage.getItem('cardframe.parked')||'[]')||[]).filter(o=>o&&o.url).map(o=>({...o,holo:['full','window','reverse'].includes(o.holo)?o.holo:null}))}catch(e){PARK=[]}
+const savePark=()=>{try{localStorage.setItem('cardframe.parked',JSON.stringify(PARK.map(({url,name,id,holo,rarity,pattern,x,y})=>({url,name,id,holo,rarity,pattern,x,y}))))}catch(e){}};
 // holo treatment from TCGdex rarity: full-art rarities shine edge to edge, regular holo rares shine in the art window
 const FULL_ART=/illustration rare|special illustration|hyper rare|secret rare|ultra rare|full art|shiny ultra|rainbow|gold|crown|immersive|character (holo )?rare|trainer gallery|vmax|vstar/i;
 const HOLO=/holo|double rare|radiant|amazing|prime|legend|lv\.?x|ace spec|shiny rare|star|ex\b|break|gx|v\b|rare/i;
@@ -358,13 +359,13 @@ let SAVED=[],savedMsg='',savedName='';
 const UI_ONLY=['colAdvOpen'];
 const snapSettings=()=>{const o={...P,cp:{...P.cp}};UI_ONLY.forEach(k=>delete o[k]);return o};
 const cleanSettings=o=>{const r={};for(const k of Object.keys(DEF)){if(k in o&&typeof o[k]===typeof DEF[k])r[k]=o[k]}r.cp={};if(o.cp&&typeof o.cp==='object')for(const k of ['backer','front','body','frame','key'])if(/^#[0-9a-f]{6}$/i.test(o.cp[k]||''))r.cp[k]=o.cp[k];for(const k of ['colBody','colFrame','bg'])if(r[k]&&!/^#[0-9a-f]{6}$/i.test(r[k]))delete r[k];return r};
-const cleanArt=a=>a&&typeof a.url==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.url)?{url:a.url,name:typeof a.name==='string'?a.name.slice(0,80):undefined,id:typeof a.id==='string'?a.id.slice(0,40):undefined,holo:['full','window'].includes(a.holo)?a.holo:null,rarity:typeof a.rarity==='string'?a.rarity.slice(0,40):undefined}:null;
+const cleanArt=a=>a&&typeof a.url==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a.url)?{url:a.url,name:typeof a.name==='string'?a.name.slice(0,80):undefined,id:typeof a.id==='string'?a.id.slice(0,40):undefined,holo:['full','window','reverse'].includes(a.holo)?a.holo:null,rarity:typeof a.rarity==='string'?a.rarity.slice(0,40):undefined,pattern:typeof a.pattern==='string'&&/^(mirror|sheen|starlight|cosmos|cracked|swirl|etched|rainbow|gold)$/.test(a.pattern)?a.pattern:undefined}:null;
 let MYDEF=null;try{const m=JSON.parse(localStorage.getItem('cardframe.mydefault')||'null');if(m)MYDEF=cleanSettings(m)}catch(e){}
 let loadSeq=0;
 async function loadSaved(){const n=++loadSeq;let list;try{list=((await IDB.all())||[]).sort((a,b)=>b.t-a.t)}catch(e){list=[];savedMsg='Saving is not available in this browser view.'}if(n!==loadSeq)return;SAVED=list;renderControls()}
 async function saveEntry(type){const name=(savedName.trim()||`${type==='frame'?'Frame':'Preset'} ${SAVED.filter(x=>x.type===type).length+1}`).slice(0,60);
  const o={id:type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,name,t:Date.now(),p:snapSettings()};
- if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity}:null);o.park=PARK.map(({url,name,id,holo,rarity,x,y})=>({url,name,id,holo,rarity,x,y}))}
+ if(type==='frame'){o.art=ART.map(a=>a?{url:a.url,name:a.name,id:a.id,holo:a.holo,rarity:a.rarity,pattern:a.pattern}:null);o.park=PARK.map(({url,name,id,holo,rarity,pattern,x,y})=>({url,name,id,holo,rarity,pattern,x,y}))}
  try{await IDB.put(o);savedName='';savedMsg=`Saved “${name}”.`}catch(e){savedMsg='Could not save here. Try Export instead.'}await loadSaved()}
 function applySettings(o){P={...DEF,...cleanSettings(o),cp:{...(cleanSettings(o).cp)},colAdvOpen:P.colAdvOpen};save()}
 function loadEntry(id){const o=SAVED.find(x=>x.id===id);if(!o)return;applySettings(o.p);
@@ -381,6 +382,20 @@ async function importSaved(file){try{const js=JSON.parse(await file.text());if(!
    await IDB.put(e);n++}
   if(js.mydefault&&typeof js.mydefault==='object'&&!MYDEF){MYDEF=cleanSettings(js.mydefault);try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF))}catch(e){}}
   savedMsg=`Imported ${n} saved item${n===1?'':'s'}.`}catch(e){savedMsg='That file is not a card frame export.'}await loadSaved()}
+const PATTERNS=[['mirror','Mirror foil'],['sheen','Sheen'],['starlight','Starlight'],['cosmos','Cosmos'],['cracked','Cracked ice'],['swirl','Swirl'],['etched','Etched'],['rainbow','Rainbow'],['gold','Gold']];
+const PAT_INDEX=Object.fromEntries(PATTERNS.map(([k],i)=>[k,i]));
+const COVERS={window:0,full:1,reverse:2};
+// Auto: pick a foil from rarity and era, the way the real cards were printed
+function autoPattern(a){const r=String(a.rarity||''),set=String(a.id||'').split('-')[0].toLowerCase();
+ if(a.holo==='reverse')return 'mirror';
+ if(/hyper rare|gold/i.test(r))return 'gold';
+ if(/secret rare|rainbow/i.test(r))return 'rainbow';
+ if(/illustration|ultra rare|full art|trainer gallery|character|vmax|vstar|shiny ultra/i.test(r))return 'etched';
+ if(/^(base|gym|neo|lc|si|wp|ecard)/.test(set))return 'swirl';
+ if(/^(dp|pl|hgss|col|ru)/.test(set))return 'starlight';
+ if(/p$/.test(set))return 'cosmos';
+ return 'sheen'}
+function patternOf(a){if(a.pattern&&PAT_INDEX[a.pattern]!==undefined)return a.pattern;if(P.holoPattern&&P.holoPattern!=='auto'&&PAT_INDEX[P.holoPattern]!==undefined)return P.holoPattern;return autoPattern(a)}
 const FIELDS=[
  {g:'Saved',saved:true},
  {g:'Cards',items:[
@@ -464,6 +479,7 @@ function renderControls(){
    return `<div class="sec${open?'':' closed'}">${head}
     <div class="lrow"><label title="How the card faces look in the preview">Sleeves</label>${seg('finish',[['glossy','Glossy'],['matte','Matte'],['none','None']])}</div>
     <label class="chk" title="Rainbow holo on full-art and holo rare cards. Each card's type comes from the card database, or the Holo button on a selected card"><input type="checkbox" id="holoOn" ${P.holoOn?'checked':''}>Holo cards</label>
+    ${P.holoOn?`<div class="lrow"><label title="Auto picks a foil from each card's rarity and era">Pattern</label><select id="holoPattern"><option value="auto" ${P.holoPattern==='auto'?'selected':''}>Auto (rarity and era)</option>${PATTERNS.map(([k,n])=>`<option value="${k}" ${P.holoPattern===k?'selected':''}>${n}</option>`).join('')}</select></div>`:''}
     <div class="lrow"><label title="Hang the frames on a wall, or float them">Setting</label>${seg('setting',[['wall','Wall'],['space','Floating']])}</div>
     <div class="crow"><label title="${P.setting==='wall'?'Wall paint':'Background'}">${P.setting==='wall'?'Wall':'Backdrop'}</label><div class="sw">${BG.map(([n,h])=>`<button data-col="${h}" data-target="bg" title="${n}" aria-pressed="${P.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div><span class="cpair"><input type="color" id="bg" value="${P.bg}" title="Custom color"></span></div>
     <p class="note">Preview only. It doesn't change the print files.${P.finish==='none'&&cardPresetKey()!=='bare'?' For bare cards, also pick Bare card 63 × 88 under Cards.':''}</p></div>`}
@@ -471,13 +487,14 @@ function renderControls(){
    const swatches=(target,cur)=>`<div class="sw">${PLA.map(([n,h])=>`<button data-col="${h}" data-target="${target}" title="${n}" aria-pressed="${String(cur).toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}</div>`;
    const crow=(target,label,tip,cur,extra='')=>`<div class="crow"><label title="${tip}">${label}</label>${swatches(target,cur)}<span class="cpair"><input type="color" id="${target}" value="${cur}" title="Custom color">${extra}</span></div>`;
    const nSlots=Math.max(P.cols*P.rows,ART.length),cw=Math.max(16,Math.min(40,Math.floor((316-(P.cols-1)*4)/P.cols)));
-   const slots=Array.from({length:Math.ceil(nSlots/P.cols)*P.cols},(_,i)=>{const a=ART[i];return `<button class="slot${i>=P.cols*P.rows?' spare':''}${a?'':' empty'}${a&&a.holo?' holo':''}" data-slot="${i}" aria-pressed="${artSel===i}" title="${i>=P.cols*P.rows?'Spare, not on the wall':'Card '+(i+1)}${a&&a.name?': '+esc(a.name):''}${a&&a.rarity?' ('+esc(a.rarity)+')':''}${a&&a.holo?(a.holo==='full'?', full holo':', holo art'):''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a?`background-image:url('${a.url}')`:''}"></button>`}).join('');
+   const slots=Array.from({length:Math.ceil(nSlots/P.cols)*P.cols},(_,i)=>{const a=ART[i];return `<button class="slot${i>=P.cols*P.rows?' spare':''}${a?'':' empty'}${a&&a.holo?' holo':''}" data-slot="${i}" aria-pressed="${artSel===i}" title="${i>=P.cols*P.rows?'Spare, not on the wall':'Card '+(i+1)}${a&&a.name?': '+esc(a.name):''}${a&&a.rarity?' ('+esc(a.rarity)+')':''}${a&&a.holo?`, ${a.holo==='full'?'full card':a.holo==='window'?'art window':'reverse'} ${(PATTERNS.find(x=>x[0]===patternOf(a))||[0,'holo'])[1].toLowerCase()}`:''}" style="width:${cw}px;height:${Math.round(cw*P.cardH/P.cardW)}px;${a?`background-image:url('${a.url}')`:''}"></button>`}).join('');
    const S=artSearch;
    const res=S.items.length?`<div class="results">${S.items.map((c,i)=>`<button data-pick="${i}" title="${esc(c.name)} · ${esc(c.id)}"><img loading="lazy" alt="${esc(c.name)}" src="${esc(c.image)}/low.webp"></button>`).join('')}</div>${S.more?'<button class="ubtn" id="artMore" style="justify-self:start">More results</button>':''}`:'';
    const adv=advKinds().map(([k,l])=>crow('cp_'+k,l,'Color for the '+l,colorOf(k),P.cp[k]?`<button class="mini" data-cpclear="${k}" title="Back to the ${BASE_OF[k]==='colBody'?'body':'frame'} color">×</button>`:'')).join('');
    const filled=ART.filter(Boolean).length,sel=artSel>=0&&ART[artSel];
    return `<div class="sec${open?'':' closed'}">${head}
-    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?`<button class="ubtn" id="artHolo" title="Holo effect for this card: off, art window, or full card">Holo: ${sel.holo==='full'?'Full':sel.holo==='window'?'Art':'Off'}</button><button class="ubtn" id="artDel">Remove</button>`:''}${filled?'<button class="ubtn" id="artClear">Clear</button>':''}</div></div>
+    <div class="lrow"><label>Card art</label><div class="artbtns"><label class="ubtn">Add images<input type="file" id="artIn" accept="image/*" multiple hidden></label>${sel?'<button class="ubtn" id="artDel">Remove</button>':''}${filled?'<button class="ubtn" id="artClear">Clear</button>':''}</div></div>
+    ${sel?`<div class="lrow"><label title="${esc(sel.name||'Selected card')}">Holo</label><div class="pair2"><select id="cardCover" title="Where the foil goes on this card">${[['off','Off'],['window','Art window'],['full','Full card'],['reverse','Reverse']].map(([k,n])=>`<option value="${k}" ${(sel.holo||'off')===k?'selected':''}>${n}</option>`).join('')}</select><select id="cardPattern" title="Foil pattern for this card">${[['default',`Default (${(PATTERNS.find(x=>x[0]===patternOf({...sel,pattern:undefined}))||[0,''])[1]})`],...PATTERNS].map(([k,n])=>`<option value="${k}" ${(sel.pattern||'default')===k?'selected':''}>${n}</option>`).join('')}</select></div></div>`:''}
     <form class="srch" id="artForm"><input id="artQ" type="search" placeholder="Search Pokémon cards" value="${esc(S.q)}" autocomplete="off" aria-label="Search Pokémon cards by name"><button class="ubtn" type="submit" ${S.busy?'disabled':''}>Search</button></form>
     ${res}${S.msg?`<p class="note">${esc(S.msg)}</p>`:''}
     ${filled||S.items.length?`<div class="slots" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div><p class="note">Drag to rearrange, or tap one card then another to swap.${artNote?' '+artNote:''}</p>`:`<p class="note">Add images, search above, or drop images on the model. They stay on this device.</p>`}
@@ -524,6 +541,8 @@ ctl.addEventListener('change',e=>{
  if(t.id==='impSaved'){const f=t.files&&t.files[0];t.value='';if(f)importSaved(f);return}
  if(t.type==='file'){addArt(t.files);t.value='';return}
  if(t.type==='color'){setColor(t.id,t.value);renderControls();return}
+ if(t.id==='holoPattern'){P.holoPattern=t.value;save();repaint();return}
+ if(t.id==='cardCover'||t.id==='cardPattern'){const a=ART[artSel];if(a){if(t.id==='cardCover')a.holo=t.value==='off'?null:t.value;else a.pattern=t.value==='default'?undefined:t.value;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
  if(t.id==='holoOn'){P.holoOn=t.checked;save();renderControls();repaint();return}
  if(t.type==='checkbox'){P[t.id]=t.checked;save();renderControls();schedule();return}
  if(t.tagName!=='SELECT')return;
@@ -541,7 +560,7 @@ ctl.addEventListener('click',e=>{
  const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(artSel<0){if(ART[i]){artSel=i;renderControls()}}else if(artSel===i){artSel=-1;renderControls()}else{const j=artSel;artSel=-1;swapArt(j,i)}return}
  const pk=e.target.closest('[data-pick]');if(pk){pickCard(+pk.dataset.pick);return}
  if(e.target.id==='artMore'){searchCards(artSearch.q,artSearch.page+1);return}
- if(e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
+ if(false&&e.target.id==='artHolo'){const a=ART[artSel];if(a){a.holo=a.holo===null||a.holo===undefined?'window':a.holo==='window'?'full':null;if(a.holo&&!P.holoOn){P.holoOn=true;save()}saveArt();renderControls();repaint()}return}
  if(e.target.id==='artDel'){if(artSel>=0)dropArt(artSel);return}
  if(e.target.id==='artClear'){clearArt();return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();repaint();return}
@@ -880,25 +899,44 @@ function disposeRoot(){root.traverse(o=>{if(o.geometry&&!o.isLineSegments){o.geo
 // a card in the preview: the card face, and over it a clear sleeve (glossy or matte) unless the finish is none
 // iridescent layer: rainbow bands and sparkle that shift with the view angle; additive so it only adds light
 const HOLO_VS=`varying vec2 vUv;varying vec3 vW;varying vec3 vN;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
-const HOLO_FS=`uniform vec3 camPos;uniform vec4 win;uniform float full;uniform float strength;varying vec2 vUv;varying vec3 vW;varying vec3 vN;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec3 V=normalize(camPos-vW);vec3 N=normalize(vN);vec3 T=V-N*dot(V,N);
- float t=(vUv.x*.8+vUv.y*1.25)*1.6+T.x*2.6+T.y*1.8;
- vec3 rb=.5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));
- float bands=.65+.35*sin((vUv.x-vUv.y)*30.+T.x*14.-T.y*9.);
- vec2 g=floor(vUv*vec2(140.,190.));float s=h(g);float sp=step(.982,s)*pow(.5+.5*sin(T.x*38.+T.y*27.+s*60.),6.);
- float glare=pow(max(0.,1.-length(vUv-vec2(.5)-T.xy*.9)*1.25),2.5);
- float m=1.;if(full<.5){vec2 a=smoothstep(win.xy,win.xy+.012,vUv)*(1.-smoothstep(win.zw-.012,win.zw,vUv));m=a.x*a.y;}
- gl_FragColor=vec4((rb*bands*.24+sp*.85+glare*.2*rb)*strength*m,1.);}`;
-const holoMat=kind=>{MAT['holo_'+kind]=MAT['holo_'+kind]||new THREE.ShaderMaterial({vertexShader:HOLO_VS,fragmentShader:HOLO_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
- uniforms:{camPos:{value:cam.position},win:{value:new THREE.Vector4(.085,.475,.915,.885)},full:{value:kind==='full'?1:0},strength:{value:1}}});return MAT['holo_'+kind]};
+const HOLO_FS=`uniform vec3 camPos;uniform vec4 win;uniform int cover;uniform int pat;uniform float aspect;varying vec2 vUv;varying vec3 vW;varying vec3 vN;
+float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}
+vec3 rb(float x){return .5+.5*cos(6.28318*(x+vec3(0.,.33,.67)));}
+vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;vec2 id=vec2(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 r=g+h2(i+g)-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2){d2=d;}}return vec3(sqrt(d1),sqrt(d2)-sqrt(d1),h1(id));}
+void main(){
+ vec3 V=normalize(camPos-vW);vec3 N=normalize(vN);vec2 T=(V-N*dot(V,N)).xy;
+ vec2 p=vec2(vUv.x*aspect,vUv.y);
+ float glare=pow(max(0.,1.-length(vUv-vec2(.5)-T*1.1)*1.3),2.2);
+ vec3 c=vec3(0.);
+ if(pat==0){ float br=.8+.2*vn(vec2(vUv.x*3.,vUv.y*300.)); c=vec3(.93,.95,1.)*(.05+glare*.8)*br; }
+ else if(pat==1){ float l=.78+.22*sin(vUv.x*430.); c=rb(vUv.x*.6+vUv.y*.9+T.x*2.2+T.y*1.4)*(.15+glare*.35)*l; }
+ else if(pat==2){ float nb=fbm(p*3.+T*1.5); c=rb(nb*1.4+T.x*1.8+T.y)*(.07+.15*nb+glare*.22);
+   for(int k=0;k<2;k++){float sc=k==0?95.:42.;vec2 q=p*sc+float(k)*13.1;float s=h1(floor(q));vec2 fp=fract(q)-.5;float tw=pow(.5+.5*sin(T.x*30.+T.y*21.+s*50.),8.);c+=step(.93,s)*smoothstep(k==0?.25:.4,0.,length(fp))*tw*(k==0?vec3(1.):rb(s+T.x));} }
+ else if(pat==3){ for(int k=0;k<3;k++){float sc=k==0?5.:k==1?9.:16.;vec2 q=p*sc+float(k)*3.7;vec2 g=floor(q);vec2 fp=fract(q);float s=h1(g);vec2 ct=.3+.4*h2(g+1.);float rd=.16+.24*h1(g+2.);float d=length(fp-ct);
+   float disk=smoothstep(rd,rd-.03,d)*step(.3,s);float rim=smoothstep(.03,0.,abs(d-rd));c+=(disk*.75+rim*.6)*rb(s*2.+T.x*2.5+T.y*1.7+d*1.5)*(.12+glare*.22);} }
+ else if(pat==4){ vec3 v=vor(p*7.);vec2 dir=h2(vec2(v.z*91.,v.z*17.))-.5;float face=.5+.5*sin(dot(dir,T)*16.+v.z*6.28);float edge=smoothstep(0.,.04,v.y);
+   c=rb(v.z*3.+dot(dir,T)*2.)*(.03+.28*pow(face,4.)+glare*.12)*edge+vec3(.8)*(1.-edge)*.1; }
+ else if(pat==5){ float a=0.;for(int k=0;k<3;k++){vec2 ct=vec2(.15+.3*float(k),.3+.3*mod(float(k),2.));a+=sin(length(p-ct)*60.-float(k)*1.7);}
+   c=rb(a*.1+T.x*2.+T.y*1.5)*(.10+.06*(a+3.)/6.+glare*.28); }
+ else if(pat==6){ float n=fbm(p*9.);float rg=.5+.5*sin(n*72.);c=rb(n*1.5+T.x*2.6+T.y*1.8)*(.05+.2*rg+glare*.3*rg); }
+ else if(pat==7){ float n=fbm(p*5.);vec3 ps=mix(rb(vUv.y*.9+vUv.x*.3+T.x*1.2+T.y*.8),vec3(1.),.35);float g=h1(floor(p*150.));float gl=step(.975,g)*pow(.5+.5*sin(T.x*40.+g*40.),6.);
+   c=ps*(.14+.12*n+glare*.28)+gl*.8; }
+ else { float n=fbm(p*10.);float rg=.5+.5*sin(n*60.);c=vec3(1.,.76,.3)*(.08+.22*rg+glare*.55); }
+ vec2 a2=smoothstep(win.xy,win.xy+.012,vUv)*(1.-smoothstep(win.zw-.012,win.zw,vUv));float inW=a2.x*a2.y;
+ float m=cover==0?inW:cover==2?1.-inW:1.;
+ gl_FragColor=vec4(c*m,1.);}`;
+const holoMat=(pat,cover,aspect)=>{const k=`holo_${pat}_${cover}`;MAT[k]=MAT[k]||new THREE.ShaderMaterial({vertexShader:HOLO_VS,fragmentShader:HOLO_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ uniforms:{camPos:{value:cam.position},win:{value:new THREE.Vector4(.085,.475,.915,.885)},cover:{value:COVERS[cover]??1},pat:{value:PAT_INDEX[pat]??1},aspect:{value:aspect}}});MAT[k].uniforms.aspect.value=aspect;return MAT[k]};
 function makeCard(p,face,art){
  const fin=P.finish,sleeved=fin!=='none',W=p.cardW,H=p.cardH,T=p.sleeve;
  const card=new THREE.Mesh(new THREE.BoxGeometry(W,H,T),sleeved?[MAT.card,MAT.card,MAT.card,MAT.card,MAT.sleeveEdge,MAT.card]:[MAT.card,MAT.card,MAT.card,MAT.card,face,MAT.card]);
  card.receiveShadow=true;
  if(sleeved){const inset=Math.min(1.5,W*0.03),pl=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),face);pl.position.z=T/2+0.02;pl.receiveShadow=true;card.add(pl);
   const sl=new THREE.Mesh(new THREE.PlaneGeometry(W,H),fin==='glossy'?MAT.gloss:MAT.matte);sl.position.z=T/2+0.06;sl.renderOrder=2;card.add(sl)}
- if(art&&art.holo&&P.holoOn){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(rot?'full':art.holo));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
+ if(art&&art.holo&&P.holoOn){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(patternOf(art),rot&&art.holo==='window'?'full':art.holo,W/H));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
  return card}
 function populate(M,p){
  disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);

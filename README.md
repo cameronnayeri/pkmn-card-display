@@ -28,8 +28,12 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 
 **Working in the app**
 - The settings panel has four tabs: **Frame** (card size, layout, mechanism, pieces, outer frame), **Cards** (art, search, the wall grid), **Look** (filament colors, sleeves, holo, lighting, backdrop) and **Print** (printer, fit and fit tests). Keys 1 to 4 switch tabs.
+- On a phone, the panel tabs sit at the bottom, the readout folds into one line, and Download lives in the Print tab.
 - Undo and redo for every change (Ctrl or Cmd+Z, Shift+Z or Y), with Undo also offered in the status line after anything destructive.
 - The open wall is a named frame. The name in the top bar shows Saved or Edited; Ctrl or Cmd+S saves over it, and the menu behind the name holds Save as new, presets, defaults, Reset, Export and Import.
+
+**Collection**
+- A Collection view shows every saved frame in 3D at true scale on one wall. Drag frames around; they snap to each other's edges and to an even gap. Set the wall's size and color, and see the total footprint, PLA and cost.
 
 **Preview**
 - Live 3D model with a loading animation, front, angle and side views.
@@ -46,7 +50,8 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 
 **Download**
 - The readout shows wall size, pieces, plates and grams of PLA with an estimated cost at $17.50 per kg.
-- A zip with one 3MF per build plate (named by what is on it), one STL per unique part in print orientation, and a README listing the parts, steps and which filament color goes on each plate.
+- Fit checks that fail point at the setting: a red dot on the control, the reason under it, and a button that applies the fix.
+- A zip with one 3MF per build plate (named by what is on it), a wall map seen from the back at true size, one STL per unique part in print orientation, and a README listing the parts, steps and which filament color goes on each plate.
 
 ## Repo layout
 

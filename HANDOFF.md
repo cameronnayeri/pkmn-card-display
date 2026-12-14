@@ -1,6 +1,6 @@
 # Card frame builder: handoff
 
-Dec 14, 2026, updated after the second session, which built the top five from the review. Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
+Dec 14, 2026, updated after the third session, which built F2, E1, M1, thumbnails and the collection wall. Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
 
 ## Where things are
 
@@ -62,14 +62,17 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
 - **Bench:** its own row under the 3D view, shown when it holds cards or during a drag, with Clear bench. Set-aside cards loose on the stage still exist.
 - **Undo and redo:** 50 steps of settings and card lists, Ctrl or Cmd+Z, Shift+Z or Y, buttons in the top bar. Destructive actions (load, reset, clear wall, clear bench, delete) show Undo in the status line at the bottom left of the stage; deleting a saved item has its own Undo there.
 - **Readout:** wall size, pieces, plates, grams of PLA, and cost at $17.50 per kg (`PLA_PER_KG`).
+- **Checks that fix (F2):** a check that names a setting carries its id and, when there is one, the value that clears it (several gap checks combine into one value). Failing checks get a button in the Checks tab, and the first red one gets a button beside the flag in the readout. A button sets the value (with Undo) or opens the right tab and focuses the control. Controls named by a check get a red or amber dot, and red ones show the message underneath.
+- **Collection wall:** a Collection view (top bar) shows every saved frame in 3D at true scale on one wall, built from its saved settings, colors, sleeves and art (holo is off there). Drag frames; they snap to other frames' edges and centres, to the wall edges, and to an even gap (Alt drags without snapping). Wall width, height, color and gap are set in the bar along the top; Arrange lays frames out in rows; Fit reframes; wheel zooms and dragging the wall pans; a Frames list hides frames. Totals show footprint in mm and inches, grams and cost. Layout is kept in localStorage `cardframe.collection` (positions in mm from the wall's bottom-left).
+- **Phone (M1):** under 820 px wide: a one-row top bar with a view menu, camera and Play buttons on the canvas, the readout folded into one line that opens on tap, the panel tabs in a bar at the bottom, and Download inside the Print tab.
 - **Look and scene:**
   - Body and frame filament colors with per-part overrides.
   - Sleeves: glossy, matte or none.
   - Holo: off by default, nine foil patterns, Auto by rarity and era.
   - Six lighting presets, wall or floating, any backdrop color.
-- **Saving:** the open wall is a named frame. Its name sits in the top bar with Saved, Edited or Not saved; Ctrl or Cmd+S saves over it. The menu behind the name has Save, Save as new, Save as preset, the saved list, Make default, Use factory default, Reset to defaults, Export and Import. Card images live once each in IndexedDB (store `images`, keyed by a SHA-256 of the image); the wall, bench and saved frames keep only ids, so 40 or more cards survive a reload. Old inline images migrate on first load. Export includes the images; import accepts the old and new formats. Unused images are cleaned up at startup.
+- **Saving:** the open wall is a named frame. Its name sits in the top bar with Saved, Edited or Not saved; Ctrl or Cmd+S saves over it. The menu behind the name has Save, Save as new, Save as preset, the saved list, Make default, Use factory default, Reset to defaults, Export and Import. Card images live once each in IndexedDB (store `images`, keyed by a SHA-256 of the image); the wall, bench and saved frames keep only ids, so 40 or more cards survive a reload. Old inline images migrate on first load. Export includes the images; import accepts the old and new formats. Unused images are cleaned up at startup. Saved frames carry a small Front view thumbnail (S4), shown in the menu.
 - **Preview speed:** the preview builds without engraved labels (about 30 ms for a 12 × 12 framed wall in the test machine, against about 1.1 s labelled). The labelled build is made when Plates or Parts opens or on download, and cached until a geometry setting changes. Color, lighting and backdrop changes update the scene in place.
-- **Export:** a zip with one 3MF per plate (named by contents, for example `plate_01_6_x_backer_1x1_a_to_e.3mf`), one STL per unique part, and a README with steps, the PLA estimate and a filament color for each plate. Frame strip names carry their tongue codes, so no two files share a name.
+- **Export:** a zip with one 3MF per plate (named by contents), one STL per unique part, `wall_map.svg` (the wall from the back at true size, so it prints 1:1: every piece with its name, the frame strip codes, keys and keyholes; also shown in the Parts tab), and a README with steps, the PLA estimate and a filament color for each plate. Pieces are named by where they go and the codes beside their sockets, for example "Backer 1×1, top left (T1 L1)" and "Backer 1×1, middle"; frame strip names carry their tongue codes, so no two files share a name.
 
 ## Physical status
 
@@ -100,10 +103,12 @@ Built in session 2 (the review's top five, plus the bugs): D1, F1 with S2, C1 to
 
 Cameron approved these UI calls for when they are built: the bench as its own row (done), hover outlines on cards (done), dimension lines in Front view (D4, off by default) and a red dot on failing controls (F2). He chose to skip E4 (one Bambu Studio project 3MF) until it can be tested in Bambu Studio.
 
-Next, in the review's order: F2 (checks that offer the fix), E1 (part names by position and a wall map), M1 (phone layout). Then the rest of the review: L2, L5, L6, C4, C5, C8, D2 to D5, E2, E3, E5, E6, S4, F3, F5, M2, M3, A2 to A4.
+Built in session 3: F2, E1, M1, S4 (thumbnails only; rename in place and duplicate are not built) and Cameron's collection wall. Print files still match `v1-pre-review` geometry; only file names changed.
+
+Still open from the review: L2, L5, L6, C4, C5, C8, D2 to D5 (D4 dimension lines is approved), E2, E3, E5 (the rest), E6, the rest of S4, F3, F5, M2, M3, A2 to A4.
 
 Cameron's own ideas for later:
-- **Frame collection page:** see every saved frame together on one wall and arrange them, with light snapping. The saved list in the menu is the starting point; S4 (thumbnails) would help.
+- **Card catalogue (the next big step):** catalogue favourite cards, cards he owns and cards he wants. It will need a real data model (card id from TCGdex, set, number, rarity, condition, quantity, sleeve or toploader, which frame and slot it sits in, notes, tags for favourite, owned and wanted). For one device, IndexedDB in the page is enough and stays inside the single-file rule. Syncing between devices or sharing a want list needs a hosted database (for example Supabase, which Cameron has used for LoL Jeopardy), which would be the first outside service; ask before adding one. Natural links: add a catalogued card to a frame slot, show which owned cards are not framed yet, and fill the want list from search.
 
 ## Session history, briefly
 
@@ -117,3 +122,4 @@ Cameron's own ideas for later:
 8. **Card planning:** card art, search, drag and drop, the bench, holo patterns, lighting, and saved frames and presets.
 9. **Late fixes:** the snap-on redesign and fit tests, and the engraved matching codes (now one layer deep).
 10. **Review build (session 2):** saved the pre-review build to `v1-pre-review`, merged the review, built its top five and the three bugs, added the PLA cost. Print files checked identical to v1 with `parity.js`.
+11. **Second round (session 3):** F2, E1, M1, S4 thumbnails and the collection wall. The 3D frame construction was factored into `frameGroup()` so the collection can build any saved frame with its own materials.

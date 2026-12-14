@@ -79,6 +79,7 @@ th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);ve
 th{font-weight:400;color:var(--mute);font-size:12px}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .spec{color:var(--mute)}
+.wallmap svg{width:100%;height:auto;max-height:70vh;display:block;font-family:var(--f)}
 
 /* loading demo */
 #demoRow{display:grid;grid-template-columns:auto minmax(0,1fr) 180px;gap:14px;align-items:center;padding:8px max(20px,env(safe-area-inset-right,0px)) 8px max(20px,env(safe-area-inset-left,0px));border-top:1px solid var(--line)}
@@ -103,6 +104,23 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #flag.err{color:var(--bad)}
 #flag.err::before{background:var(--bad)}
 #flag:hover{text-decoration:underline;text-underline-offset:3px}
+#viewSel,#camsOver,#readSum,.phoneOnly{display:none}
+#camsOver{position:absolute;right:10px;bottom:10px;z-index:6;gap:4px}
+#camsOver button{height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);font-size:13px;color:var(--mute)}
+#camsOver button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+#readSum{grid-column:1/-1;text-align:left;padding:8px 14px;font-size:14px;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
+#readSum::after{content:" ▾";color:var(--mute)}
+#read.open #readSum::after{content:" ▴"}
+.flagrow{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.fixbtn{height:24px;padding:0 8px;border:1px solid var(--line2);border-radius:4px;font-size:12px;color:var(--ink);white-space:nowrap;margin-top:6px}
+.flagrow .fixbtn{margin-top:0}
+.fixbtn:hover{background:var(--hover)}
+.checks li .fixbtn{margin-top:6px}
+.fbad>label,.fwarn>label,.chk.fbad,.chk.fwarn{position:relative}
+.fbad>label::after,.fwarn>label::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bad);margin:0 0 1px 6px;vertical-align:middle}
+.fwarn>label::after{background:var(--warn)}
+.mechs.fbad{outline:1px solid var(--bad);outline-offset:3px;border-radius:6px}
+.fnote{color:var(--bad)!important;margin-top:-4px}
 
 /* panel */
 #panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height:100%;border-left:1px solid var(--line);background:var(--panel)}
@@ -210,6 +228,25 @@ details summary:hover{color:var(--ink)}
 #exportStatus{min-height:17px;color:var(--mute);font-size:12px;line-height:1.4}
 #exportStatus.err{color:var(--bad)}
 
+/* collection */
+#collUI{position:absolute;inset:0;pointer-events:none;z-index:5}
+#collBar{position:absolute;left:max(20px,env(safe-area-inset-left,0px));right:max(20px,env(safe-area-inset-right,0px));top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;pointer-events:auto;font-size:13px;color:var(--mute)}
+#collBar>*{background:var(--bg)}
+#collBar label{display:flex;align-items:center;gap:6px;padding-left:2px}
+#collBar .val{width:64px;border-color:var(--line2);background:var(--bg)}
+#collBar .x,#collBar .u{background:none}
+#collBar .csw{display:flex;gap:4px;padding:3px;border:1px solid var(--line2);border-radius:6px;align-items:center}
+#collBar .csw button{width:18px;height:18px}
+#collBar .csw input[type=color]{width:18px;height:18px}
+#collBar details{position:relative;border:1px solid var(--line2);border-radius:6px;padding:4px 8px}
+#collBar details summary{font-size:13px}
+.clist{position:absolute;top:calc(100% + 4px);right:0;min-width:220px;max-height:50vh;overflow:auto;background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+#collInfo{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:12px;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;pointer-events:auto;max-width:calc(100% - 40px)}
+#stage.coll #vbench{display:none!important}
+.svth{width:52px;height:38px;object-fit:cover;border-radius:3px;border:1px solid var(--line);flex:none;background:var(--stage)}
+.sv{grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+.sv>span.svt{display:grid;min-width:0}
+
 /* set-aside cards and dragging */
 #parked{position:absolute;inset:0;pointer-events:none;z-index:3}
 .pk{position:absolute;width:38px;aspect-ratio:66/91;transform:translate(-50%,-50%);background-size:cover;background-position:center;border:1px solid var(--line2);border-radius:3px;pointer-events:auto;cursor:grab;box-shadow:0 4px 12px #0009;touch-action:none}
@@ -241,31 +278,46 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
 
 @media (max-width:820px){
   html,body{height:auto}
-  body{overflow:auto}
+  body{overflow:auto;padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
   #app{display:block;height:auto}
-  #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:62vh;min-height:380px;background:var(--bg);border-bottom:1px solid var(--line)}
-  #top{padding:8px 14px}
-  .navgap{display:none}
-  #read{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr))}
+  #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;height:max(45vh,330px);background:var(--bg);border-bottom:1px solid var(--line)}
+  /* one-row top bar: the frame name, undo and redo, and a menu for the views */
+  #top{padding:8px 14px;flex-wrap:nowrap;gap:8px}
+  #mark{display:none}
+  #brand{gap:6px;flex:1 1 auto}
+  #openName{max-width:none;flex:1 1 auto;padding:0 8px}
+  #top nav{display:none}
+  #viewSel{display:block;flex:none;width:auto;height:32px;font-size:15px}
+  /* cameras and the loading demo move onto the canvas */
+  #demoRow{display:none}
+  #camsOver{display:flex;top:8px;bottom:auto;right:8px}
+  #camsOver button{height:28px;padding:0 8px;font-size:12px;background:color-mix(in srgb,var(--bg) 85%,transparent)}
+  #view>.overlay{display:none}
+  /* readouts fold into one line that opens on tap */
+  #read{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #readSum{display:block}
+  #read:not(.open)>div:not(#status){display:none}
   #read>div{padding:6px 8px 8px}
   #read>div:first-child{padding-left:14px}
   #read b{font-size:16px}
   #figSize i{display:none}
   #status{grid-column:1/-1;border-top:1px solid var(--line);border-left:0!important;flex-direction:row;padding:6px 14px 7px!important}
   #status .spec{display:none}
-  #demoRow{grid-template-columns:auto minmax(0,1fr);padding:6px 14px}
-  #demoLbl{display:none}
   #panel{display:block;height:auto;border-left:0}
   #controls{overflow:visible}
-  #ptabwrap{position:sticky;top:max(62vh,380px);z-index:4;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-  #ptabs button{min-height:34px}
-  #openName{max-width:150px}
-  .sec,#exportBox{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  /* the panel tabs sit in a bar at the bottom; Download moves into the Print tab */
+  #ptabwrap{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--line);border-bottom:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+  #ptabs button{min-height:36px;font-size:14px}
+  #exportBox{display:none}
+  .phoneOnly{display:grid!important}
+  .sec{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .row{min-height:34px}
   input[type=range]{height:34px}
   input[type=range]::-webkit-slider-thumb{width:18px;height:18px}
   .val,select,.srch input{font-size:16px}
-  #exportBox{position:sticky;bottom:0}
+  #collBar{top:8px;gap:6px}
+  #collBar .val{width:56px}
+  #say{bottom:52px}
 }
 </style>
 
@@ -282,6 +334,7 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
         <button id="tabPlates" aria-pressed="false">Plates</button>
         <button id="tabParts" aria-pressed="false">Parts</button>
         <button id="tabChecks" aria-pressed="false">Checks</button>
+        <button id="tabColl" aria-pressed="false" title="Every saved frame on one wall">Collection</button>
         <span class="navgap"></span>
         <span id="cams" style="display:contents">
           <button data-cam="front" aria-pressed="false">Front</button>
@@ -289,16 +342,20 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
           <button data-cam="side" aria-pressed="false">Side</button>
         </span>
       </nav>
+      <select id="viewSel" aria-label="View"><option value="3d">Model</option><option value="plates">Plates</option><option value="parts">Parts</option><option value="checks">Checks</option><option value="coll">Collection</option></select>
       <div id="savedMenu" role="dialog" aria-label="Saved frames and presets" hidden></div>
     </header>
     <div id="area">
       <div class="pane" id="view">
         <div class="overlay" id="overlay">Loading geometry engine…</div>
         <div class="busy" id="busy" hidden>Building…</div>
+        <div id="camsOver"><button data-cam="front" aria-pressed="false">Front</button><button data-cam="angle" aria-pressed="true">Angle</button><button data-cam="side" aria-pressed="false">Side</button><button id="playOver" aria-pressed="false">Play</button></div>
+        <div id="collUI" hidden><div id="collBar"></div><div id="collInfo"></div></div>
       </div>
       <div class="pane" id="plates" hidden></div>
       <div class="pane" id="partsPane" hidden><div class="info plain">
         <section><h2>Parts</h2><table id="parts"></table><p class="spec" id="hardware" style="margin:10px 0 0"></p></section>
+        <section><h2>Wall map</h2><div id="wallmap" class="wallmap"></div></section>
         <section><h2>How it goes together</h2><ol class="steps" id="steps"></ol></section>
       </div></div>
       <div class="pane" id="checksPane" hidden><div class="info plain">
@@ -313,11 +370,12 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none}
       <span id="demoLbl">Closed</span>
     </div>
     <footer id="read">
+      <button id="readSum" type="button" aria-expanded="false">–</button>
       <div><small>Wall size</small><b id="figSize">–</b></div>
       <div><small>Pieces</small><b id="figPieces">–</b></div>
       <div><small>Plates</small><b id="figPlates">–</b></div>
       <div><small>PLA<span id="figCost"></span></small><b id="figGrams">–</b></div>
-      <div id="status"><span class="spec plain" id="spec"></span><button id="flag" class="plain" type="button">Checking…</button></div>
+      <div id="status"><span class="spec plain" id="spec"></span><span class="flagrow"><button id="flag" class="plain" type="button">Checking…</button><button id="flagFix" class="fixbtn" type="button" hidden></button></span></div>
     </footer>
   </section>
   <aside id="panel" aria-label="Settings">
@@ -355,7 +413,8 @@ const PLA=[['Jade White','#FFFFFF'],['Light Gray','#D1D3D5'],['Gray','#8E9089'],
  ['Orange','#FF6A13'],['Yellow','#F4EE2A'],['Bambu Green','#00AE42'],['Cyan','#0086D6'],['Blue','#0A2989'],['Purple','#5E43B7'],['Pink','#F55A74']];
 const colorName=h=>{const m=PLA.find(x=>x[1].toLowerCase()===String(h).toLowerCase());return m?`${m[0]} (${m[1]})`:String(h).toUpperCase()};
 const BASE_OF={backer:'colBody',body:'colBody',key:'colBody',front:'colBody',frame:'colFrame'};
-function colorOf(kind){return (P.cp&&P.cp[kind])||P[BASE_OF[kind]]||'#cccccc'}
+function colorOfP(p,kind){return (p.cp&&p.cp[kind])||p[BASE_OF[kind]]||'#cccccc'}
+function colorOf(kind){return colorOfP(P,kind)}
 function advKinds(){const m=P.mech,o=[['backer',m==='tilt'?'Wall plates':m==='hinge'?'Modules':'Backers']];
  if(m!=='hinge')o.push(['front',m==='tilt'?'Holder faces':'Fronts']);if(m==='tilt')o.push(['body','Holder bodies']);
  if(P.frame)o.push(['frame','Outer frame']);if(P.keys)o.push(['key','Keys']);return o}
@@ -503,7 +562,7 @@ const cleanSettings=o=>{const r={};for(const k of Object.keys(DEF)){if(k in o&&t
 let MYDEF=null;try{const m=JSON.parse(localStorage.getItem('cardframe.mydefault')||'null');if(m)MYDEF=cleanSettings(m)}catch(e){}
 let loadSeq=0;
 async function loadSaved(){const n=++loadSeq;let list;try{list=((await IDB.all())||[]).sort((a,b)=>b.t-a.t);savedOK=true}catch(e){list=[];say('Saving is not available in this browser view.')}if(n!==loadSeq)return;SAVED=list;
- if(OPEN&&savedOK&&!SAVED.some(x=>x.id===OPEN.id)){OPEN=null;persistOpen()}renderSaved();updateOpen()}
+ if(OPEN&&savedOK&&!SAVED.some(x=>x.id===OPEN.id)){OPEN=null;persistOpen()}renderSaved();updateOpen();try{if(coll.on)collEnter()}catch(e){}}
 const newId=type=>type+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // mode: 'frame' saves over the open frame (or makes a new one), 'new' always makes a new frame, 'preset' saves settings only
 async function saveEntry(mode){if(HIST.t)commit();await saveWork();const typed=savedName.trim().slice(0,60);
@@ -511,7 +570,7 @@ async function saveEntry(mode){if(HIST.t)commit();await saveWork();const typed=s
   try{await IDB.put({id:newId('preset'),type:'preset',name,t:Date.now(),p:snapSettings()});say(`Saved the settings as the preset “${name}”.`)}catch(e){say('Could not save here. Try Export instead.')}await loadSaved();return}
  const upd=mode==='frame'&&OPEN&&SAVED.some(x=>x.id===OPEN.id);
  let name=typed||(upd?OPEN.name:`Frame ${SAVED.filter(x=>x.type==='frame').length+1}`);if(mode==='new'&&OPEN&&name===OPEN.name)name=(name+' copy').slice(0,60);
- const o={id:upd?OPEN.id:newId('frame'),type:'frame',name,t:Date.now(),p:snapSettings(),art:ART.map(a=>a?ser(a):null),bench:BENCH.map(a=>ser(a)),park:PARK.map(a=>ser(a,true))};
+ const o={id:upd?OPEN.id:newId('frame'),type:'frame',name,t:Date.now(),thumb:snapThumb(),p:snapSettings(),art:ART.map(a=>a?ser(a):null),bench:BENCH.map(a=>ser(a)),park:PARK.map(a=>ser(a,true))};
  try{await IDB.put(o);OPEN={id:o.id,name,sig:stateSig()};persistOpen();savedName=name;if(HIST.list[HIST.i])HIST.list[HIST.i].open={...OPEN};say(upd?`Saved “${name}”.`:`Saved as “${name}”.`)}catch(e){say('Could not save here. Try Export instead.')}
  await loadSaved()}
 function applySettings(o){P={...DEF,...cleanSettings(o),cp:{...(cleanSettings(o).cp)},colAdvOpen:P.colAdvOpen};save()}
@@ -537,7 +596,7 @@ async function importSaved(file){try{const js=JSON.parse(await file.text());if(!
   const L=async(arr,lim,xy)=>{const out=[];for(const x of (Array.isArray(arr)?arr:[]).slice(0,lim))out.push(await fix(readItem(x,xy)));return out};
   let n=0;
   for(const o of js.saved.slice(0,200)){if(!o||!['frame','preset'].includes(o.type)||typeof o.name!=='string'||!o.p||typeof o.p!=='object')continue;
-   const e={id:newId(o.type),type:o.type,name:o.name.slice(0,60),t:+o.t||Date.now(),p:cleanSettings(o.p)};
+   const e={id:newId(o.type),type:o.type,name:o.name.slice(0,60),t:+o.t||Date.now(),p:cleanSettings(o.p)};if(typeof o.thumb==='string'&&DATA_RE.test(o.thumb)&&o.thumb.length<200000)e.thumb=o.thumb;
    if(o.type==='frame'){e.art=(await L(o.art,200)).map(a=>a?ser(a):null);e.bench=(await L(o.bench,200)).filter(Boolean).map(a=>ser(a));e.park=(await L(o.park,100,true)).filter(Boolean).map(a=>ser(a,true))}
    await IDB.put(e);n++}
   if(js.mydefault&&typeof js.mydefault==='object'&&!MYDEF){MYDEF=cleanSettings(js.mydefault);try{localStorage.setItem('cardframe.mydefault',JSON.stringify(MYDEF))}catch(e){}}
@@ -555,7 +614,7 @@ openBtn.addEventListener('click',()=>menuEl.hidden?openMenu():closeMenu());
 document.addEventListener('pointerdown',e=>{if(!menuEl.hidden&&!menuEl.contains(e.target)&&!openBtn.contains(e.target))closeMenu()});
 function renderSaved(){if(menuEl.hidden)return;const fk=focusKey(menuEl);
  const when=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
- const list=SAVED.length?`<ul class="saved">${SAVED.map(o=>`<li${OPEN&&OPEN.id===o.id?' class="cur"':''}><button class="sv" data-load="${esc(o.id)}" title="${o.type==='frame'?'Open':'Apply'} ${esc(o.name)}"><b>${esc(o.name)}</b><span>${o.type==='frame'?'Frame':'Preset'} · ${o.p?`${o.p.cols} × ${o.p.rows} · ${esc((MECH[o.p.mech]||{name:''}).name)} · `:''}${when(o.t)}${o.type==='frame'&&o.art?` · ${o.art.filter(Boolean).length} card${o.art.filter(Boolean).length===1?'':'s'}`:''}</span></button><button class="mini" data-del="${esc(o.id)}" aria-label="Delete ${esc(o.name)}" title="Delete">×</button></li>`).join('')}</ul>`:'<p class="note">Nothing saved yet.</p>';
+ const list=SAVED.length?`<ul class="saved">${SAVED.map(o=>`<li${OPEN&&OPEN.id===o.id?' class="cur"':''}><button class="sv" data-load="${esc(o.id)}" title="${o.type==='frame'?'Open':'Apply'} ${esc(o.name)}">${o.thumb&&DATA_RE.test(o.thumb)?`<img class="svth" alt="" src="${o.thumb}">`:'<span class="svth"></span>'}<span class="svt"><b>${esc(o.name)}</b><span>${o.type==='frame'?'Frame':'Preset'} · ${o.p?`${o.p.cols} × ${o.p.rows} · ${esc((MECH[o.p.mech]||{name:''}).name)} · `:''}${when(o.t)}${o.type==='frame'&&o.art?` · ${o.art.filter(Boolean).length} card${o.art.filter(Boolean).length===1?'':'s'}`:''}</span></span></button><button class="mini" data-del="${esc(o.id)}" aria-label="Delete ${esc(o.name)}" title="Delete">×</button></li>`).join('')}</ul>`:'<p class="note">Nothing saved yet.</p>';
  menuEl.innerHTML=`<div class="lrow"><label for="saveName">Name</label><input id="saveName" class="txt" type="text" placeholder="Name this wall" value="${esc(savedName)}" autocomplete="off"></div>
   <div class="artbtns"><button class="ubtn pri" id="saveFrame" title="Ctrl or Cmd+S">${OPEN?'Save':'Save frame'}</button>${OPEN?'<button class="ubtn" id="saveAsNew">Save as new</button>':''}<button class="ubtn" id="savePreset" title="Settings and colors only">Save as preset</button></div>
   ${list}
@@ -590,7 +649,7 @@ function autoPattern(a){const r=String(a.rarity||''),set=String(a.id||'').split(
  if(/^(dp|pl|hgss|col|ru)/.test(set))return 'starlight';
  if(/p$/.test(set))return 'cosmos';
  return 'sheen'}
-function patternOf(a){if(a.pattern&&PAT_INDEX[a.pattern]!==undefined)return a.pattern;if(P.holoPattern&&P.holoPattern!=='auto'&&PAT_INDEX[P.holoPattern]!==undefined)return P.holoPattern;return autoPattern(a)}
+function patternOf(a,hp=P.holoPattern){if(a.pattern&&PAT_INDEX[a.pattern]!==undefined)return a.pattern;if(hp&&hp!=='auto'&&PAT_INDEX[hp]!==undefined)return hp;return autoPattern(a)}
 // the panel has four tabs; each group of settings lives in one
 const PTABS=[['frame','Frame'],['cards','Cards'],['look','Look'],['print','Print']];
 let PTAB='frame';try{const t=localStorage.getItem('cardframe.ptab');if(PTABS.some(x=>x[0]===t))PTAB=t}catch(e){}
@@ -643,6 +702,21 @@ const FIELDS=[
 
 /* ---------------- controls ---------------- */
 const ctl=document.getElementById('controls');
+const fieldOf=id=>FIELDS.flatMap(g=>g.items||[]).find(x=>x.id===id);
+const tabOf=id=>id==='mech'?'frame':(FIELDS.find(g=>(g.items||[]).some(x=>x.id===id))||{tab:'frame'}).tab;
+// a check that names a setting: the button text, and what clicking it does (set the value, or open and focus the control)
+const fixLabel=m=>{const f=fieldOf(m.id),nm=m.id==='mech'?'loading mechanism':(SHORT[m.id]||(f&&f.label)||m.id).toLowerCase();return m.v!==undefined?`Set ${nm} to ${String(+(+m.v).toFixed(2))}${f&&f.u?' '+f.u:''}`:`Show ${nm}`};
+function applyFix(m){if(!m)return;
+ if(m.v!==undefined){if(HIST.t)commit();const f=fieldOf(m.id);P[m.id]=f&&f.min!==undefined?Math.min(f.max,Math.max(f.min,m.v)):m.v;save();setTab(tabOf(m.id));renderControls();schedule();say(`${fixLabel(m).replace(/^Set /,'').replace(/^./,c=>c.toUpperCase()).replace(' to ',' set to ')}.`,true);return}
+ setTab(tabOf(m.id));const g=FIELDS.find(x=>(x.items||[]).some(y=>y.id===m.id))||(m.id==='mech'?FIELDS.find(x=>x.mech):null);
+ if(g&&COLLAPSED.has(g.g)){COLLAPSED.delete(g.g);saveCollapsed();renderControls()}
+ const el=m.id==='mech'?ctl.querySelector('.mech[aria-pressed=true]'):document.getElementById(m.id);if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
+// red and amber dots on the controls that a failing check names, with the message under red ones
+function markFields(){ctl.querySelectorAll('.fbad,.fwarn').forEach(x=>x.classList.remove('fbad','fwarn'));ctl.querySelectorAll('.fnote').forEach(x=>x.remove());
+ let M=null;try{M=model}catch(e){}if(!M||!M.checks)return;
+ for(const [k,txt,m] of M.checks){if(!m||(k!=='err'&&k!=='warn'))continue;const el=m.id==='mech'?ctl.querySelector('.mechs'):document.getElementById(m.id);if(!el)continue;
+  const row=m.id==='mech'?el:el.closest('.row,.lrow,.chk');if(!row||row.classList.contains('fbad'))continue;row.classList.add(k==='err'?'fbad':'fwarn');row.title=txt;
+  if(k==='err'){const n=document.createElement('p');n.className='note fnote';n.textContent=txt;row.after(n)}}}
 let engineReady=false;
 function cardPresetKey(){for(const[k,v]of Object.entries(CARD_PRESETS))if(v[1]===P.cardW&&v[2]===P.cardH)return k;return 'custom'}
 function printerKey(){for(const[k,v]of Object.entries(PRINTERS))if(v[1]===P.bedX&&v[2]===P.bedY)return k;return 'custom'}
@@ -728,8 +802,8 @@ function renderControls(){
     return `<div class="lrow">${lab}<select id="${f.id}" title="${tip}">${Object.entries(f.opts).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v[0])}</option>`).join('')}</select></div>${note}`}
    if(f.type==='check')return `<label class="chk" title="${tip}"><input type="checkbox" id="${f.id}" ${P[f.id]?'checked':''}>${esc(f.label)}</label>`;
    return `<div class="row">${lab}<input type="range" id="${f.id}_r" min="${f.min}" max="${f.max}" step="${f.step}" value="${P[f.id]}" style="--p:${pct(f)}" aria-label="${esc(f.label)}"><input class="val" id="${f.id}" type="text" inputmode="decimal" value="${P[f.id]}" title="${tip}${f.u?' ('+f.u+')':''}"></div>${note}`;
-  }).join('')}${g.fit?`<div class="artbtns"><button class="ubtn" id="fitTest" ${engineReady?'':'disabled'} title="Small prints for checking bowtie key and snap-on fit with a new filament">Download fit tests</button></div><p class="note">Keys 00 to 35 and snap-on pairs 15 to 55, engraved with their size. Print them when you switch filament, then enter the numbers you liked above.</p>`:''}</div>`}).join('');
- ctl.scrollTop=keep;
+  }).join('')}${g.fit?`<div class="artbtns"><button class="ubtn" id="fitTest" ${engineReady?'':'disabled'} title="Small prints for checking bowtie key and snap-on fit with a new filament">Download fit tests</button></div><p class="note">Keys 00 to 35 and snap-on pairs 15 to 55, engraved with their size. Print them when you switch filament, then enter the numbers you liked above.</p>`:''}</div>`}).join('')+(PTAB==='print'?`<div class="sec phoneOnly"><h2>Download</h2><button class="ubtn pri" id="export2" style="height:40px;justify-content:center" ${document.getElementById('export').disabled?'disabled':''}>Download print files</button></div>`:'');
+ markFields();ctl.scrollTop=keep;
  if(fk){const el=ctl.querySelector(fk);if(el){el.focus({preventScroll:true});if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 renderControls();
@@ -789,6 +863,7 @@ ctl.addEventListener('click',e=>{
  if(e.target.id==='artClear'){clearArt();return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();restyle();return}
  if(e.target.id==='fitTest'){runFitTests(e.target);return}
+ if(e.target.id==='export2'){document.getElementById('export').click();return}
 });
 // keyboard: undo and redo, save, panel tabs, and Esc to close or deselect
 document.addEventListener('keydown',e=>{const t=e.target,tag=t&&t.tagName,mod=e.ctrlKey||e.metaKey,k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -849,7 +924,7 @@ function panelize(p,d){
  const E=p.edge,hin=p.mech==='hinge',ok=(c,r)=>hin?r===1&&fits(c*d.px+2*E,2*d.py+2*E,p):fits(c*d.px+2*E,r*d.py+2*E,p);const notes=[];
  if(!ok(1,1))return {error:hin?`A drop-down module prints with its front folded open, about ${fmt(d.px+2*E)} × ${fmt(2*d.py+2*E)} mm, which is bigger than the usable bed. Pick another mechanism or a smaller card or spacing.`:'A single card cell ('+fmt(d.px+2*E)+' × '+fmt(d.py+2*E)+' mm) is bigger than the usable bed. Reduce spacing, border or card size.'};
  let mc=1,mr=1;
- if(p.panelMode==='custom'){mc=Math.min(p.pc,p.cols);mr=hin?1:Math.min(p.pr,p.rows);if(hin&&p.pr>1)notes.push(['info','Drop-down pieces are one card tall, because each front prints folded down below its backer.']);if(!ok(mc,mr)){notes.push(['warn',`A ${mc} × ${mr} block (${fmt(mc*d.px+2*E)} × ${fmt(mr*d.py+2*E)} mm) won't fit the bed, so the fewest-pieces split is used instead.`]);p={...p,panelMode:'auto'}}}
+ if(p.panelMode==='custom'){mc=Math.min(p.pc,p.cols);mr=hin?1:Math.min(p.pr,p.rows);if(hin&&p.pr>1)notes.push(['info','Drop-down pieces are one card tall, because each front prints folded down below its backer.']);if(!ok(mc,mr)){notes.push(['warn',`A ${mc} × ${mr} block (${fmt(mc*d.px+2*E)} × ${fmt(mr*d.py+2*E)} mm) won't fit the bed, so the fewest-pieces split is used instead.`,{id:'pc'}]);p={...p,panelMode:'auto'}}}
  if(p.panelMode==='auto'){let best=null;for(let c=1;c<=p.cols;c++)for(let r=1;r<=p.rows;r++)if(ok(c,r)){const n=Math.ceil(p.cols/c)*Math.ceil(p.rows/r);if(!best||n<best[2]||(n===best[2]&&c*r>best[0]*best[1]))best=[c,r,n]}mc=best[0];mr=best[1]}
  const cb=split(p.cols,mc),rb=split(p.rows,mr),panels=[];
  let c0=0;cb.forEach((nc,i)=>{let r0=0;rb.forEach((nr,j)=>{panels.push({c0,r0,nc,nr,L:i===0,R:i===cb.length-1,B:j===0,T:j===rb.length-1});r0+=nr});c0+=nc});
@@ -1049,10 +1124,21 @@ function frameParts(p,d){
   if(labelsOn(p))m=sub(m,sg.tong.flatMap((t,i)=>backLabel(sg.codes[i],t,(sg.e||0)+B/2)));return m};
  return {segs,strip,g,B,D,gw,gh,off:-E};
 }
+// where a piece sits on the wall, in words: "top left", "bottom edge", "middle", "whole wall"
+function posDesc(q,pz){if(pz.panels.length===1)return 'whole wall';
+ const v=q.T&&q.B?'full height':q.T?'top':q.B?'bottom':'',h=q.L&&q.R?'full width':q.L?'left':q.R?'right':'';
+ if(v==='full height'&&h==='full width')return 'whole wall';
+ if(v==='full height')return h==='left'?'left end':h==='right'?'right end':'middle';
+ if(h==='full width')return v==='top'?'top end':v==='bottom'?'bottom end':'middle';
+ if(!v&&!h)return 'middle';if(!v)return h+' edge';if(!h)return v+' edge';return v+' '+h}
+// the codes engraved beside this piece's outer sockets (only with the outer frame and labels on)
+function panelCodes(q,p){if(!labelsOn(p))return '';const o=[],rng=(L,a,b)=>a===b?L+a:`${L}${a}-${L}${b}`;
+ if(q.T)o.push(rng('T',q.c0+1,q.c0+q.nc));if(q.B)o.push(rng('B',q.c0+1,q.c0+q.nc));
+ const r1=p.rows-(q.r0+q.nr-1),r2=p.rows-q.r0;if(q.L)o.push(rng('L',r1,r2));if(q.R)o.push(rng('R',r1,r2));return o.join(' ')}
 function build(p){
  const d=derive(p);const pz=panelize(p,d);
- if(pz.error)return {d,error:pz.error,checks:[['err',pz.error]]};
- const sigs=new Map();for(const q of pz.panels){if(!sigs.has(q.sig))sigs.set(q.sig,{q,count:0});sigs.get(q.sig).count++}
+ if(pz.error)return {d,error:pz.error,checks:[['err',pz.error,{id:p.mech==='hinge'?'mech':'gapX'}]]};
+ const sigs=new Map();for(const q of pz.panels){if(!sigs.has(q.sig))sigs.set(q.sig,{q,count:0,qs:[]});const v=sigs.get(q.sig);v.count++;v.qs.push(q)}
  const parts=[],extra={};const sizeCount={};
  HC=p.mech==='hinge'?hingeCell(d,p):null;const f180=HC?rotHinge(HC.front,180,d):null;
  if(HC)extra['front|cell']=meshOf(HC.front);
@@ -1061,7 +1147,9 @@ function build(p){
  for(const [sig,v] of sigs){
   const {bk,fr}=buildPanel(v.q,d,p);
   const k=`${v.q.nc}x${v.q.nr}`;sizeSeen[k]=(sizeSeen[k]||0)+1;
-  const suf=sizeCount[k]>1?' '+String.fromCharCode(64+sizeSeen[k]):'';
+  // named by where the piece goes, and by the codes engraved next to its sockets when labels are on
+  const descs=[...new Set(v.qs.map(q=>posDesc(q,pz)))],cd=v.qs.length===1?panelCodes(v.q,p):'';
+  const suf=descs.length===1?`, ${descs[0]}${cd?` (${cd})`:''}`:sizeCount[k]>1?' '+String.fromCharCode(64+sizeSeen[k]):'';
   const base=p.mech==='tilt'?'Wall plate':'Backer';
   if(HC){const all=[bk];for(let i=0;i<v.q.nc;i++)all.push(K(f180.translate([i*d.px,0,0])));
    const pt=mkPart(bk,`Hinged module ${v.q.nc}×1${suf}`,'backer',v.count,sig,0,false,U(all));pt.orient='Wall side down, front printed folded open';parts.push(pt)}
@@ -1072,7 +1160,7 @@ function build(p){
  if(p.mech==='tilt'){const th=tiltHolder(d,p);const pb=mkPart(th.body,'Holder body (one per card)','body',cells,'cell',d.zb0,false);pb.orient='Back down';parts.push(pb);const pf=mkPart(th.face,'Holder face (one per card)','front',cells,'cell',d.zf,true);pf.orient='Face down';parts.push(pf)}
 
  let FR=null;
- if(p.frame){FR=frameParts(p,d);if(FR.error)return {d,error:FR.error,checks:[['err',FR.error]]};
+ if(p.frame){FR=frameParts(p,d);if(FR.error)return {d,error:FR.error,checks:[['err',FR.error,{id:'fW'}]]};
   const seen=new Map();for(const sg of FR.segs){if(!seen.has(sg.sig))seen.set(sg.sig,{sg,count:0,sides:new Set()});const v=seen.get(sg.sig);v.count++;v.sides.add(sg.side)}
   for(const [sig,v] of seen){const codes=labelsOn(p)&&v.sg.codes.length?' '+v.sg.codes.join(' '):'';const pt=mkPart(FR.strip(v.sg),`Frame ${frameSideName(v.sides)} strip${codes}${v.sg.e?' with band':''}, ${Math.round(v.sg.len)} mm`,'frame',v.count,sig,0,false);pt.orient='Back down (ironing on)';parts.push(pt)}}
  const nKeys=p.keys?(pz.cb.length-1)*p.rows+(pz.rb.length-1)*p.cols:0;
@@ -1081,6 +1169,7 @@ function build(p){
   const sets=p.keyFit==='both'?[['snug',KEY_SNUG],['tight',KEY_TIGHT]]:p.keyFit==='custom'?[['custom',p.keyAdj||0]]:[[p.keyFit,p.keyFit==='tight'?KEY_TIGHT:KEY_SNUG]];
   for(const [nm,c] of sets)parts.push(mkPart(kp(c,nm==='tight'),nm==='custom'?`Bowtie key, ${c.toFixed(2)} mm`:`Bowtie key, ${nm} ${c.toFixed(2)}${nm==='tight'?' (dot)':''}`,'key',nKeys,'key-'+nm,0,false));
  }
+ {const seen={};for(const pt of parts){const n=pt.kind+'|'+pt.name;seen[n]=(seen[n]||0)+1}const k2={};for(const pt of parts){const n=pt.kind+'|'+pt.name;if(seen[n]>1){k2[n]=(k2[n]||0)+1;pt.name+=' '+String.fromCharCode(64+k2[n])}}}
  freePool();
  return {d,pz,parts,extra,nKeys,FR,p,checks:checks(p,d,pz,parts,FR)};
 }
@@ -1095,27 +1184,28 @@ const fmt=v=>(Math.round(v*10)/10).toString();
 
 /* ---------------- checks ---------------- */
 function checks(p,d,pz,parts,FR){
- const c=[];const ok=s=>c.push(['ok',s]),warn=s=>c.push(['warn',s]),err=s=>c.push(['err',s]),info=s=>c.push(['info',s]);
+ const c=[];const ok=s=>c.push(['ok',s]),warn=(s,m)=>c.push(['warn',s,m]),err=(s,m)=>c.push(['err',s,m]),info=s=>c.push(['info',s]);
+ const up=v=>Math.ceil(v*2-1e-9)/2,fixTo=(id,v)=>{const f=fieldOf(id);return f&&v<=f.max&&v>=f.min?{id,v}:{id}};
  const [ux,uy]=usable(p);
  const big=parts.filter(x=>x.kind!=='key').reduce((a,x)=>Math.max(a,Math.max(x.size[0],x.size[1])),0);
- if(parts.every(x=>fits(x.size[0],x.size[1],p)))ok(`Every piece fits the ${p.bedX} × ${p.bedY} mm bed with ${fmt(p.margin)} mm clear (largest side ${fmt(big)} mm).`);else err('A piece is larger than the usable bed.');
+ if(parts.every(x=>fits(x.size[0],x.size[1],p)))ok(`Every piece fits the ${p.bedX} × ${p.bedY} mm bed with ${fmt(p.margin)} mm clear (largest side ${fmt(big)} mm).`);else err('A piece is larger than the usable bed.',{id:'panelMode'});
  pz.notes.forEach(n=>c.push(n));
  const minB=Math.min(d.bx,d.by);
- if(minB<1.2)err(`Only ${fmt(minB)} mm of frame sits outside the card pocket. Add space between cards or hide less of the card edge.`);
+ if(minB<1.2)err(`Only ${fmt(minB)} mm of frame sits outside the card pocket. Add space between cards or hide less of the card edge.`,fixTo(d.bx<d.by?'gapX':'gapY',up((d.bx<d.by?p.gapX:p.gapY)+2*(1.2-minB))));
  const need={snap:['by',4.2,'the clip prongs'],slide:['bx',4.4,'the T-hooks'],hinge:['byT',2.5,'the closing bumps'],tilt:['by',2.5,'the holder walls']}[p.mech];
- if(d[need[0]]<need[1])err(`${MECH[p.mech].name} needs about ${need[1]} mm of border beyond the pocket for ${need[2]}; you have ${fmt(d[need[0]])} mm. Increase the space between cards ${need[0]==='bx'?'across':'down'} to at least ${fmt(need[0]==='byT'?2*d.lip+6+need[1]:2*(need[1]+d.lip))} mm.`);
+ if(d[need[0]]<need[1])err(`${MECH[p.mech].name} needs about ${need[1]} mm of border beyond the pocket for ${need[2]}; you have ${fmt(d[need[0]])} mm. Increase the space between cards ${need[0]==='bx'?'across':'down'} to at least ${fmt(need[0]==='byT'?2*d.lip+6+need[1]:2*(need[1]+d.lip))} mm.`,fixTo(need[0]==='bx'?'gapX':'gapY',up(need[0]==='byT'?2*d.lip+6+need[1]:2*(need[1]+d.lip))));
  else ok(`${MECH[p.mech].name} has room for ${need[2]} (${fmt(d[need[0]])} mm border, needs ${need[1]}).`);
- if(p.mech==='slide'&&d.byT+d.lip-d.TR<1.2)err('The strip above the top cards is too thin after the 2 mm slide gap. Increase the space down.');
- if(p.cover<0.8)warn(`Lips hide only ${fmt(p.cover)} mm of the card edge; a card may pop forward. 1.2 to 2 mm is safer.`);
+ if(p.mech==='slide'&&d.byT+d.lip-d.TR<1.2)err('The strip above the top cards is too thin after the 2 mm slide gap. Increase the space down.',fixTo('gapY',up(2*(1.2+d.TR-d.lip)+2*d.lip)));
+ if(p.cover<0.8)warn(`Lips hide only ${fmt(p.cover)} mm of the card edge; a card may pop forward. 1.2 to 2 mm is safer.`,{id:'cover',v:1.5});
  if(p.cover>3.5)info(`Lips hide ${fmt(p.cover)} mm of every card edge, so some card art is covered.`);
  const lipLayers=p.frameT/p.layer;
- if(p.frameT<1.2)warn(`A ${fmt(p.frameT)} mm front plate is flexible; 1.4 to 2 mm prints stiffer.`);
+ if(p.frameT<1.2)warn(`A ${fmt(p.frameT)} mm front plate is flexible; 1.4 to 2 mm prints stiffer.`,{id:'frameT',v:1.6});
  else ok(`Front plate is ${fmt(p.frameT)} mm, ${Math.round(lipLayers)} layers at ${p.layer} mm.`);
  const strip=Math.min(d.bx,d.by)+d.lip;
- if(strip<2*p.nozzle)err(`Frame strips are ${fmt(strip)} mm wide, under two nozzle lines.`);
+ if(strip<2*p.nozzle)err(`Frame strips are ${fmt(strip)} mm wide, under two nozzle lines.`,{id:'gapX'});
  if(p.sleeve>1.4)info(`Pocket is ${fmt(d.pd)} mm deep for ${fmt(p.sleeve)} mm cards; fine for toploaders but check your backer depth.`);
- if(p.tol<0.1)warn('Fit clearance under 0.1 mm often fuses or binds on FDM printers.');
- if(p.tol>0.3)warn('Fit clearance over 0.3 mm makes clips and keys loose.');
+ if(p.tol<0.1)warn('Fit clearance under 0.1 mm often fuses or binds on FDM printers.',{id:'tol',v:0.15});
+ if(p.tol>0.3)warn('Fit clearance over 0.3 mm makes clips and keys loose.',{id:'tol',v:0.2});
  if(p.mech==='slide')info(pz.rb.length<p.rows?'The 2 mm slide gap shows only above each piece, so taller blocks give fewer shadow lines than one-card pieces.':'Each front needs a 2 mm gap above it to slide; it reads as a thin shadow line.');
  if(p.mech==='hinge')info(`Print-in-place: each module prints as one piece with its front folded open below it. A ${fmt(d.yF0)} mm hinge band shows along the bottom of every card, and hinge clearance is ${fmt(d.gip)} mm.`);
  if(p.mech==='tilt')info('No glue or pins: the holder face clicks onto its body, and the holder clicks onto an axle on the wall plate. It stops at about 5° open, leaving only 0.6 to 0.8 mm hairline seams on the front.');
@@ -1123,11 +1213,14 @@ function checks(p,d,pz,parts,FR){
  if(p.mech==='hinge'&&p.edge>0)info(p.frame?'Drop-down: the fronts print folded open below each module, so the bottom band is built into the bottom frame strip instead of the modules.':'Drop-down: the fronts print folded open below each module, so the flat border is left off the bottom. Turn on the outer frame to get the band on all four sides.');
  if(FR){
   ok(`Outer frame: ${FR.segs.length} strips, ${fmt(p.fW)} mm wide, standing ${fmt(p.fP)} mm proud${p.edge>0?` around a ${fmt(p.edge)} mm flat band`:''}, held by ${2*(p.cols+p.rows)} built-in dovetail tongues in the outer key sockets.`);
-  if(p.mech==='tilt'){const zc=d.zch+d.pd/2+(d.py-d.PY+p.edge)*Math.tan(5*Math.PI/180),room=zc-0.8-d.depth;if(p.fP>room)err(`With the tilt-out, the top frame strip blocks cards sliding into the top row. Keep it ${fmt(Math.max(0,room))} mm proud or less.`);else ok(`Top-row tilt-out cards still clear the top frame strip by ${fmt(zc-d.depth-p.fP)} mm while loading.`)}
+  if(p.mech==='tilt'){const zc=d.zch+d.pd/2+(d.py-d.PY+p.edge)*Math.tan(5*Math.PI/180),room=zc-0.8-d.depth;if(p.fP>room)err(`With the tilt-out, the top frame strip blocks cards sliding into the top row. Keep it ${fmt(Math.max(0,room))} mm proud or less.`,room>=0?{id:'fP',v:Math.floor(room*2)/2}:{id:'fP'});else ok(`Top-row tilt-out cards still clear the top frame strip by ${fmt(zc-d.depth-p.fP)} mm while loading.`)}
   if(p.mech==='hinge'&&p.fP>0)info(`Bottom-row drop-down fronts rest on the frame at about ${p.fP<=3?'70':'60 to 70'}° open instead of hanging straight down, which still leaves the window clear to lay a card in.`);
   if(!p.keys)info('The frame clips into the outer key sockets, so those stay on the backers even with keys turned off.');
  }
  if(p.cols*p.rows>120)info('Large grids take a few seconds to rebuild.');
+ // when several checks ask for more of one setting, every fix button offers the value that clears them all
+ const most={};for(const x of c)if(x[2]&&x[2].v!==undefined&&(x[2].id==='gapX'||x[2].id==='gapY'))most[x[2].id]=Math.max(most[x[2].id]||0,x[2].v);
+ for(const x of c)if(x[2]&&most[x[2].id]!==undefined&&x[2].v!==undefined)x[2]={...x[2],v:most[x[2].id]};
  return c;
 }
 
@@ -1229,57 +1322,67 @@ void main(){
  gl_FragColor=vec4(c*m,1.);}`;
 const holoMat=(pat,cover,aspect)=>{const k=`holo_${pat}_${cover}`;MAT[k]=MAT[k]||new THREE.ShaderMaterial({vertexShader:HOLO_VS,fragmentShader:HOLO_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
  uniforms:{camPos:{value:cam.position},win:{value:new THREE.Vector4(.085,.475,.915,.885)},cover:{value:COVERS[cover]??1},pat:{value:PAT_INDEX[pat]??1},aspect:{value:aspect}}});MAT[k].uniforms.aspect.value=aspect;return MAT[k]};
-function makeCard(p,face,art){
- const fin=P.finish,sleeved=fin!=='none',W=p.cardW,H=p.cardH,T=p.sleeve;
+function makeCard(p,face,art,look=P){
+ const fin=look.finish,sleeved=fin!=='none',W=p.cardW,H=p.cardH,T=p.sleeve;
  const card=new THREE.Mesh(new THREE.BoxGeometry(W,H,T),sleeved?[MAT.card,MAT.card,MAT.card,MAT.card,MAT.sleeveEdge,MAT.card]:[MAT.card,MAT.card,MAT.card,MAT.card,face,MAT.card]);
  card.receiveShadow=true;
  if(sleeved){const inset=Math.min(1.5,W*0.03),pl=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),face);pl.position.z=T/2+0.02;pl.receiveShadow=true;card.add(pl);
   const sl=new THREE.Mesh(new THREE.PlaneGeometry(W,H),fin==='glossy'?MAT.gloss:MAT.matte);sl.position.z=T/2+0.06;sl.renderOrder=2;card.add(sl)}
- if(art&&art.holo&&P.holoOn){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(patternOf(art),rot&&art.holo==='window'?'full':art.holo,W/H));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
+ if(art&&art.holo&&look.holoOn){const inset=sleeved?Math.min(1.5,W*0.03):0,rot=art.w>art.h&&p.cardW<p.cardH,ho=new THREE.Mesh(new THREE.PlaneGeometry(W-2*inset,H-2*inset),holoMat(patternOf(art,look.holoPattern),rot&&art.holo==='window'?'full':art.holo,W/H));ho.position.z=T/2+0.04;ho.renderOrder=1;card.add(ho)}
  {const o=1.6,z=T/2+0.2,ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-W/2-o,-H/2-o],[W/2+o,-H/2-o],[W/2+o,H/2+o],[-W/2-o,H/2+o]].map(([x,y])=>new THREE.Vector3(x,y,z))),OL_SEL);ol.visible=false;ol.renderOrder=9;card.userData.ol=ol;card.add(ol)}
  return card}
-let POPS=0;
-function populate(M,p){
- POPS++;disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);
+// one frame in 3D: pieces, cards and frame strips, added to `into`. mt holds its materials, look its sleeves and holo.
+function frameGroup(M,p,list,mt,look,into,hot){const d=M.d,demo={},cards=[];
  const gm={};for(const pt of M.parts)if(pt.kind!=='key')gm[pt.kind+'|'+pt.sig]=geo(pt.asm);for(const k in M.extra)gm[k]=geo(M.extra[k]);
- const cardG=new THREE.BoxGeometry(p.cardW,p.cardH,p.sleeve);
  // raised flat band on drop-down and tilt-out: tint the band top like the fronts so it reads as level with them
  const bandVC=p.edge>0&&(p.mech==='hinge'||p.mech==='tilt');
- STAGE={band:bandVC?Object.keys(gm).filter(k=>k.startsWith('backer|')).map(k=>gm[k]):[],depth:d.depth,wall:null,c:null,sz:null,R:0};tintBand();
+ const band=bandVC?Object.keys(gm).filter(k=>k.startsWith('backer|')).map(k=>gm[k]):[];
  const demoCell=p.mech==='hinge'?[0,p.rows-1]:[0,0];
  for(const q of M.pz.panels){
-  const g=new THREE.Group();g.position.set(q.c0*d.px,q.r0*d.py,0);root.add(g);
-  g.add(obj(gm['backer|'+q.sig],bandVC?MAT.backerVC:MAT.backer));
-  if(gm['front|'+q.sig]){const f=obj(gm['front|'+q.sig],MAT.front);g.add(f);if(q.c0===0&&q.r0===0)demo.frame=f}
+  const g=new THREE.Group();g.position.set(q.c0*d.px,q.r0*d.py,0);into.add(g);
+  g.add(obj(gm['backer|'+q.sig],bandVC?mt.backerVC:mt.backer));
+  if(gm['front|'+q.sig]){const f=obj(gm['front|'+q.sig],mt.front);g.add(f);if(q.c0===0&&q.r0===0)demo.frame=f}
  }
  for(let c=0;c<p.cols;c++)for(let r=0;r<p.rows;r++){
   const ox=c*d.px,oy=r*d.py,isDemo=c===demoCell[0]&&r===demoCell[1];
-  const ai=(p.rows-1-r)*p.cols+c,art=ART[ai],face=art?artMat(art,p):isDemo&&!ART.some(Boolean)?MAT.hot:((c+r)%2?MAT.card2:MAT.card);
-  const card=makeCard(p,face,art);card.userData.slot=ai;CARDS.push(card);
+  const ai=(p.rows-1-r)*p.cols+c,art=list[ai],face=art?artMat(art,p):hot&&isDemo&&!list.some(Boolean)?MAT.hot:((c+r)%2?MAT.card2:MAT.card);
+  const card=makeCard(p,face,art,look);card.userData.slot=ai;cards.push(card);
   if(p.mech==='tilt'){
-   const piv=new THREE.Group();piv.position.set(ox,oy+d.PY,d.PZ);root.add(piv);
+   const piv=new THREE.Group();piv.position.set(ox,oy+d.PY,d.PZ);into.add(piv);
    const inner=new THREE.Group();inner.position.set(0,-d.PY,-d.PZ);piv.add(inner);
-   inner.add(obj(gm['body|cell'],MAT.body),obj(gm['front|cell'],MAT.front));
+   inner.add(obj(gm['body|cell'],mt.body),obj(gm['front|cell'],mt.front));
    card.position.set(d.px/2,d.byB+p.cardH/2,d.zch+0.1+p.sleeve/2);inner.add(card);
    if(isDemo){demo.pivot=piv;demo.card=card;demo.cardY=card.position.y}
   }else if(p.mech==='hinge'){
-   const piv=new THREE.Group();piv.position.set(ox,oy+d.HY,d.HZ);root.add(piv);
-   const f=obj(gm['front|cell'],MAT.front);f.position.set(0,-d.HY,-d.HZ);piv.add(f); // MAT.front carries the body colour on drop-down
-   card.position.set(ox+d.px/2,oy+d.by+p.cardH/2,d.BT-d.pd+0.1+p.sleeve/2);root.add(card);
+   const piv=new THREE.Group();piv.position.set(ox,oy+d.HY,d.HZ);into.add(piv);
+   const f=obj(gm['front|cell'],mt.front);f.position.set(0,-d.HY,-d.HZ);piv.add(f); // mt.front carries the body colour on drop-down
+   card.position.set(ox+d.px/2,oy+d.by+p.cardH/2,d.BT-d.pd+0.1+p.sleeve/2);into.add(card);
    if(isDemo){demo.pivot=piv;demo.card=card;demo.cardZ=card.position.z}
   }else{
-   card.position.set(ox+d.px/2,oy+d.by+p.cardH/2,d.BT-d.pd+0.1+p.sleeve/2);root.add(card);
+   card.position.set(ox+d.px/2,oy+d.by+p.cardH/2,d.BT-d.pd+0.1+p.sleeve/2);into.add(card);
    if(isDemo){demo.card=card;demo.cardZ=card.position.z}
   }
  }
- if(M.FR){const fm=MAT.frame;
+ if(M.FR){const fm=mt.frame;
   for(const sg of M.FR.segs){const o=obj(gm['frame|'+sg.sig],fm),F=M.FR;
    const f=F.off;
    if(sg.side==='top'){o.position.set(sg.a+f,F.gh+F.g+f,0)}
    if(sg.side==='bottom'){o.rotation.z=Math.PI;o.position.set(sg.b+f,-F.g+f+sg.e,0)}
    if(sg.side==='left'){o.rotation.z=Math.PI/2;o.position.set(-F.g+f,sg.a+f,0)}
    if(sg.side==='right'){o.rotation.z=-Math.PI/2;o.position.set(F.gw+F.g+f,sg.b+f,0)}
-   root.add(o)}}
+   into.add(o)}}
+ return {demo,cards,band}}
+// a small Front view picture of the open wall, for the saved list
+function snapThumb(){try{if(!renderer||!model||model.error||coll.on)return undefined;const pos=cam.position.clone(),tgt=orbit.target.clone(),m=camMode;
+ camMode='front';frameCam();for(const c of CARDS)if(c.userData.ol)c.userData.ol.visible=false;renderer.render(scene,cam);
+ const src=renderer.domElement,k=Math.min(1,320/Math.max(src.width,src.height)),cv=document.createElement('canvas');cv.width=Math.round(src.width*k);cv.height=Math.round(src.height*k);
+ const x=cv.getContext('2d');x.fillStyle=P.bg;x.fillRect(0,0,cv.width,cv.height);x.drawImage(src,0,0,cv.width,cv.height);const url=cv.toDataURL('image/jpeg',0.82);
+ camMode=m;cam.position.copy(pos);orbit.target.copy(tgt);orbit.update();markCards();return DATA_RE.test(url)?url:undefined}catch(e){return undefined}}
+let POPS=0;
+function populate(M,p){
+ POPS++;disposeRoot();demo={};CARDS.length=0;const d=M.d;applyColors(p);
+ const fg=frameGroup(M,p,ART,MAT,P,root,true);demo=fg.demo;CARDS.push(...fg.cards);
+ STAGE={band:fg.band,depth:d.depth,wall:null,c:null,sz:null,R:0};tintBand();
  bbox=new THREE.Box3().setFromObject(root);
  {const c=bbox.getCenter(new THREE.Vector3()),sz=bbox.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y)*0.5+20;
   scene.background=new THREE.Color(P.bg);
@@ -1293,12 +1396,23 @@ function frameCam(){
  const dir=camMode==='front'?new THREE.Vector3(0,0,1):camMode==='side'?new THREE.Vector3(1,0.15,0.35):new THREE.Vector3(-0.45,0.28,1);
  dir.normalize();cam.position.copy(c).addScaledVector(dir,dist);cam.near=dist/100;cam.far=dist*20;cam.updateProjectionMatrix();orbit.target.copy(c);orbit.update();
 }
-function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h||!renderer)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h||!renderer)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(coll.on)collCam()}
 new ResizeObserver(()=>{resize()}).observe(view);
 view.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
-view.addEventListener('drop',e=>{e.preventDefault();const i=cardAt(e.clientX,e.clientY);addArt(e.dataTransfer.files,i>=0&&i<nSlots()?i:-1)});
-(function loop(){if(!renderer)return;requestAnimationFrame(loop);orbit.update();renderer.render(scene,cam)})();
-document.getElementById('cams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;camMode=b.dataset.cam;document.querySelectorAll('#cams button').forEach(x=>x.setAttribute('aria-pressed',x===b));frameCam()});
+view.addEventListener('drop',e=>{e.preventDefault();if(coll.on)return;const i=cardAt(e.clientX,e.clientY);addArt(e.dataTransfer.files,i>=0&&i<nSlots()?i:-1)});
+// collection state (the collection code is further down); declared here because the render loop reads it
+const COLL_KEY='cardframe.collection';
+const coll={on:false,scene:new THREE.Scene(),cam:new THREE.OrthographicCamera(-1,1,1,-1,1,20000),root:new THREE.Group(),items:new Map(),wall:null,guides:null,busy:false,seq:0,
+ L:{wallW:2000,wallH:1400,bg:'#ECEAE6',gap:50,pos:{},hide:[]},view:{cx:1000,cy:700,zoom:1}};
+try{const o=JSON.parse(localStorage.getItem(COLL_KEY)||'null');if(o&&typeof o==='object'){const L=coll.L;
+ if(+o.wallW>=200&&+o.wallW<=20000)L.wallW=+o.wallW;if(+o.wallH>=200&&+o.wallH<=20000)L.wallH=+o.wallH;if(/^#[0-9a-f]{6}$/i.test(o.bg||''))L.bg=o.bg;if(+o.gap>=0&&+o.gap<=1000)L.gap=+o.gap;
+ if(o.pos&&typeof o.pos==='object')for(const [k,v] of Object.entries(o.pos))if(v&&isFinite(+v.x)&&isFinite(+v.y))L.pos[k]={x:+v.x,y:+v.y};if(Array.isArray(o.hide))L.hide=o.hide.filter(x=>typeof x==='string')}}catch(e){}
+const saveColl=()=>{try{localStorage.setItem(COLL_KEY,JSON.stringify(coll.L))}catch(e){}};
+(function loop(){if(!renderer)return;requestAnimationFrame(loop);if(coll.on){renderer.render(coll.scene,coll.cam);return}orbit.update();renderer.render(scene,cam)})();
+const camClick=e=>{const b=e.target.closest('[data-cam]');if(!b)return;camMode=b.dataset.cam;document.querySelectorAll('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cam===camMode));frameCam()};
+document.getElementById('cams').addEventListener('click',camClick);document.getElementById('camsOver').addEventListener('click',e=>{if(e.target.id==='playOver'){playBtn.click();e.target.setAttribute('aria-pressed',!!playing);e.target.textContent=playing?'Stop':'Play';return}camClick(e)});
+document.getElementById('viewSel').addEventListener('change',e=>tab(e.target.value));
+document.getElementById('readSum').addEventListener('click',e=>{const r=document.getElementById('read'),o=r.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)});
 
 /* ---------------- loading demo ---------------- */
 const demoEl=document.getElementById('demo'),demoLbl=document.getElementById('demoLbl'),playBtn=document.getElementById('play');
@@ -1367,22 +1481,50 @@ function renderPlates(M,p){PLATES_M=M;
 const PLA_PER_KG=17.5;   // filament price for the cost estimate, in dollars per kg spool
 function grams(pt){const t=pt.size[2];const f=Math.min(1,(1.6+0.15*Math.max(0,t-1.6))/t+0.12);return pt.vol/1000*1.24*f*pt.count}
 function setFlag(M){const f=document.getElementById('flag'),n=k=>M.checks.filter(c=>c[0]===k).length,e=n('err'),w=n('warn');
+ {const fb=document.getElementById('flagFix'),i=M.checks.findIndex(c=>c[0]==='err'&&c[2]);fb.hidden=i<0;if(i>=0){fb.dataset.fix=i;fb.textContent=fixLabel(M.checks[i][2])}}
  f.className=e?'err':w?'warn':'';f.textContent=e?`${e} problem${e>1?'s':''} to fix before download`:w?`${w} warning${w>1?'s':''}, see checks`:'All fit checks pass';
  if(e)setStat('Fix the red checks to download print files.',true);else if(expStat.classList.contains('err')&&/red checks/.test(expStat.textContent))setStat('')}
-function renderParts(M){document.getElementById('parts').innerHTML=`<thead><tr><th>Part</th><th>Size</th><th style="text-align:right">Qty</th><th>Print</th></tr></thead><tbody>${M.parts.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${fmt(x.size[0])} × ${fmt(x.size[1])} × ${fmt(x.size[2])}</td><td class="n">${x.count}</td><td>${x.orient||{backer:'Wall side down',front:'Face down',body:'Back down',key:'Flat'}[x.kind]}</td></tr>`).join('')}</tbody>`}
+// the wall seen from the back (the side you assemble face down): every piece with its name, the frame strip codes,
+// keys and keyholes. file=true gives a standalone SVG with its own colors, for the zip.
+function wallMap(M,file){const p=M.p,d=M.d,E=p.edge||0,F=M.FR,fb=F?F.g+F.B:0,W=p.cols*d.px,H=p.rows*d.py;
+ const x0=-E-fb,x1=W+E+fb,y0=-E-fb,y1=H+E+fb,pad=16,top=30,vw=x1-x0+2*pad,vh=y1-y0+2*pad+top;
+ const X=x=>(x1-(x-x0))-x0+pad,Y=y=>y1-y+pad+top,R=(a,b,c,e)=>{const xa=X(c),xb=X(a);return [Math.min(xa,xb),Y(e),Math.abs(xb-xa),e-b]};   // mirrored left to right
+ const C=file?{bg:'#ffffff',ink:'#161616',mute:'#6b6b68',line:'#9a9a96',fill:'#f2f2f0',frame:'#e6e6e3',key:'#c12e1f'}:{bg:'none',ink:'var(--ink)',mute:'var(--mute)',line:'var(--line2)',fill:'var(--hover)',frame:'var(--line)',key:'var(--bad)'};
+ const fs=Math.max(3,Math.min(6.5,d.px*0.075)),o=[],t=(x,y,str,k=fs,col=C.ink,w=400)=>o.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${k.toFixed(1)}" fill="${col}" font-weight="${w}" text-anchor="middle" dominant-baseline="middle">${esc(str)}</text>`);
+ const rect=(r,fill,stroke,dash)=>o.push(`<rect x="${r[0].toFixed(1)}" y="${r[1].toFixed(1)}" width="${r[2].toFixed(1)}" height="${r[3].toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="0.6"${dash?' stroke-dasharray="2 2"':''}/>`);
+ if(F)for(const sg of F.segs){const f=F.off,B=F.B,g=F.g;let r;
+  if(sg.side==='top')r=R(sg.a+f,H+E+g,sg.b+f,H+E+g+B);if(sg.side==='bottom')r=R(sg.a+f,-E-g-B,sg.b+f,-E-g);
+  if(sg.side==='left')r=R(-E-g-B,sg.a+f,-E-g,sg.b+f);if(sg.side==='right')r=R(W+E+g,sg.a+f,W+E+g+B,sg.b+f);
+  rect(r,C.frame,C.line);
+  sg.tong.forEach((tg,i)=>{const code=sg.codes&&sg.codes[i];if(!code||!labelsOn(p))return;let x,y;
+   if(sg.side==='top'){x=sg.a+tg+f;y=H+E+g+B/2}if(sg.side==='bottom'){x=sg.b-tg+f;y=-E-g-B/2}if(sg.side==='left'){x=-E-g-B/2;y=sg.a+tg+f}if(sg.side==='right'){x=W+E+g+B/2;y=sg.b-tg+f}
+   t(X(x),Y(y),code,fs*0.9,C.ink,500)})}
+ for(const q of M.pz.panels){const Eb=p.mech==='hinge'?0:E,a=q.c0*d.px-(q.L?E:0),b=q.r0*d.py-(q.B?Eb:0),c=(q.c0+q.nc)*d.px+(q.R?E:0),e=(q.r0+q.nr)*d.py+(q.T?E:0);
+  rect(R(a,b,c,e),C.fill,C.mute);
+  for(let i=0;i<q.nc;i++)for(let j=0;j<q.nr;j++){const cx=(q.c0+i)*d.px,cy=(q.r0+j)*d.py;rect(R(cx+d.bx,cy+d.by,cx+d.bx+d.pw,cy+d.by+d.ph),'none',C.line,true);
+   if(p.keyholes&&j===q.nr-1){const yh=cy+d.py-d.byT-22;o.push(`<rect x="${(X(cx+d.px/2)-2.3).toFixed(1)}" y="${Y(yh+8).toFixed(1)}" width="4.6" height="12.6" rx="2.3" fill="none" stroke="${C.mute}" stroke-width="0.6"/>`)}}
+  const pt=M.parts.find(x=>x.kind==='backer'&&x.sig===q.sig),nm=pt?pt.name:'',[n1s,...rest]=nm.split(', '),mx=X((a+c)/2),my=Y((b+e)/2);
+  t(mx,my-fs*0.7,n1s,fs,C.ink,500);if(rest.length)t(mx,my+fs*0.7,rest.join(', '),fs*0.85,C.mute)}
+ if(M.nKeys){const bow=(x,y,rot)=>{const r=bowtie(0).map(([u,v])=>rot?[-v,u]:[u,v]);o.push(`<polygon points="${r.map(([u,v])=>`${X(x+u).toFixed(1)},${Y(y+v).toFixed(1)}`).join(' ')}" fill="${C.key}" opacity="0.8"/>`)};
+  for(const q of M.pz.panels){if(q.c0>0)for(let j=0;j<q.nr;j++)bow(q.c0*d.px,(q.r0+j+0.5)*d.py,false);if(q.r0>0)for(let i=0;i<q.nc;i++)bow((q.c0+i+0.5)*d.px,q.r0*d.py,true)}}
+ t(vw/2,14,`Seen from the back, as you assemble it face down. Left and right are swapped. ${M.nKeys?'Red: bowtie keys. ':''}${p.keyholes?'Slots: keyholes.':''}`,Math.max(5,fs*0.95),C.mute);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw.toFixed(1)} ${vh.toFixed(1)}"${file?` width="${(vw*3.7795).toFixed(0)}" height="${(vh*3.7795).toFixed(0)}" font-family="Helvetica, Arial, sans-serif"`:''}>${file?`<rect width="100%" height="100%" fill="${C.bg}"/>`:''}${o.join('')}</svg>`}
+function renderParts(M){document.getElementById('wallmap').innerHTML=wallMap(M,false);document.getElementById('parts').innerHTML=`<thead><tr><th>Part</th><th>Size</th><th style="text-align:right">Qty</th><th>Print</th></tr></thead><tbody>${M.parts.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${fmt(x.size[0])} × ${fmt(x.size[1])} × ${fmt(x.size[2])}</td><td class="n">${x.count}</td><td>${x.orient||{backer:'Wall side down',front:'Face down',body:'Back down',key:'Flat'}[x.kind]}</td></tr>`).join('')}</tbody>`}
 function report(M,p){
  const chk=document.getElementById('checks');
  chk.innerHTML=M.checks.map(([k,s])=>`<li class="${k==='ok'?'':k}"></li>`).join('');
- [...chk.children].forEach((li,i)=>li.append(document.createTextNode(M.checks[i][1])));
+ [...chk.children].forEach((li,i)=>{const [k,t,m]=M.checks[i];const sp=document.createElement('span');sp.textContent=t;li.append(sp);if(m&&(k==='err'||k==='warn')){const b=document.createElement('button');b.className='fixbtn';b.type='button';b.dataset.fix=i;b.textContent=fixLabel(m);sp.append(document.createElement('br'),b)}});
+ markFields();
  const steps=document.getElementById('steps'),tbl=document.getElementById('parts');
  if(M.error){['figSize','figPieces','figPlates','figGrams'].forEach(id=>document.getElementById(id).textContent='–');document.getElementById('figCost').textContent='';tbl.innerHTML='';steps.innerHTML='';document.getElementById('export').disabled=true;setFlag(M);return}
  const d=M.d,E=M.p.edge,fb=M.FR?2*(M.FR.g+M.FR.B):0;const w=p.cols*d.px+2*E+fb,h=p.rows*d.py+2*E+fb-(M.p.mech==='hinge'&&!M.FR?E:0);
  document.getElementById('figSize').innerHTML=`${Math.round(w)} × ${Math.round(h)}<i>mm</i>`;
+ {const g=M.parts.reduce((a,x)=>a+grams(x),0),pc=M.parts.reduce((a,x)=>a+x.count,0);document.getElementById('readSum').textContent=`${Math.round(w)} × ${Math.round(h)} mm · ${pc} pieces · ${M.plates.length} plate${M.plates.length===1?'':'s'} · ${Math.round(g)} g · $${(g/1000*PLA_PER_KG).toFixed(2)}`}
  const pieces=M.parts.reduce((a,x)=>a+x.count,0);
  document.getElementById('figPieces').textContent=pieces;
  document.getElementById('figPlates').textContent=M.plates.length;
  {const g=M.parts.reduce((a,x)=>a+grams(x),0),fg=document.getElementById('figGrams');fg.innerHTML=Math.round(g)+'<i>g</i>';document.getElementById('figCost').textContent=' · $'+(g/1000*PLA_PER_KG).toFixed(2);fg.title=`About ${Math.round(g)} g of PLA, about $${(g/1000*PLA_PER_KG).toFixed(2)} at $${PLA_PER_KG.toFixed(2)} per kg`}
- if(M.preview)tbl.innerHTML='<tbody><tr><td class="spec">Preparing the parts list…</td></tr></tbody>';else renderParts(M);
+ if(M.preview){tbl.innerHTML='<tbody><tr><td class="spec">Preparing the parts list…</td></tr></tbody>';document.getElementById('wallmap').innerHTML=''}else renderParts(M);
  const top=M.pz.panels.filter(q=>q.T).reduce((a,q)=>a+q.nc,0);
  const pins='';
  document.getElementById('hardware').textContent=`Card pitch ${fmt(d.px)} × ${fmt(d.py)} mm · depth ${fmt(d.depth)} mm · ${p.keyholes?`${top} keyholes along the top row for #6 screws`:'no keyholes'}${M.nKeys?` · ${M.nKeys} keys${p.keyFit==='both'?' in each of two sets':''}`:''}${pins}.`;
@@ -1394,7 +1536,7 @@ function report(M,p){
  }[p.mech];
  if(M.FR)S.splice(2,0,`Outer frame: print the strips back down with ironing on. With the grid face down, press each strip's dovetail tongues into the open key sockets along the outside edge. The top and bottom strips carry the corners.${labelsOn(p)?' Each tongue is engraved with a code (T1, T2 along the top, B along the bottom, L and R down the sides, counted from the top left as seen from the front) that matches the code next to its socket on the back of the grid.':''}`);
  steps.innerHTML=S.map(s=>'<li></li>').join('');[...steps.children].forEach((li,i)=>li.textContent=S[i]);
- const hasErr=M.checks.some(c=>c[0]==='err');document.getElementById('export').disabled=hasErr;setFlag(M);
+ const hasErr=M.checks.some(c=>c[0]==='err');document.getElementById('export').disabled=hasErr;{const e2=document.getElementById('export2');if(e2)e2.disabled=hasErr}setFlag(M);
  document.getElementById('spec').textContent=document.getElementById('hardware').textContent;
 }
 
@@ -1431,7 +1573,7 @@ let dlP=null,dlTried=false;
 const getDL=()=>{if(!window.claude?.use)return Promise.resolve(null);if(!dlP||dlTried){dlTried=false;dlP=window.claude.use('downloads').then(x=>{if(!x)dlTried=true;return x}).catch(()=>{dlTried=true;return null})}return dlP};
 getDL();
 const expBtn=document.getElementById('export'),expStat=document.getElementById('exportStatus');
-const setStat=(t,isErr)=>{expStat.textContent=t;expStat.classList.toggle('err',!!isErr)};
+const setStat=(t,isErr)=>{expStat.textContent=t;expStat.classList.toggle('err',!!isErr);if(t&&!document.getElementById('exportBox').offsetParent&&!/^Preparing/.test(t))say(t)};
 async function saveZip(data,fname,btn,type='application/zip'){
   const dl=await getDL();
   if(dl){
@@ -1450,7 +1592,8 @@ expBtn.addEventListener('click',async()=>{
   const files=[],used=new Set(),uniq=n=>{let u=n,k=2;while(used.has(u))u=n.replace(/(\.\w+)$/,`_${k++}$1`);used.add(u);return u};
   M.plates.forEach((pl,i)=>files.push({name:uniq(`plates/plate_${String(i+1).padStart(2,'0')}_${slug(plateTitle(pl,p))}.3mf`),data:threemf(pl,p)}));
   M.parts.forEach(pt=>files.push({name:uniq(`parts/${slug(pt.name)}_x${pt.count}.stl`),data:stl(pt.print)}));
-  const lines=[`CARD FRAME, ${MECH[p.mech].name} mechanism`,`${p.cols} x ${p.rows} cards, ${p.cardW} x ${p.cardH} mm sleeves, wall ${document.getElementById('figSize').textContent.replace(/(\d)mm$/,'$1 mm')}`,`About ${Math.round(M.parts.reduce((a,x)=>a+grams(x),0))} g of PLA, about $${(M.parts.reduce((a,x)=>a+grams(x),0)/1000*PLA_PER_KG).toFixed(2)} at $${PLA_PER_KG.toFixed(2)} per kg`,'',...M.parts.map(x=>`${x.count} x ${x.name}  (${fmt(x.size[0])} x ${fmt(x.size[1])} x ${fmt(x.size[2])} mm)`),'','plates/ : one 3MF per build plate, arranged for a '+p.bedX+' x '+p.bedY+' mm bed.','parts/  : one STL per unique part, already in print orientation.','','Steps:',...[...document.querySelectorAll('#steps li')].map((li,i)=>`${i+1}. ${li.textContent}`),'','Filament per plate (colors are approximate):',...M.plates.map((pl,i)=>`plate ${String(i+1).padStart(2,'0')} (${plateTitle(pl,p)}): ${colorName(p.mech==='hinge'&&pl.kind==='backer'?colorOf('backer'):colorOf(pl.kind))}`),'','Settings: '+JSON.stringify(p)];
+  const lines=[`CARD FRAME, ${MECH[p.mech].name} mechanism`,`${p.cols} x ${p.rows} cards, ${p.cardW} x ${p.cardH} mm sleeves, wall ${document.getElementById('figSize').textContent.replace(/(\d)mm$/,'$1 mm')}`,`About ${Math.round(M.parts.reduce((a,x)=>a+grams(x),0))} g of PLA, about $${(M.parts.reduce((a,x)=>a+grams(x),0)/1000*PLA_PER_KG).toFixed(2)} at $${PLA_PER_KG.toFixed(2)} per kg`,'',...M.parts.map(x=>`${x.count} x ${x.name}  (${fmt(x.size[0])} x ${fmt(x.size[1])} x ${fmt(x.size[2])} mm)`),'','plates/ : one 3MF per build plate, arranged for a '+p.bedX+' x '+p.bedY+' mm bed.','parts/  : one STL per unique part, already in print orientation.','wall_map.svg : the wall seen from the back, with every piece, code, key and keyhole.','','Steps:',...[...document.querySelectorAll('#steps li')].map((li,i)=>`${i+1}. ${li.textContent}`),'','Filament per plate (colors are approximate):',...M.plates.map((pl,i)=>`plate ${String(i+1).padStart(2,'0')} (${plateTitle(pl,p)}): ${colorName(p.mech==='hinge'&&pl.kind==='backer'?colorOf('backer'):colorOf(pl.kind))}`),'','Settings: '+JSON.stringify(p)];
+  files.push({name:'wall_map.svg',data:wallMap(M,true)});
   files.push({name:'README.txt',data:lines.join('\n')});
   const data=zip(files),fname=`card_frame_${p.cols}x${p.rows}_${p.mech}.zip`;
   await saveZip(data,fname,expBtn);
@@ -1485,11 +1628,13 @@ async function runFitTests(fitBtn){
 }
 
 /* ---------------- tabs + build loop ---------------- */
-const PANES={'3d':['tab3d','view'],plates:['tabPlates','plates'],parts:['tabParts','partsPane'],checks:['tabChecks','checksPane']};
-function tab(which){for(const [k,[b,p]] of Object.entries(PANES)){document.getElementById(b).setAttribute('aria-pressed',k===which);document.getElementById(p).hidden=k!==which}
+const PANES={'3d':['tab3d','view'],plates:['tabPlates','plates'],parts:['tabParts','partsPane'],checks:['tabChecks','checksPane'],coll:['tabColl','view']};let VIEW='3d';
+function tab(which){const was=VIEW;VIEW=which;const show=PANES[which][1];for(const [k,[b,p]] of Object.entries(PANES)){document.getElementById(b).setAttribute('aria-pressed',k===which);document.getElementById(p).hidden=p!==show}
+ document.getElementById('stage').classList.toggle('coll',which==='coll');if(which==='coll'&&was!=='coll'){collEnter()}else if(which!=='coll'&&was==='coll')collExit();const vs=document.getElementById('viewSel');if(vs)vs.value=which;
  const is3=which==='3d';document.querySelectorAll('#cams button').forEach(x=>x.hidden=!is3);document.getElementById('demoRow').style.visibility=is3?'visible':'hidden';if(is3)resize();refreshViews()}
 for(const [k,[b]] of Object.entries(PANES))document.getElementById(b).onclick=()=>tab(k);
 document.getElementById('flag').onclick=()=>tab('checks');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b||!model||!model.checks)return;const c=model.checks[+b.dataset.fix];if(c&&c[2])applyFix(c[2])});
 const platesEl=document.getElementById('plates');
 
 let timer=null,lastKey='';const busy=document.getElementById('busy'),overlay=document.getElementById('overlay');
@@ -1542,7 +1687,7 @@ function sourceAt(e){
  const sl=t.closest('[data-slot]');if(sl&&ART[+sl.dataset.slot]){const i=+sl.dataset.slot;return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url}}
  const bn=t.closest('[data-bench]');if(bn&&!t.closest('[data-unbench]')){const o=BENCH[+bn.dataset.bench];return o?{kind:'bench',from:{type:'bench'},item:o,url:o.url}:null}
  const pr=t.closest('[data-park]');if(pr&&!t.closest('[data-unpark]')){const o=PARK[+pr.dataset.park];return o?{kind:'park',from:{type:'park'},item:o,url:o.url}:null}
- if(renderer&&t===renderer.domElement&&PTAB==='cards'){const i=cardAt(e.clientX,e.clientY);if(i>=0&&ART[i])return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url,fromModel:true}}
+ if(renderer&&t===renderer.domElement&&PTAB==='cards'&&!coll.on){const i=cardAt(e.clientX,e.clientY);if(i>=0&&ART[i])return {kind:'slot',from:{type:'slot',i},item:ART[i],url:ART[i].url,fromModel:true}}
  return null}
 document.addEventListener('pointerdown',e=>{if(e.button!==0)return;const src=sourceAt(e);if(!src)return;
  if(src.fromModel)orbit.enabled=false;
@@ -1551,7 +1696,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
  if(!drag.on){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.on=true;ghost.hidden=false;benchEl.classList.add('drop');ghost.firstChild.style.backgroundImage=drag.src.url?`url('${drag.src.url}')`:'';document.documentElement.classList.add('dragging')}
  ghost.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;const d=dropTarget(e.clientX,e.clientY);ghost.lastChild.textContent=d?d.label:(drag.src.kind==='new'?'':'cancel');
  ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));if(d&&d.type==='slot'){const s=ctl.querySelector(`[data-slot="${d.i}"]`);s&&s.classList.add('over')}});
-async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.enabled=true;ghost.hidden=true;benchEl.classList.remove('drop');document.documentElement.classList.remove('dragging');ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));
+async function endDrag(e,cancel){if(!drag)return;const g=drag;drag=null;orbit.enabled=!coll.on;ghost.hidden=true;benchEl.classList.remove('drop');document.documentElement.classList.remove('dragging');ctl.querySelectorAll('.slot.over').forEach(x=>x.classList.remove('over'));
  if(!g.on||cancel)return;eatClick=true;setTimeout(()=>eatClick=false,0);
  const d=dropTarget(e.clientX,e.clientY);if(!d)return;
  if(g.src.kind==='new'){artSearch.msg=`Adding ${g.src.card.name}…`;renderControls();
@@ -1563,14 +1708,122 @@ document.addEventListener('click',e=>{if(eatClick){e.stopPropagation();e.prevent
 // in the Cards tab a click on a model card selects it, and hovering shows an outline and a grab cursor
 if(renderer){const cv=renderer.domElement;let down=null,hovRaf=0,hx=0,hy=0;
  cv.addEventListener('pointerdown',e=>{down=e.button===0?{x:e.clientX,y:e.clientY,id:e.pointerId}:null});
- cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||d.id!==e.pointerId||PTAB!=='cards'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>=6)return;const i=cardAt(e.clientX,e.clientY);select(i>=0&&i<nSlots()&&i!==artSel?i:-1)});
- const hover=()=>{hovRaf=0;const i=PTAB==='cards'&&!drag?cardAt(hx,hy):-1,h=i>=0&&i<nSlots()?i:-1;cv.style.cursor=h<0?'':ART[h]?'grab':'pointer';if(h!==hoverSlot){hoverSlot=h;markCards()}};
+ cv.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||d.id!==e.pointerId||coll.on||PTAB!=='cards'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>=6)return;const i=cardAt(e.clientX,e.clientY);select(i>=0&&i<nSlots()&&i!==artSel?i:-1)});
+ const hover=()=>{hovRaf=0;if(coll.on)return;const i=PTAB==='cards'&&!drag?cardAt(hx,hy):-1,h=i>=0&&i<nSlots()?i:-1;cv.style.cursor=h<0?'':ART[h]?'grab':'pointer';if(h!==hoverSlot){hoverSlot=h;markCards()}};
  cv.addEventListener('pointermove',e=>{if(e.buttons){if(hoverSlot>=0){hoverSlot=-1;cv.style.cursor='';markCards()}return}hx=e.clientX;hy=e.clientY;if(!hovRaf)hovRaf=requestAnimationFrame(hover)});
  cv.addEventListener('pointerleave',()=>{if(hoverSlot>=0){hoverSlot=-1;markCards()}cv.style.cursor=''});}
 renderParked();
+// ---------------- collection: every saved frame in 3D on one wall, at true scale ----------------
+// Frames are built from their saved settings (preview build, labels off), with their own colors, sleeves and art.
+// Positions are millimetres from the wall's bottom-left corner. Dragging snaps to other frames' edges and centres,
+// to the wall edges, and to an even gap between frames.
+coll.scene.add(coll.root);coll.scene.background=new THREE.Color(0x0f0f10);
+{const h=new THREE.HemisphereLight(0xffffff,0x8a8a8a,1.5),s1=new THREE.DirectionalLight(0xffffff,1.6),f=new THREE.DirectionalLight(0xffffff,0.45);
+ s1.castShadow=true;s1.shadow.mapSize.set(2048,2048);s1.shadow.bias=-0.0004;s1.shadow.normalBias=0.6;f.position.set(1,-0.3,0.6);coll.scene.add(h,s1,s1.target,f);coll.sun=s1}
+const collEl=document.getElementById('collUI'),collInfo=document.getElementById('collInfo');
+const collFrames=()=>SAVED.filter(o=>o.type==='frame');
+// materials for one saved frame, colored from its own settings
+function frameMats(p){const m={};for(const k of ['backer','front','body','frame'])m[k]=MAT[k].clone();m.backerVC=MAT.backerVC.clone();
+ m.backer.color.set(colorOfP(p,'backer'));m.front.color.set(p.mech==='hinge'?colorOfP(p,'backer'):colorOfP(p,'front'));m.body.color.set(colorOfP(p,'body'));m.frame.color.set(colorOfP(p,'frame'));return m}
+function disposeGroup(g){g.traverse(o=>{if(o.geometry&&!o.isLineSegments){o.geometry.userData.edges?.dispose();o.geometry.dispose()}})}
+// build (or reuse) the 3D model of one saved frame
+async function collItem(o){const have=coll.items.get(o.id);if(have&&have.t===o.t)return have;
+ if(have){if(have.g){coll.root.remove(have.g);disposeGroup(have.g);Object.values(have.mt||{}).forEach(m=>m.dispose())}coll.items.delete(o.id)}
+ const p={...DEF,...cleanSettings(o.p),cp:{...cleanSettings(o.p).cp}},art=(o.art||[]).map(a=>readItem(a));await hydrate(art.filter(Boolean));
+ let M;try{M=build({...p,labels:false})}catch(e){console.error(e);freePool();M={error:'This frame could not be built.'}}
+ if(M.error){const it={id:o.id,t:o.t,name:o.name,error:M.error};coll.items.set(o.id,it);return it}
+ const inner=new THREE.Group(),g=new THREE.Group(),mt=frameMats(p);
+ const fg=frameGroup(M,p,art.map(a=>a&&!a.missing?a:null),mt,{finish:p.finish,holoOn:false,holoPattern:p.holoPattern},inner,false);
+ if(fg.band.length){const hi=new THREE.Color(colorOfP(p,'backer')),lo=hi.clone().multiplyScalar(0.8);for(const gg of fg.band){const pos=gg.attributes.position,col=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){const c=pos.getZ(i)>M.d.depth-0.05?hi:lo;col[3*i]=c.r;col[3*i+1]=c.g;col[3*i+2]=c.b}gg.setAttribute('color',new THREE.BufferAttribute(col,3))}}
+ const bb=new THREE.Box3().setFromObject(inner);inner.position.set(-bb.min.x,-bb.min.y,0);g.add(inner);g.userData.collId=o.id;
+ const gr=M.parts.reduce((a,x)=>a+grams(x),0),sz=bb.getSize(new THREE.Vector3());
+ const it={id:o.id,t:o.t,name:o.name,g,mt,w:sz.x,h:sz.y,grams:gr};coll.items.set(o.id,it);return it}
+// new frames go in the first free spot, left to right and top to bottom, with the gap between them
+function placeNew(it){const L=coll.L,gap=L.gap,placed=[...coll.items.values()].filter(x=>x.g&&x!==it&&L.pos[x.id]&&!L.hide.includes(x.id));
+ const hit=(x,y)=>placed.some(o=>{const q=L.pos[o.id];return x<q.x+o.w+gap-0.01&&x+it.w+gap>q.x+0.01&&y<q.y+o.h+gap-0.01&&y+it.h+gap>q.y+0.01});
+ for(let y=L.wallH-gap-it.h;y>=-L.wallH;y-=25)for(let x=gap;x<=Math.max(gap,L.wallW-gap-it.w);x+=25)if(!hit(x,y))return {x,y};return {x:gap,y:L.wallH-gap-it.h}}
+// Arrange: rows from the top, the gap between frames, the whole block centred on the wall
+function arrange(){const L=coll.L,gap=L.gap,list=[...coll.items.values()].filter(x=>x.g&&!L.hide.includes(x.id)).sort((a,b)=>b.h-a.h);if(!list.length)return;
+ const rows=[];let row=null;for(const it of list){if(!row||row.w+gap+it.w>L.wallW-2*gap&&row.items.length){row={items:[],w:-gap,h:0};rows.push(row)}row.items.push(it);row.w+=gap+it.w;row.h=Math.max(row.h,it.h)}
+ const total=rows.reduce((a,r)=>a+r.h,0)+gap*(rows.length-1);let y=(L.wallH+total)/2;
+ for(const r of rows){let x=(L.wallW-r.w)/2;y-=r.h;for(const it of r.items){L.pos[it.id]={x:Math.round(x),y:Math.round(y+(r.h-it.h)/2)};x+=it.w+gap}y-=gap}
+ saveColl();layoutColl();say('Arranged the frames on the wall.')}
+function wallMesh(){const L=coll.L;if(coll.wall){coll.root.remove(coll.wall);coll.wall.geometry.dispose()}
+ const w=new THREE.Mesh(new THREE.PlaneGeometry(L.wallW,L.wallH),new THREE.MeshStandardMaterial({color:L.bg,roughness:0.95}));w.position.set(L.wallW/2,L.wallH/2,-0.25);w.receiveShadow=true;coll.root.add(w);coll.wall=w;
+ const s=coll.sun,R=Math.max(L.wallW,L.wallH);s.position.set(L.wallW/2-0.5*R,L.wallH/2+0.8*R,R);s.target.position.set(L.wallW/2,L.wallH/2,0);s.target.updateMatrixWorld();
+ const sc=s.shadow.camera;sc.left=-R;sc.right=R;sc.top=R;sc.bottom=-R;sc.near=R*0.2;sc.far=R*4;sc.updateProjectionMatrix()}
+function layoutColl(){const L=coll.L;for(const it of coll.items.values()){if(!it.g)continue;const vis=!L.hide.includes(it.id)&&collFrames().some(o=>o.id===it.id);
+  if(vis&&!it.g.parent)coll.root.add(it.g);if(!vis&&it.g.parent)coll.root.remove(it.g);if(!vis)continue;
+  if(!L.pos[it.id])L.pos[it.id]=placeNew(it);const q=L.pos[it.id];it.g.position.set(q.x,q.y,0)}
+ collStats()}
+// totals: footprint of what is on the wall, grams and cost
+function collStats(){const L=coll.L,on=[...coll.items.values()].filter(x=>x.g&&x.g.parent);
+ if(!on.length){collInfo.textContent=collFrames().length?'All frames are hidden.':'No saved frames yet. Save a wall from the menu behind its name to see it here.';return}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,g=0,out=0;for(const it of on){const q=L.pos[it.id];x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x+it.w);y1=Math.max(y1,q.y+it.h);g+=it.grams;if(q.x<-0.5||q.y<-0.5||q.x+it.w>L.wallW+0.5||q.y+it.h>L.wallH+0.5)out++}
+ const inch=v=>(v/25.4).toFixed(1);
+ collInfo.textContent=`${on.length} frame${on.length===1?'':'s'} · ${Math.round(x1-x0)} × ${Math.round(y1-y0)} mm (${inch(x1-x0)} × ${inch(y1-y0)} in) · ${g>=1000?(g/1000).toFixed(2)+' kg':Math.round(g)+' g'} of PLA · $${(g/1000*PLA_PER_KG).toFixed(2)}${out?` · ${out} past the wall edge`:''}`}
+// camera: a straight-on orthographic view; the wheel zooms, dragging the wall pans
+function collCam(){const w=view.clientWidth||1,h=view.clientHeight||1,V=coll.view,c=coll.cam,k=1/V.zoom;c.left=-w/2*k;c.right=w/2*k;c.top=h/2*k;c.bottom=-h/2*k;c.position.set(V.cx,V.cy,5000);c.lookAt(V.cx,V.cy,0);c.near=1;c.far=20000;c.updateProjectionMatrix()}
+function fitColl(){const L=coll.L,w=view.clientWidth||1,h=(view.clientHeight||1)-100;coll.view={cx:L.wallW/2,cy:L.wallH/2,zoom:Math.min(w/(L.wallW*1.08),h/(L.wallH*1.08))};collCam()}
+const collPt=(cx,cy)=>{const r=renderer.domElement.getBoundingClientRect(),V=coll.view;return {x:V.cx+(cx-r.left-r.width/2)/V.zoom,y:V.cy-(cy-r.top-r.height/2)/V.zoom}};
+function collHit(cx,cy){const r=renderer.domElement.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,coll.cam);
+ const vis=[...coll.items.values()].filter(x=>x.g&&x.g.parent).map(x=>x.g);for(const h of ray.intersectObjects(vis,true)){let o=h.object;while(o&&!o.userData.collId)o=o.parent;if(o)return coll.items.get(o.userData.collId)}return null}
+// snapping: line up edges and centres with other frames and the wall, or sit one gap away from a neighbour
+function snap(it,x,y){const L=coll.L,tol=10/coll.view.zoom,gap=L.gap,others=[...coll.items.values()].filter(o=>o!==it&&o.g&&o.g.parent).map(o=>({...L.pos[o.id],w:o.w,h:o.h}));
+ const best=(v,size,cands)=>{let b=null;for(const [target,off,kind,ref] of cands){const nv=target-off*size;const dd=Math.abs(nv-v);if(dd<=tol&&(!b||dd<b.d))b={v:nv,d:dd,kind,line:target,ref}}return b};
+ const cx=[],cy=[];
+ cx.push([0,0,'edge'],[L.wallW,1,'edge'],[L.wallW/2,0.5,'edge']);cy.push([0,0,'edge'],[L.wallH,1,'edge'],[L.wallH/2,0.5,'edge']);
+ for(const o of others){for(const t of [o.x,o.x+o.w/2,o.x+o.w])for(const f of [0,0.5,1])cx.push([t,f,'edge',o]);for(const t of [o.y,o.y+o.h/2,o.y+o.h])for(const f of [0,0.5,1])cy.push([t,f,'edge',o]);
+  cx.push([o.x+o.w+gap,0,'gap',o],[o.x-gap,1,'gap',o]);cy.push([o.y+o.h+gap,0,'gap',o],[o.y-gap,1,'gap',o])}
+ const bx=best(x,it.w,cx),by=best(y,it.h,cy);return {x:bx?bx.v:x,y:by?by.v:y,gx:bx,gy:by}}
+function showGuides(it,s){if(coll.guides){coll.root.remove(coll.guides);coll.guides.geometry.dispose();coll.guides=null}if(!s||(!s.gx&&!s.gy))return;
+ const L=coll.L,pts=[],q={x:s.x,y:s.y};
+ if(s.gx){if(s.gx.kind==='gap'){const o=s.gx.ref,lo=Math.max(q.y,o.y),hi=Math.min(q.y+it.h,o.y+o.h),y=lo<hi?(lo+hi)/2:q.y+it.h/2,a=Math.min(q.x+it.w,o.x+o.w),b=Math.max(q.x,o.x);pts.push(a,y,1,b,y,1,a,y-6,1,a,y+6,1,b,y-6,1,b,y+6,1)}
+  else{const x=s.gx.line,lo=Math.min(q.y,s.gx.ref?s.gx.ref.y:0),hi=Math.max(q.y+it.h,s.gx.ref?s.gx.ref.y+s.gx.ref.h:L.wallH);pts.push(x,lo-20,1,x,hi+20,1)}}
+ if(s.gy){if(s.gy.kind==='gap'){const o=s.gy.ref,lo=Math.max(q.x,o.x),hi=Math.min(q.x+it.w,o.x+o.w),x=lo<hi?(lo+hi)/2:q.x+it.w/2,a=Math.min(q.y+it.h,o.y+o.h),b=Math.max(q.y,o.y);pts.push(x,a,1,x,b,1,x-6,a,1,x+6,a,1,x-6,b,1,x+6,b,1)}
+  else{const y=s.gy.line,lo=Math.min(q.x,s.gy.ref?s.gy.ref.x:0),hi=Math.max(q.x+it.w,s.gy.ref?s.gy.ref.x+s.gy.ref.w:L.wallW);pts.push(lo-20,y,1,hi+20,y,1)}}
+ const z=60,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts.map((v,i)=>i%3===2?z:v),3));
+ coll.guides=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xef5f5f,depthTest:false,transparent:true}));coll.guides.renderOrder=20;coll.root.add(coll.guides)}
+// open the collection: build what changed since last time, a frame at a time, so the page stays responsive
+async function collEnter(){coll.on=true;orbit.enabled=false;collEl.hidden=false;parkEl.hidden=true;overlay.hidden=true;renderCollUI();wallMesh();if(!coll.fitted){fitColl();coll.fitted=true}else collCam();
+ const n=++coll.seq,list=collFrames(),fresh=!Object.keys(coll.L.pos).length;for(const [id,it] of [...coll.items])if(!list.some(o=>o.id===id)){if(it.g){coll.root.remove(it.g);disposeGroup(it.g)}coll.items.delete(id)}
+ const todo=list.filter(o=>{const h=coll.items.get(o.id);return !h||h.t!==o.t});
+ for(let i=0;i<todo.length;i++){if(n!==coll.seq||!coll.on)return;collInfo.textContent=`Building ${i+1} of ${todo.length}…`;await new Promise(r=>setTimeout(r,16));await collItem(todo[i]);layoutColl()}
+ const bad=[...coll.items.values()].filter(x=>x.error);layoutColl();if(fresh&&todo.length){arrange();sayEl.classList.remove('on')}if(bad.length)say(`${bad.length} saved frame${bad.length===1?'':'s'} could not be built: ${bad.map(x=>x.name).join(', ')}.`);saveColl();renderCollUI()}
+function collExit(){coll.on=false;coll.seq++;orbit.enabled=true;collEl.hidden=true;parkEl.hidden=false;overlay.hidden=false;showGuides(null,null);resize()}
+function renderCollUI(){const L=coll.L,list=collFrames();
+ const BGS=[['White wall','#ECEAE6'],['Greige','#D8CFC4'],['Sage','#B9C4BE'],['Slate','#6B6E73'],['Navy','#2F3B4C'],['Charcoal','#2B2D31'],['Black','#000000']];
+ document.getElementById('collBar').innerHTML=`<label>Wall<input class="val cnum" id="cW" value="${L.wallW}" inputmode="numeric" aria-label="Wall width in mm"></label><span class="x">×</span><input class="val cnum" id="cH" value="${L.wallH}" inputmode="numeric" aria-label="Wall height in mm"><span class="u">mm</span>
+  <span class="sw csw">${BGS.map(([n,h])=>`<button data-cbg="${h}" title="${n}" aria-label="${n}" aria-pressed="${L.bg.toLowerCase()===h.toLowerCase()}" style="background:${h}"></button>`).join('')}<input type="color" id="cBg" value="${L.bg}" title="Custom wall color" aria-label="Custom wall color"></span>
+  <label>Gap<input class="val cnum" id="cGap" value="${L.gap}" inputmode="numeric" aria-label="Gap between frames in mm"></label><span class="u">mm</span>
+  <button class="ubtn" id="cArr" title="Rows from the top, the gap between frames, centred on the wall">Arrange</button><button class="ubtn" id="cFit">Fit</button>
+  <details id="cList"><summary>Frames · ${list.length}</summary><div class="clist">${list.length?list.map(o=>{const it=coll.items.get(o.id);return `<label class="chk"><input type="checkbox" data-cshow="${esc(o.id)}" ${L.hide.includes(o.id)?'':'checked'}>${esc(o.name)}${it&&it.error?' (could not build)':''}</label>`}).join(''):'<p class="note">No saved frames yet.</p>'}</div></details>`;
+ if(coll.listOpen)document.getElementById('cList').open=true}
+document.getElementById('collBar').addEventListener('toggle',e=>{if(e.target.id==='cList')coll.listOpen=e.target.open},true);
+document.getElementById('collBar').addEventListener('change',e=>{const t=e.target,L=coll.L,num=(v,lo,hi)=>{v=Math.round(+v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):null};
+ if(t.id==='cW'||t.id==='cH'){const v=num(t.value,200,20000);if(v!==null){L[t.id==='cW'?'wallW':'wallH']=v;wallMesh();collStats();saveColl()}t.value=L[t.id==='cW'?'wallW':'wallH'];return}
+ if(t.id==='cGap'){const v=num(t.value,0,1000);if(v!==null){L.gap=v;saveColl()}t.value=L.gap;return}
+ if(t.id==='cBg'){L.bg=t.value;wallMesh();saveColl();renderCollUI();return}
+ if(t.dataset.cshow){const id=t.dataset.cshow;L.hide=L.hide.filter(x=>x!==id);if(!t.checked)L.hide.push(id);layoutColl();saveColl()}});
+document.getElementById('collBar').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('cnum'))e.target.blur()});
+document.getElementById('collBar').addEventListener('input',e=>{if(e.target.id==='cBg'){coll.L.bg=e.target.value;if(coll.wall)coll.wall.material.color.set(coll.L.bg)}});
+document.getElementById('collBar').addEventListener('click',e=>{const t=e.target;
+ const b=t.closest('[data-cbg]');if(b){coll.L.bg=b.dataset.cbg;wallMesh();saveColl();renderCollUI();return}
+ if(t.id==='cArr'){arrange();return}if(t.id==='cFit'){fitColl();return}});
+if(renderer){const cv=renderer.domElement;let cd=null;
+ cv.addEventListener('pointerdown',e=>{if(!coll.on||e.button!==0)return;const it=collHit(e.clientX,e.clientY),pt=collPt(e.clientX,e.clientY);
+  if(it){const q=coll.L.pos[it.id];cd={it,dx:pt.x-q.x,dy:pt.y-q.y,id:e.pointerId,moved:false}}else cd={pan:true,x:e.clientX,y:e.clientY,cx:coll.view.cx,cy:coll.view.cy,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!coll.on)return;if(!cd||cd.id!==e.pointerId){cv.style.cursor=collHit(e.clientX,e.clientY)?'grab':'';return}
+  if(cd.pan){coll.view.cx=cd.cx-(e.clientX-cd.x)/coll.view.zoom;coll.view.cy=cd.cy+(e.clientY-cd.y)/coll.view.zoom;collCam();return}
+  const pt=collPt(e.clientX,e.clientY),s=e.altKey?{x:pt.x-cd.dx,y:pt.y-cd.dy}:snap(cd.it,pt.x-cd.dx,pt.y-cd.dy);cd.moved=true;cv.style.cursor='grabbing';
+  coll.L.pos[cd.it.id]={x:Math.round(s.x*10)/10,y:Math.round(s.y*10)/10};cd.it.g.position.set(s.x,s.y,0);showGuides(cd.it,s);collStats()});
+ const up=e=>{if(!coll.on||!cd||cd.id!==e.pointerId)return;if(cd.it&&cd.moved)saveColl();cd=null;showGuides(null,null);cv.style.cursor=''};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{if(!coll.on)return;e.preventDefault();const before=collPt(e.clientX,e.clientY),V=coll.view;V.zoom=Math.min(8,Math.max(0.02,V.zoom*Math.exp(-e.deltaY*0.0015)));collCam();const after=collPt(e.clientX,e.clientY);V.cx+=before.x-after.x;V.cy+=before.y-after.y;collCam()},{passive:false});}
+
 window.__cardXY=i=>{const c=CARDS.find(m=>m.userData.slot===i);if(!c)return null;const v=c.getWorldPosition(new THREE.Vector3()).project(cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
 Module().then(w=>{w.setup();W=w;engineReady=true;if(PTAB==='print')renderControls();run()}).catch(e=>{console.error(e);overlay.textContent='The geometry engine failed to load.'});
-window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
+window.__cf={get model(){return model},P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,coll:()=>({on:coll.on,L:coll.L,items:[...coll.items.values()].map(x=>({id:x.id,name:x.name,w:x.w,h:x.h,grams:x.grams,error:x.error,shown:!!(x.g&&x.g.parent)})),info:collInfo.textContent}),collSnap:(id,x,y)=>{const it=coll.items.get(id);return it&&snap(it,x,y)},collArrange:()=>arrange(),collPt:(id)=>{const it=coll.items.get(id),q=coll.L.pos[id];if(!it||!q)return null;const v=new THREE.Vector3(q.x+it.w/2,q.y+it.h/2,0).project(coll.cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
  cam(p,t,fov){if(fov){cam.fov=fov}cam.position.set(...p);orbit.target.set(...t);cam.near=1;cam.far=1e5;cam.updateProjectionMatrix();orbit.update()},
  degen(){const M=model;return M.parts.map(pt=>{const p=pt.print.pos,ix=pt.print.idx;let n=0;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];const ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;if(ar<1e-6)n++}return [pt.name,ix.length/3,n]})},
  snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const W=16,H=30,wP=10,BT=d.BT,t=d.t;

@@ -673,7 +673,7 @@ function digitBoxes(ch,x,y,z0,z1,w=2.2,h=4.0,t=0.6){const o=[],H=h/2,b=(x0,y0,x1
 function fitTestParts(p){
  const offs=[0,0.05,0.10,0.15,0.20,0.25,0.30,0.35],parts=[],T=3,D=12,sp=12,Lc=offs.length*sp+4;
  for(const c of offs){const lab=String(Math.round(c*100)).padStart(2,'0');let k=polyZ(bowtie(c),0,1.6);
-  const cut=[...digitBoxes(lab[0],-6.4,0,1.15,1.7),...digitBoxes(lab[1],-3.6,0,1.15,1.7)];
+  const md=1.6-markDepth(),cut=[...digitBoxes(lab[0],-6.4,0,md,1.7),...digitBoxes(lab[1],-3.6,0,md,1.7)];
   parts.push(mkPart(sub(k,cut),`Test key ${lab} (${c.toFixed(2)} mm)`,'key',1,'fk'+lab,0,false))}
  // two coupons that meet along one edge, with the same sockets the backers get at the current fit clearance
  for(const side of ['A','B']){let m=box(0,0,0,Lc,D,T);const cuts=[];
@@ -687,20 +687,21 @@ function snapTestParts(p){const d=derive(p),BT=d.BT,FT=d.FT,t=d.t,W=16,H=30,wP=1
  for(const c of SNAP_TEST){const lab=String(Math.round(c*100)).padStart(2,'0');
   const prongs=[...prong(W/2,wP,5,false,BT,c,t),...prong(W/2,wP,H-5,true,BT,c,t)];
   const slots=[...prongSlot(W/2,wP,5,false,BT,t,c),...prongSlot(W/2,wP,H-5,true,BT,t,c)];
-  const labB=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-0.45,BT+1),...digitBoxes(lab[1],W/2+0.7,H/2,BT-0.45,BT+1)];
+  const md=markDepth(),labB=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-md,BT+1),...digitBoxes(lab[1],W/2+0.7,H/2,BT-md,BT+1)];
   parts.push(mkPart(sub(box(0,0,0,W,H,BT),[...slots,...labB]),`Snap test backer ${lab} (${c.toFixed(2)} mm)`,'key',1,'sb'+lab,0,false));
-  const labF=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-1,BT+0.45),...digitBoxes(lab[1],W/2+0.7,H/2,BT-1,BT+0.45)];
+  const labF=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-1,BT+md),...digitBoxes(lab[1],W/2+0.7,H/2,BT-1,BT+md)];
   const front=sub(add(box(0,0,BT,W,H,BT+FT),prongs),labF);
   parts.push(mkPart(front,`Snap test front ${lab} (${c.toFixed(2)} mm)`,'key',1,'sf'+lab,BT+FT,true))}
  return parts}
 // 3x5 block font for assembly labels; each glyph row is 3 bits, top row first
 const GLYPH={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001010010',8:'111101111101111',9:'111101111001111',T:'111010010010010',B:'110101110101110',L:'100100100100111',R:'110101110101101'};
-const LAB={cell:0.75,depth:0.5};
+const LAB={cell:0.75}; // engraved one layer deep: just a mark in the first layer
+const markDepth=()=>Math.max(0.1,Math.min(0.3,P.layer||0.2));
 function labelWidth(str){return str.length*3*LAB.cell+(str.length-1)*LAB.cell}
 // text centred at (cx,cy) on the face z=0, cut LAB.depth deep, mirrored so it reads correctly from the back
 function backLabel(str,cx,cy,rot=0){const c=LAB.cell,w=labelWidth(str),out=[];let x0=-w/2;
  for(const ch of str){const g=GLYPH[ch];if(g){for(let r=0;r<5;r++){let run=-1;for(let k=0;k<=3;k++){const on=k<3&&g[r*3+k]==='1';if(on&&run<0)run=k;if(!on&&run>=0){out.push([x0+run*c,x0+k*c,2.5*c-(r+1)*c,2.5*c-r*c]);run=-1}}}}x0+=4*c}
- const o=0.07;return out.map(([a,b,y1,y2])=>{let m=box(-b-o,y1-o,-1,-a+o,y2+o,LAB.depth);if(rot)m=K(m.rotate([0,0,rot]));return K(m.translate([cx,cy,0]))})}
+ const o=0.07;return out.map(([a,b,y1,y2])=>{let m=box(-b-o,y1-o,-1,-a+o,y2+o,markDepth());if(rot)m=K(m.rotate([0,0,rot]));return K(m.translate([cx,cy,0]))})}
 const labelsOn=p=>!!(p.frame&&p.labels);
 function bowtie(c){const L=7+c,w=2.5+c,Wd=4+c;return [[-L,-Wd],[0,-w],[L,-Wd],[L,Wd],[0,w],[-L,Wd]]}
 function socket(dir,x,y,d,p){const s=polyZ(bowtie(p.tol*0.8),-1,1.8);return dir==='v'?K(s.translate([x,y,0])):K(K(s.rotate([0,0,90])).translate([x,y,0]))}
@@ -883,7 +884,7 @@ function build(p){
   for(const [sig,v] of seen){const pt=mkPart(FR.strip(v.sg),`Frame ${frameSideName(v.sides)} strip${v.sg.e?' with band':''}, ${Math.round(v.sg.len)} mm`,'frame',v.count,sig,0,false);pt.orient='Back down (ironing on)';parts.push(pt)}}
  const nKeys=p.keys?(pz.cb.length-1)*p.rows+(pz.rb.length-1)*p.cols:0;
  if(nKeys){
-  const kp=(c,dot)=>{let m=polyZ(bowtie(c),0,1.6);if(dot)m=K(m.subtract(cylZ(0,0,1.2,1.7,0.9,24)));return m};
+  const kp=(c,dot)=>{let m=polyZ(bowtie(c),0,1.6);if(dot)m=K(m.subtract(cylZ(0,0,1.6-markDepth(),1.7,0.9,24)));return m};
   const sets=p.keyFit==='both'?[['snug',KEY_SNUG],['tight',KEY_TIGHT]]:p.keyFit==='custom'?[['custom',p.keyAdj||0]]:[[p.keyFit,p.keyFit==='tight'?KEY_TIGHT:KEY_SNUG]];
   for(const [nm,c] of sets)parts.push(mkPart(kp(c,nm==='tight'),nm==='custom'?`Bowtie key, ${c.toFixed(2)} mm`:`Bowtie key, ${nm} ${c.toFixed(2)}${nm==='tight'?' (dot)':''}`,'key',nKeys,'key-'+nm,0,false));
  }

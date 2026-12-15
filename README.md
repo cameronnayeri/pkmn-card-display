@@ -16,13 +16,13 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 - Any grid from 1 × 1 up, with spacing, lip cover and side play.
 - Four loading mechanisms that keep the card flat at all times:
   - **Slide-lock:** the front slides up 2 mm and lifts off.
-  - **Snap-on:** the front clips on with hidden prongs.
+  - **Snap-on (default):** the front clicks on with four hidden bridge-beam latches, chosen from printed tests (see `SNAP_A5_HANDOFF.md`).
   - **Drop-down:** prints in place with a built-in hinge.
   - **Tilt-out:** the holder tips forward 5° and the card slides in from the top.
 - Hidden grip pockets under the lips, so the front stays clean.
 - Splits the wall into pieces that fit the bed, joined with bowtie keys on the back. Keyhole hangers for #6 screws.
 - Optional flat border (a mat-like band) and an outer frame that locks into the edge key slots, with width, height and bevel settings.
-- Key fit presets (snug 0.15, tight 0.20, custom) and a Snap catch setting for snap-on fronts, with a **Fit tests** print (bowtie key sizes and five snap-on pairs) for checking new filament.
+- Key fit presets (snug 0.15, tight 0.20, custom) and a Snap catch setting for snap-on fronts, with a **Fit tests** print (bowtie key sizes and three snap-on latch pairs) for checking new filament.
 - Engraved matching codes on the back of each outer frame strip and its socket on the grid (T1, B2, L1, R2…), so scrambled pieces go back in the right place.
 - Fit checks that flag problems before you download.
 

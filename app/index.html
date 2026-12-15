@@ -535,7 +535,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'slide',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.25,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto',light:'studio'};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'snap',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.5,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto',light:'studio'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}touch()};
@@ -544,7 +544,7 @@ const CARD_PRESETS={std:['Sleeve 66 × 91',66,91],jp:['Small sleeve 62 × 89',62
 const PRINTERS={bambu:['P1S / X1 / A1',256,256],mini:['A1 mini',180,180],mk4:['Prusa MK4',250,210],ender:['Ender 3',220,220],custom:['Custom',null,null]};
 const MECH={
  slide:{name:'Slide-lock',line:'Front slides up 2 mm and lifts off',icon:'<rect x="14" y="6" width="6" height="30"/><rect x="22" y="10" width="4" height="26"/><path class="c" d="M32 26V10m-4 4 4-4 4 4"/>'},
- snap:{name:'Snap-on',line:'Front clips on with hidden prongs',icon:'<rect x="12" y="6" width="6" height="30"/><path d="M18 12h8M18 30h8"/><rect x="26" y="6" width="4" height="30"/><path class="c" d="M36 18v8"/>'},
+ snap:{name:'Snap-on',line:'Front clicks on with hidden bridge-beam latches',icon:'<rect x="12" y="6" width="6" height="30"/><path d="M18 12h8M18 30h8"/><rect x="26" y="6" width="4" height="30"/><path class="c" d="M36 18v8"/>'},
  hinge:{name:'Drop-down',line:'Prints in place with a built-in hinge',icon:'<rect x="10" y="6" width="6" height="32"/><path d="M18 36 34 14"/><circle class="c" cx="18" cy="36" r="2.5"/>'},
  tilt:{name:'Tilt-out',line:'Holder clicks on, tips forward to load',icon:'<rect x="8" y="6" width="5" height="32"/><path d="M16 38 22 10h4l-6 28z"/><path class="c" d="M30 4 26 18"/>'}
 };
@@ -838,7 +838,7 @@ const FIELDS=[
   {id:'tol',label:'Fit clearance',min:0.05,max:0.4,step:0.01,u:'mm',hint:'Gap added to every slot. Raise it if parts are too tight.'},
   {id:'keyFit',type:'select',label:'Key fit',opts:{both:['Snug + tight sets'],snug:['Snug 0.15'],tight:['Tight 0.20'],custom:['Custom']},hint:'Tight keys have a dot on top. Frame tongues use snug unless you pick tight. New filament? Print the fit tests.',show:p=>p.keys||p.frame},
   {id:'keyAdj',label:'Custom key size',min:-0.2,max:0.5,step:0.05,u:'mm',hint:'Grows keys and frame tongues on every edge. 15 on the fit test means 0.15.',show:p=>(p.keys||p.frame)&&p.keyFit==='custom'},
-  {id:'snapCatch',label:'Snap catch',min:0.05,max:0.6,step:0.05,u:'mm',hint:'How far the snap-on prongs hook under the backer. Lower is easier to open. Use the number from the snap test in Fit tests.',show:p=>p.mech==='snap'}]}
+  {id:'snapCatch',label:'Snap catch',min:0.3,max:0.7,step:0.05,u:'mm',hint:'How far the latch catch hooks under the ledge. 0.50 is the tested default. Higher holds tighter. Use the latch test in Fit tests for a new filament.',show:p=>p.mech==='snap'}]}
 ];
 
 /* ---------------- controls ---------------- */
@@ -1094,16 +1094,17 @@ function fitTestParts(p){
   parts.push(mkPart(sub(m,cuts),`Coupon ${side}`,'key',1,'cp'+side,0,false))}
  return parts}
 // snap fit test: five pairs, each a small backer and front with two opposed prongs like a real front, labelled with the catch
-const SNAP_TEST=[0.15,0.25,0.35,0.45,0.55];
-function snapTestParts(p){const d=derive(p),BT=d.BT,FT=d.FT,t=d.t,W=16,H=30,wP=10,parts=[];
- for(const c of SNAP_TEST){const lab=String(Math.round(c*100)).padStart(2,'0');
-  const prongs=[...prong(W/2,wP,5,false,BT,c,t),...prong(W/2,wP,H-5,true,BT,c,t)];
-  const slots=[...prongSlot(W/2,wP,5,false,BT,t,c),...prongSlot(W/2,wP,H-5,true,BT,t,c)];
-  const md=markDepth(),labB=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-md,BT+1),...digitBoxes(lab[1],W/2+0.7,H/2,BT-md,BT+1)];
-  parts.push(mkPart(sub(box(0,0,0,W,H,BT),[...slots,...labB]),`Snap test backer ${lab} (${c.toFixed(2)} mm)`,'key',1,'sb'+lab,0,false));
+// latch test: three pairs at catch 0.40, 0.50 and 0.60; each a 32 x 34 coupon with one latch per edge, exactly the tested layout
+const SNAP_TEST=[0.40,0.50,0.60];
+function latchCoupon(c,BT,FT,t){const W=32,H=34,xc=16;
+ return {bk:sub(box(0,0,0,W,H,BT),[...latchSlot(xc,7,-1,BT,c,t),...latchSlot(xc,27,1,BT,c,t)]),fr:add(box(0,0,BT,W,H,BT+FT),[...latch(xc,7,-1,BT,c,t),...latch(xc,27,1,BT,c,t)]),W,H}}
+function snapTestParts(p){const d=derive(p),BT=d.BT,FT=d.FT,t=d.t,parts=[];
+ for(const c of SNAP_TEST){const lab=String(Math.round(c*100)).padStart(2,'0'),{bk,fr,W,H}=latchCoupon(c,BT,FT,t),md=markDepth();
+  // the number sits between the two latches: on the backer top, and on the back of the front (its top as printed, read as you hold it)
+  const labB=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-md,BT+1),...digitBoxes(lab[1],W/2+0.7,H/2,BT-md,BT+1)];
+  parts.push(mkPart(sub(bk,labB),`Latch test backer ${lab} (${c.toFixed(2)} mm)`,'key',1,'sb'+lab,0,false));
   const labF=[...digitBoxes(lab[0],W/2-2.9,H/2,BT-1,BT+md),...digitBoxes(lab[1],W/2+0.7,H/2,BT-1,BT+md)];
-  const front=sub(add(box(0,0,BT,W,H,BT+FT),prongs),labF);
-  parts.push(mkPart(front,`Snap test front ${lab} (${c.toFixed(2)} mm)`,'key',1,'sf'+lab,BT+FT,true))}
+  parts.push(mkPart(sub(fr,labF),`Latch test front ${lab} (${c.toFixed(2)} mm)`,'key',1,'sf'+lab,BT+FT,true))}
  return parts}
 // 3x5 block font for assembly labels; each glyph row is 3 bits, top row first
 const GLYPH={0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001010010',8:'111101111101111',9:'111101111001111',T:'111010010010010',B:'110101110101110',L:'100100100100111',R:'110101110101101'};
@@ -1120,21 +1121,41 @@ function socket(dir,x,y,d,p){const s=polyZ(bowtie(p.tol*0.8),-1,1.8);return dir=
 function keyhole(cx,yh){
  return [hull([cylZ(cx,yh,-1,1.6,2.3),cylZ(cx,yh+8,-1,1.6,2.3)]),hull([cylZ(cx,yh,1.6,4.0,4.6),cylZ(cx,yh+8,1.6,4.0,4.6)]),cylZ(cx,yh,-1,4.0,4.6)];
 }
-// snap-on prong: a thin post with a diamond catch. A long ramp leads it in, a 45 degree ramp lets it out,
-// and the slot has a relief gap behind the post so it can bend. c = how far the catch hooks past the slot wall.
-const SNAP={L:5.0,pt:1.0,neck:2.1};
-function prong(x,wP,yc,up,BT,c,t){
- const s=up?1:-1,h=SNAP.pt/2,e=c+t,zw=BT-SNAP.neck-e-0.05,zt=BT-SNAP.L,y0=yc+s*h;
- const post=box(x-wP/2,yc-h,zt,x+wP/2,yc+h,BT+0.01);
- const pts=[[y0-s*0.01,zt+0.2],[y0+s*e,zw],[y0-s*0.01,zw+e+0.02]];if(!up)pts.reverse();
- return [post,prismYZ(x-wP/2,x+wP/2,pts)];
-}
-function prongSlot(x,wP,yc,up,BT,t,c){
- const s=up?1:-1,h=SNAP.pt/2,e=c+t,rel=c+0.25,zb=BT-SNAP.L-0.3;
- const y1=up?yc-h-t-rel:yc-h-t-e-0.35,y2=up?yc+h+t+e+0.35:yc+h+t+rel;
- const ny1=up?yc-h-t-rel:yc-h-t,ny2=up?yc+h+t:yc+h+t+rel;
- return [box(x-wP/2-t,ny1,BT-SNAP.neck,x+wP/2+t,ny2,BT+1),box(x-wP/2-t,y1,zb,x+wP/2+t,y2,BT-SNAP.neck+0.01)];
-}
+// Snap-on: the A5 bridge-beam latch (see SNAP_A5_HANDOFF.md), shipped exactly as Cameron tested it.
+// On the back of the front, two thick posts hold a thin beam (0.8 x 18 mm) that prints as a bridge; a diamond catch sits
+// on its middle 5 mm. The beam bows sideways, within its own layers, to pass a 45 degree ledge in the backer.
+// The plate underside is at z = BT; s = +1 when the catch faces +y (top edge of a cell), -1 toward -y (bottom edge).
+const LATCH={L:18,hb:0.8,post:[3.0,2.4],flare:0.8,catchL:5,half:12.95};   // half: x reach from the latch centre, countersinks included
+// hull of the post footprint at BT-f and the footprint grown by f at the plate; top extends it upward
+const flare=(x0,y0,x1,y1,f,BT,top)=>hull([box(x0,y0,BT-f,x1,y1,BT-f+0.01),box(x0-f,y0-f,BT-0.01,x1+f,y1+f,top)]);
+function latch(xc,yc,s,BT,c,t){
+ const L=18,hb=0.8,zb0=BT-3.6,zb1=BT-1.0,e=c+t,zw=BT-2.7,f=yc+s*hb/2;
+ const out=[];
+ for(const px of [xc-L/2-1.5,xc+L/2+1.5]){
+  out.push(box(px-1.5,yc-1.2,zb0,px+1.5,yc+1.2,BT+0.01));        // post
+  out.push(flare(px-1.5,yc-1.2,px+1.5,yc+1.2,0.8,BT,BT+0.01));   // 45 deg flare at the plate
+ }
+ out.push(box(xc-L/2,yc-hb/2,zb0,xc+L/2,yc+hb/2,zb1));           // beam (prints as a bridge)
+ let pts=[[f-s*0.01,zb0+0.2],[f+s*e,zw],[f-s*0.01,zw+e+0.02]];   // diamond catch
+ if(s<0)pts.reverse();
+ out.push(prismYZ(xc-2.5,xc+2.5,pts));
+ return out}
+function latchSlot(xc,yc,s,BT,c,t){
+ const L=18,hb=0.8,zb0=BT-3.6,e=c+t,zw=BT-2.7,zl=zw+e+0.15,rel=c+0.45,f=yc+s*hb/2;
+ const far=yc-s*(hb/2+rel),w=e+0.35,out=[];
+ const ys=(a,b)=>a<b?[a,b]:[b,a];
+ for(const px of [xc-L/2-1.5,xc+L/2+1.5]){
+  out.push(box(px-1.5-t,yc-1.2-t,zb0-0.42,px+1.5+t,yc+1.2+t,BT+1));       // post hole (0.02 deeper than the pocket so the two floors never coincide)
+  out.push(flare(px-1.5-t,yc-1.2-t,px+1.5+t,yc+1.2+t,0.8,BT,BT+1));      // countersink for the flare
+ }
+ const [n0,n1]=ys(far,f+s*t);
+ out.push(box(xc-L/2,n0,zl,xc+L/2,n1,BT+1));                               // neck: beam plus relief gap
+ let pk=[[far,zb0-0.4],[f+s*(t+w),zb0-0.4],[f+s*(t+w),zl-w],[f+s*t,zl+0.01],[far,zl+0.01]];
+ if(s<0)pk.reverse();
+ out.push(prismYZ(xc-L/2,xc+L/2,pk));                                      // pocket, 45 deg ledge roof
+ return out}
+// where the two latches on each top and bottom cell edge go: centred between the cell edge and the mid-edge key socket, mirrored
+function latchXs(d,p){const sockHalf=4+p.tol*0.8,lo=0.5,hi=d.px/2-sockHalf-1.0;return {ok:hi-lo>=2*LATCH.half,need:2*LATCH.half,have:hi-lo,xl:(lo+hi)/2,xr:d.px-(lo+hi)/2,sockHalf}}
 const grip=(xc,y0,y1,zb)=>box(xc-8,y0,zb-0.01,xc+8,y1,zb+0.7); // hidden fingernail pocket under a window lip
 const vnotch=(xc,w,y,top,down)=>down?prismYZ(xc-w/2,xc+w/2,[[y-0.01,top+0.01],[y+1.2,top+0.01],[y-0.01,top-1.2]]):prismYZ(xc-w/2,xc+w/2,[[y+0.01,top+0.01],[y+0.01,top-1.2],[y-1.2,top+0.01]]);
 
@@ -1157,11 +1178,9 @@ function buildPanel(q,d,p){
   const cx=i*d.px,cy=j*d.py;
   if(m!=='tilt')cuts.push(box(cx+d.bx,cy+d.by,d.BT-d.pd,cx+d.bx+d.pw,cy+d.by+d.ph,d.BT+1));
   if(fr)fc.push(box(cx+d.bx+d.lip,cy+d.by+d.lip,d.BT-1,cx+d.px-d.bx-d.lip,cy+d.by+d.ph-d.lip,d.BT+d.FT+1));
-  if(m==='snap'){
-   for(const x of [cx+d.px*0.28,cx+d.px*0.72]){
-    fa.push(...prong(x,wP,cy+d.by/2,false,d.BT,p.snapCatch,d.t),...prong(x,wP,cy+d.py-d.by/2,true,d.BT,p.snapCatch,d.t));
-    cuts.push(...prongSlot(x,wP,cy+d.by/2,false,d.BT,d.t,p.snapCatch),...prongSlot(x,wP,cy+d.py-d.by/2,true,d.BT,d.t,p.snapCatch));
-   }
+  if(m==='snap'){const lx=latchXs(d,p);
+   if(lx.ok)for(const x of [cx+lx.xl,cx+lx.xr])for(const [yc,sg] of [[cy+d.by/2,-1],[cy+d.py-d.by/2,1]]){
+    fa.push(...latch(x,yc,sg,d.BT,p.snapCatch,d.t));cuts.push(...latchSlot(x,yc,sg,d.BT,p.snapCatch,d.t))}
   }
   if(m==='slide'){
    for(const x of [cx+d.bx/2,cx+d.px-d.bx/2])for(const y of [cy+0.25*d.py,cy+0.75*d.py]){
@@ -1336,9 +1355,10 @@ function checks(p,d,pz,parts,FR){
  pz.notes.forEach(n=>c.push(n));
  const minB=Math.min(d.bx,d.by);
  if(minB<1.2)err(`Only ${fmt(minB)} mm of frame sits outside the card pocket. Add space between cards or hide less of the card edge.`,fixTo(d.bx<d.by?'gapX':'gapY',up((d.bx<d.by?p.gapX:p.gapY)+2*(1.2-minB))));
- const need={snap:['by',4.2,'the clip prongs'],slide:['bx',4.4,'the T-hooks'],hinge:['byT',2.5,'the closing bumps'],tilt:['by',2.5,'the holder walls']}[p.mech];
+ const need={snap:['by',4.5,'the latches'],slide:['bx',4.4,'the T-hooks'],hinge:['byT',2.5,'the closing bumps'],tilt:['by',2.5,'the holder walls']}[p.mech];
  if(d[need[0]]<need[1])err(`${MECH[p.mech].name} needs about ${need[1]} mm of border beyond the pocket for ${need[2]}; you have ${fmt(d[need[0]])} mm. Increase the space between cards ${need[0]==='bx'?'across':'down'} to at least ${fmt(need[0]==='byT'?2*d.lip+6+need[1]:2*(need[1]+d.lip))} mm.`,fixTo(need[0]==='bx'?'gapX':'gapY',up(need[0]==='byT'?2*d.lip+6+need[1]:2*(need[1]+d.lip))));
  else ok(`${MECH[p.mech].name} has room for ${need[2]} (${fmt(d[need[0]])} mm border, needs ${need[1]}).`);
+ if(p.mech==='snap'){const lx=latchXs(d,p);if(!lx.ok)err(`Each card edge needs ${fmt(lx.need)} mm beside its key socket for a snap-on latch; this card size leaves ${fmt(Math.max(0,lx.have))} mm. Increase the space between cards across, or pick another mechanism.`,fixTo('gapX',up(p.gapX+(lx.need-lx.have)*2)))}
  if(p.mech==='slide'&&d.byT+d.lip-d.TR<1.2)err('The strip above the top cards is too thin after the 2 mm slide gap. Increase the space down.',fixTo('gapY',up(2*(1.2+d.TR-d.lip)+2*d.lip)));
  if(p.cover<0.8)warn(`Lips hide only ${fmt(p.cover)} mm of the card edge; a card may pop forward. 1.2 to 2 mm is safer.`,{id:'cover',v:1.5});
  if(p.cover>3.5)info(`Lips hide ${fmt(p.cover)} mm of every card edge, so some card art is covered.`);
@@ -1674,7 +1694,7 @@ function report(M,p){
  document.getElementById('hardware').textContent=`Card pitch ${fmt(d.px)} × ${fmt(d.py)} mm · depth ${fmt(d.depth)} mm · ${p.keyholes?`${top} keyholes along the top row for #6 screws`:'no keyholes'}${M.nKeys?` · ${M.nKeys} keys${p.keyFit==='both'?' in each of two sets':''}`:''}${pins}.`;
  const S={
   slide:['Print backers wall side down and fronts face down (textured PEI gives a matte front).','Join backers with bowtie keys if you use them, then hang on screws through the top-row keyholes.','To load: slip a fingernail between the card and the bottom edge of the window, where a hidden pocket sits under the lip, and push the front up 2 mm. Lift it off.','Lay the card flat in its pocket.','Set the front on with its hooks in the openings and let it slide down; gravity keeps it locked.'],
-  snap:['Print backers wall side down and fronts face down.','Join backers with bowtie keys if you use them, then hang on the top-row keyholes.','To load: slip a fingernail between the card and the bottom edge of the window, into the hidden pocket under the lip, and pull the front off.','Lay the card flat in its pocket.','Line the front up and press until the prongs click.'],
+  snap:['Print backers wall side down and fronts face down.','Join backers with bowtie keys if you use them, then hang on the top-row keyholes.','To load: slip a fingernail between the card and the bottom edge of the window, into the hidden pocket under the lip, and pull the front straight off; the latch beams bow and let go.','Lay the card flat in its pocket.','Line the front up and press straight down until the latches click. Each card has four latches, two on its top edge and two on its bottom edge, so it takes a firm, even push.'],
   hinge:['Print each module as one piece, wall side down: the front prints attached, folded open face down below the backer. No supports.','After printing, flex the hinge open and closed a few times to free it, then swing the front shut until the two bumps click.','Join modules with bowtie keys on the back if you use them, then hang on the top-row keyholes.','To load: slip a fingernail between the card and the top edge of the window, into the hidden pocket under the lip, and pull; the front swings down over the card below.','Lay the card flat in its pocket and swing the front closed.'],
   tilt:['Print wall plates and holder bodies back down, and holder faces face down. No supports.','Join wall plates with bowtie keys if you use them, then hang them on the top-row keyholes.','Press each face onto its holder body until the four hidden clips click, then press the holder straight onto the axle on its wall plate until it clicks. No glue or pins.','To load: slip a fingernail into the hidden pocket under the top edge of the window and pull; the holder tips about 5° and stops.','Slide the card straight down into the slot on top, then push the holder closed; two small bumps hold it shut.']
  }[p.mech];
@@ -1760,12 +1780,13 @@ async function runFitTests(fitBtn){
    '5. Snug: presses in by hand and holds the coupons together when you lift them. Tight: needs a firm push or a light tap.',
    '6. In the card frame builder, open Print, set Key fit to Custom under Fit and enter the number of the key you liked.','',
    `Sockets cut at fit clearance ${p.tol} mm. If you change that setting, print a new test.`,'',
-   '2) SNAP-ON FRONTS',
-   'Five pairs, each a small backer and a small front with two prongs like a real snap-on front. The number on each piece is the snap catch: how far the prongs hook under the backer (15 means 0.15 mm).',
-   '1. Match each front to the backer with the same number.',
-   '2. Press the front straight down until it clicks, then pull it off with a fingernail at one end.',
-   '3. Pick the one that clicks on firmly and still comes off without straining the prongs. If they all feel too tight, try 15; if 55 still falls off, raise the fit clearance a little less.',
-   '4. In the card frame builder, pick Snap-on, then set Snap catch (Print, under Fit) to that number.'].join('\n')});
+   '2) SNAP-ON LATCHES',
+   'Three pairs, each a 32 x 34 mm backer and front with one bridge-beam latch on each edge, the same latch the snap-on fronts use. The number on each piece is the snap catch: how far the latch hooks under the ledge (50 means 0.50 mm, the tested default).',
+   '1. Match each front to the backer with the same number. Print the fronts face down, as they come; the thin beam between the two posts prints as a bridge.',
+   '2. Press the front straight down until it clicks, then pull it off by hand.',
+   '3. Repeat ten times with each pair.',
+   '4. Pick the one that clicks on firmly and survives all ten. A real front has four latches, so it takes about twice the push of the test piece.',
+   '5. In the card frame builder, set Snap catch (Print, under Fit) to that number.'].join('\n')});
   await saveZip(zip(files),'fit_tests.zip',fitBtn);
  }catch(e){console.error(e);setStat('Could not build the fit test: '+(e&&e.message||e),true)}
  finally{fitBtn.textContent=label;fitBtn.disabled=false}
@@ -2220,16 +2241,14 @@ Module().then(w=>{w.setup();W=w;engineReady=true;if(PTAB==='print')renderControl
 window.__cf={get model(){return model},cat:()=>CAT.all().map(c=>({uid:c.uid,name:c.name,tcg:c.tcg,lists:c.lists,qty:c.qty,set:c.set,number:c.number,rarity:c.rarity,updated:c.updated})),catAll:()=>CAT.everything(),bind:()=>({fil:BIND.fil,view:BIND.view,det:BIND.det,sel:[...BIND.sel],add:BIND.add}),P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,coll:()=>({on:coll.on,L:coll.L,items:[...coll.items.values()].map(x=>({id:x.id,name:x.name,w:x.w,h:x.h,grams:x.grams,error:x.error,shown:!!(x.g&&x.g.parent)})),info:collInfo.textContent}),collSnap:(id,x,y)=>{const it=coll.items.get(id);return it&&snap(it,x,y)},collArrange:()=>arrange(),collPt:(id)=>{const it=coll.items.get(id),q=coll.L.pos[id];if(!it||!q)return null;const v=new THREE.Vector3(q.x+it.w/2,q.y+it.h/2,0).project(coll.cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
  cam(p,t,fov){if(fov){cam.fov=fov}cam.position.set(...p);orbit.target.set(...t);cam.near=1;cam.far=1e5;cam.updateProjectionMatrix();orbit.update()},
  degen(){const M=model;return M.parts.map(pt=>{const p=pt.print.pos,ix=pt.print.idx;let n=0;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];const ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;if(ar<1e-6)n++}return [pt.name,ix.length/3,n]})},
- snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const W=16,H=30,wP=10,BT=d.BT,t=d.t;
-   const bk=sub(box(0,0,0,W,H,BT),[...prongSlot(W/2,wP,5,false,BT,t,c),...prongSlot(W/2,wP,H-5,true,BT,t,c)]);
-   const fr=add(box(0,0,BT,W,H,BT+d.FT),[...prong(W/2,wP,5,false,BT,c,t),...prong(W/2,wP,H-5,true,BT,c,t)]);
-   out[c]=[0,0.2,0.5,1,2,3,5.5].map(z=>+K(bk.intersect(K(fr.translate([0,0,z])))).volume().toFixed(3))}freePool();return out},
+ snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const {bk,fr}=latchCoupon(c,d.BT,d.FT,d.t);
+   out[c.toFixed(2)]=Object.fromEntries([0,0.3,0.6,1.0,1.5,2.0,2.5,3.0,3.6].map(z=>[z,+K(bk.intersect(K(fr.translate([0,0,z])))).volume().toFixed(3)]))}freePool();return out},
  frameFit(E=0){const p={...P,cols:1,rows:1,frame:true,edge:E,panelMode:'1x1'},d=derive(p);HC=p.mech==='hinge'?hingeCell(d,p):null;const {bk}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);const F=frameParts(p,d);const out={};
   for(const sg of F.segs){let m=F.strip(sg);const f=F.off,place=(dx,dy)=>{let o=m;if(sg.side==='top')o=K(o.translate([sg.a+f,F.gh+F.g+dy+f,0]));if(sg.side==='bottom')o=K(K(o.rotate([0,0,180])).translate([sg.b+f,-F.g-dy+f+sg.e,0]));if(sg.side==='left')o=K(K(o.rotate([0,0,90])).translate([-F.g-dy+f,sg.a+f,0]));if(sg.side==='right')o=K(K(o.rotate([0,0,-90])).translate([F.gw+F.g+dy+f,sg.b+f,0]));return o};
    out[sg.side]={seated:+K(bk.intersect(place(0,0))).volume().toFixed(3),pulled_out_0p5:+K(bk.intersect(place(0,0.5))).volume().toFixed(3),pulled_out_1:+K(bk.intersect(place(0,1))).volume().toFixed(3),pulled_out_2:+K(bk.intersect(place(0,2))).volume().toFixed(3),lifted_off_z:+K(bk.intersect(K(place(0,0).translate([0,0,2])))).volume().toFixed(3)}}
   freePool();return out},
  interfere(){const p={...P,cols:1,rows:1,panelMode:'1x1',keys:false},d=derive(p);const out={};
-  if(p.mech==='snap'){const {bk,fr}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);for(const z of [0,0.2,0.4,0.8,1.2,1.8,2.4,3,4,5.5])out['lift'+z]=+K(bk.intersect(K(fr.translate([0,0,z])))).volume().toFixed(3);}
+  if(p.mech==='snap'){const {bk,fr}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);for(const z of [0,0.3,0.6,1.0,1.5,2.0,2.5,3.0,3.6,4.5])out['lift'+z]=+K(bk.intersect(K(fr.translate([0,0,z])))).volume().toFixed(3);}
   if(p.mech==='hinge'){HC=hingeCell(d,p);const {bk}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);for(const a of [0,15,45,90,135,170,180])out[a]=+K(bk.intersect(rotHinge(HC.front,a,d))).volume().toFixed(3);out.printMinZ=K(rotHinge(HC.front,180,d)).boundingBox().min[2];if(p.frame){const F=frameParts(p,d),sg=F.segs.find(s=>s.side==='bottom'),st=K(K(F.strip(sg).rotate([0,0,180])).translate([sg.b+F.off,-F.g+F.off+sg.e,0]));for(const a of [30,45,60,75,80,85,90])out['strip'+a]=+K(st.intersect(rotHinge(HC.front,a,d))).volume().toFixed(3)}}
   if(p.mech==='slide'){const {bk,fr}=buildPanel({nc:1,nr:1,L:true,R:true,B:true,T:true},d,p);const at=(dy,dz)=>+K(bk.intersect(K(fr.translate([0,dy,dz])))).volume().toFixed(3);
    out.locked=at(0,0);out.raised=at(d.TR,0);out.raised_lift1=at(d.TR,1);out.raised_lift4=at(d.TR,4);out.locked_pull05=at(0,0.5);out.locked_pull1=at(0,1);out.half_raised_pull1=at(d.TR/2,1);}

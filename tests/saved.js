@@ -31,7 +31,7 @@ ok('preset saved',(await pg.locator('.saved li').count())===3);
 await pg.keyboard.press('Escape');await pg.click('#pt_cards');await pg.click('#artClear');await pg.click('#pt_frame');await pg.fill('#cols','2');await pg.click('.mech[data-mech=snap]');await settle();
 const before=await P();ok('cleared before load',(await filled())===0,before);
 await menu();await pg.click('.sv:has-text("Living room") >> nth=-1');await pg.waitForTimeout(2000);
-ok('load restores settings and art',(await P())==='3x2 slide #161616'&&(await filled())===2,await P());
+ok('load restores settings and art',(await P())==='3x2 snap #161616'&&(await filled())===2,await P());
 ok('load says it with undo',(await pg.textContent('#sayText')).startsWith('Loaded')&&await pg.locator('#sayUndo').isVisible());
 await pg.click('#sayUndo');await pg.waitForTimeout(1500);
 ok('undo the load',(await P())===before&&(await filled())===0,await P());

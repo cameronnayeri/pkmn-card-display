@@ -10,7 +10,7 @@ await pg.goto('http://localhost:8813/');await pg.evaluate(()=>{try{localStorage.
 await pg.waitForFunction(()=>window.__cf&&window.__cf.model,null,{timeout:60000});
 const cf=(f,a)=>pg.evaluate(f,a),idle=()=>pg.waitForFunction(()=>document.getElementById('busy').hidden,null,{timeout:120000});
 // F2
-await pg.fill('#gapX','5');await idle();await pg.waitForTimeout(400);
+await pg.click('.mech[data-mech=slide]');await idle();await pg.fill('#gapX','5');await idle();await pg.waitForTimeout(400);
 ok('F2: failing setting gets a red dot and its message',await pg.locator('.row.fbad #gapX').count()===1&&await pg.locator('.fnote').count()>=1);
 ok('F2: one fix clears both gap checks',(await pg.textContent('#flagFix'))==='Set gap across to 13 mm',await pg.textContent('#flagFix'));
 await pg.click('#flagFix');await idle();await pg.waitForTimeout(400);

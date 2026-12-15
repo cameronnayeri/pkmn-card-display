@@ -1,6 +1,6 @@
 # Card frame builder: handoff
 
-Dec 14, 2026, updated after the fourth session, which added the Binder (card catalogue). Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
+Dec 14, 2026, updated after the fifth session, which replaced the snap-on prongs with the A5 latch and made snap-on the default. Written so a new chat can pick the project up cold. Read this first, then `FABLE_REVIEW.md` (the UI and quality-of-life review) for the proposals still open, then `FABLE_BRIEF.md` if you need the full feature tour.
 
 ## Where things are
 
@@ -51,12 +51,12 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
 
 ## What the app does today
 
-- **Frame design:** card presets, grid, gaps, flat border (a mat-like band), four mechanisms (slide-lock, snap-on, drop-down print-in-place hinge, tilt-out), bed-sized splitting joined by bowtie keys, keyhole hangers, an optional outer frame that locks into the edge key sockets, and engraved matching codes on strip tongues and grid sockets.
+- **Frame design:** card presets, grid, gaps, flat border (a mat-like band), four mechanisms (snap-on with the A5 latch as the default, slide-lock, drop-down print-in-place hinge, tilt-out), bed-sized splitting joined by bowtie keys, keyhole hangers, an optional outer frame that locks into the edge key sockets, and engraved matching codes on strip tongues and grid sockets.
 - **Fit and calibration:**
   - Key fit presets: snug 0.15 and tight 0.20 (from Cameron's printed key test), plus custom.
   - Snap catch, default 0.25.
   - Fit clearance, default 0.15.
-  - **Fit tests** download: keys 00 to 35, plus five snap-on pairs 15 to 55.
+  - **Fit tests** download: keys 00 to 35, plus three snap-on latch pairs 40, 50 and 60.
 - **Panel:** four tabs, Frame, Cards, Look and Print, remembered between visits; keys 1 to 4 switch them. Redraws keep keyboard focus on the control you used.
 - **Card art:** upload, TCGdex search, drop files on a card on the model, a slot grid that mirrors the wall, per-card holo. A click selects a card (grid or model, Cards tab only) and opens an inspector (holo, To bench, Replace, Swap); new art goes to the selected card, then selection moves to the next empty card. Cards keep row and column when the grid changes; cards that fall off go to the bench. On the model, dragging a card moves it only in the Cards tab; in the other tabs every drag orbits.
 - **Bench:** its own row under the 3D view, shown when it holds cards or during a drag, with Clear bench. Set-aside cards loose on the stage still exist.
@@ -86,15 +86,16 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
 ## Physical status
 
 - **Bowtie keys:** printed and tested. 15 is snug and 20 is tight; those are now the presets.
-- **Snap-on:** the first printed snap-on module was far too tight. The cause was in the geometry: the catch was widest at the tip with no lead-in, on a short stiff post with no room to bend. It is redesigned:
-  - 5 mm long, 1.0 mm thin post.
-  - Diamond catch: long ramp in, 45° ramp out.
-  - Relief gap behind the post.
-  - New **Snap catch** setting.
-
-  The snap fit test pairs have been generated but not printed yet. Old snap-on fronts and backers must be reprinted because the slot shape changed.
+- **Snap-on (default mechanism):** the bridge-beam latch, concept A5 from `SNAP_A5_HANDOFF.md`. The earlier prongs (a thin post with a diamond catch that bent to pass the slot) all snapped at the first layer line above the plate, because a front prints face down and bending a standing post pulls its layers apart. Cameron printed three replacement concepts and A5 won clearly; the others either never clicked in or never came apart.
+  - Two thick posts with 45° flares hold a 0.8 × 18 mm beam that prints as a bridge; a diamond catch on its middle 5 mm passes a 45° ledge in the backer by bowing the beam sideways, within its layers.
+  - Four latches per card: two on the top edge and two on the bottom, mirrored, centred between the cell edge and the mid-edge key socket (`latchXs()`). A cell needs 25.9 mm each side of the socket, so cards narrower than about 63 mm pitch get a red check with a fix.
+  - Shipped exactly as tested, with one CAD-only change: the post holes in the backer go 0.02 mm deeper than the pocket, because two floors at the same height left a duplicate face and the backer was not watertight.
+  - Snap catch defaults to 0.50 (range 0.3 to 0.7). Fit tests carry three 32 × 34 mm latch pairs at 0.40, 0.50 and 0.60, one latch per edge, exactly the tested coupon.
+  - Checked: the coupon's overlap by lift matches the tested numbers (0 at 0 and 0.3 mm, 1.27 at 0.6, 2.6 at 1.5 to 2.0, 0.25 at 3.0, 0 at 3.6); a 1×1 panel reads double. Strict layer scans show no floating or cantilever regions; the only new bridges are the 18 mm beams on the fronts. Every front and backer is one watertight body.
+  - Not printed yet in a full frame. A real front has four latches, so it takes about twice the push of the test coupon. If that is too stiff, one latch per edge on frames without keys is an easy follow-up.
+  - Old snap-on fronts and backers must be reprinted; the slot shape changed completely.
 - **Engravings:** now one layer deep (follows Layer height, clamped 0.1 to 0.3 mm). Cameron asked for them as light marks. If they read too faint on a smooth plate, two layers is the fallback.
-- **Not printed yet:** the outer frame, the flat border, the tilt-out holder split, the drop-down hinge at current settings, and the new snap geometry.
+- **Not printed yet:** the outer frame, the flat border, the tilt-out holder split, the drop-down hinge at current settings, and a full snap-on frame with the A5 latch.
 
 ## Known issues
 
@@ -117,6 +118,7 @@ Built in session 3: F2, E1, M1, S4 (thumbnails only; rename in place and duplica
 Still open from the review: L2, L5, L6, C4, C5, C8, D2 to D5 (D4 dimension lines is approved), E2, E3, E5 (the rest), E6, the rest of S4, F3, F5, M2, M3, A2 to A4.
 
 Cameron's own ideas for later:
+- **Binder, paused:** drag and drop to rearrange cards in the binder, a choice of binder layouts, and several binders in different colors on a binder shelf.
 - **Card catalogue:** built as the Binder (session 4, see below). Next for it: a hosted database for syncing between devices (Supabase is the likely pick); ask before adding it.
 
 ## Session history, briefly
@@ -133,3 +135,4 @@ Cameron's own ideas for later:
 10. **Review build (session 2):** saved the pre-review build to `v1-pre-review`, merged the review, built its top five and the three bugs, added the PLA cost. Print files checked identical to v1 with `parity.js`.
 11. **Second round (session 3):** F2, E1, M1, S4 thumbnails and the collection wall. The 3D frame construction was factored into `frameGroup()` so the collection can build any saved frame with its own materials.
 12. **Binder (session 4):** the card catalogue, local first and sync-ready. The 3D view now stops rendering while it is hidden.
+13. **A5 snap latch (session 5):** replaced the snap-on prongs with the bridge-beam latch from `SNAP_A5_HANDOFF.md` and made snap-on the default. Cameron paused binder drag and drop, binder layouts and a shelf of colored binders for later.

@@ -25,9 +25,10 @@ Built around a Bambu Lab P1S (256 × 256 mm bed) and PLA. Every part prints with
 - Key fit presets (snug 0.15, tight 0.20, custom) and a Snap catch setting for snap-on fronts, with a **Fit tests** print (bowtie key sizes and three snap-on latch pairs) for checking new filament.
 - Engraved matching codes on the back of each outer frame strip and its socket on the grid (T1, B2, L1, R2…), so scrambled pieces go back in the right place.
 - Fit checks that flag problems before you download.
+- An **install helper** to print: a strip with a pencil hole wherever a screw goes, its top edge at the top of the finished wall and a notch at the middle. Hold it up, level it, and mark through the holes. Comes flat or with a ledge for a spirit level, and only spans the screws, splitting into keyed pieces if it is longer than the bed.
 
 **Working in the app**
-- The settings panel has four tabs: **Frame** (card size, layout, mechanism, pieces, outer frame), **Cards** (art, search, the wall grid), **Look** (filament colors, sleeves, holo, lighting, backdrop) and **Print** (printer, fit and fit tests). Keys 1 to 4 switch tabs.
+- The settings panel has four tabs: **Frame** (card size, layout, mechanism, pieces, outer frame), **Cards** (art, search, the wall grid), **Look** (filament colors, sleeves, holo, lighting, backdrop) and **Print** (printer, fit, fit tests and the install helper). Keys 1 to 4 switch tabs.
 - On a phone, the panel tabs sit at the bottom, the readout folds into one line, and Download lives in the Print tab.
 - Undo and redo for every change (Ctrl or Cmd+Z, Shift+Z or Y), with Undo also offered in the status line after anything destructive.
 - The open wall is a named frame. The name in the top bar shows Saved or Edited; Ctrl or Cmd+S saves over it, and the menu behind the name holds Save as new, presets, defaults, Reset, Export and Import.

@@ -79,6 +79,7 @@ th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);ve
 th{font-weight:400;color:var(--mute);font-size:12px}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .spec{color:var(--mute)}
+.helperdraw{padding:6px 0}
 .wallmap svg{width:100%;height:auto;max-height:70vh;display:block;font-family:var(--f)}
 
 /* loading demo */
@@ -535,7 +536,7 @@ import {OrbitControls} from 'three/addons/OrbitControls.js';
 import Module from './lib/manifold.js';
 
 /* ---------------- parameters ---------------- */
-const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'snap',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.5,labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto',light:'studio'};
+const DEF={cardW:66,cardH:91,sleeve:0.6,clr:1.0,cover:1.5,cols:3,rows:2,gapX:13,gapY:13,edge:0,mech:'snap',panelMode:'1x1',pc:2,pr:2,printer:'bambu',bedX:256,bedY:256,margin:5,layer:0.2,nozzle:0.4,tol:0.15,frameT:1.6,keyholes:true,keys:true,keyFit:'both',snapCatch:0.5,helper:'flat',labels:true,keyAdj:0.15,frame:false,fW:14,fP:3,fIn:'bevel',fOut:'square',fBev:2,colBody:'#D1D3D5',colFrame:'#FFFFFF',cp:{},colAdvOpen:false,finish:'glossy',setting:'space',bg:'#121213',holoOn:false,holoPattern:'auto',light:'studio'};
 let P={...DEF,cp:{}};
 try{const s=JSON.parse(localStorage.getItem('cardframe.v1')||'null');if(s)P={...DEF,...s,cp:{...(s.cp||{})}};if(P.bg==='#101215')P.bg='#121213'}catch(e){}
 const save=()=>{try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(e){}touch()};
@@ -552,7 +553,7 @@ const MECH={
 const PLA=[['Jade White','#FFFFFF'],['Light Gray','#D1D3D5'],['Gray','#8E9089'],['Black','#161616'],['Beige','#F7E6DE'],['Brown','#9D432C'],['Red','#C12E1F'],
  ['Orange','#FF6A13'],['Yellow','#F4EE2A'],['Bambu Green','#00AE42'],['Cyan','#0086D6'],['Blue','#0A2989'],['Purple','#5E43B7'],['Pink','#F55A74']];
 const colorName=h=>{const m=PLA.find(x=>x[1].toLowerCase()===String(h).toLowerCase());return m?`${m[0]} (${m[1]})`:String(h).toUpperCase()};
-const BASE_OF={backer:'colBody',body:'colBody',key:'colBody',front:'colBody',frame:'colFrame'};
+const BASE_OF={backer:'colBody',body:'colBody',key:'colBody',front:'colBody',frame:'colFrame',helper:'colBody'};
 function colorOfP(p,kind){return (p.cp&&p.cp[kind])||p[BASE_OF[kind]]||'#cccccc'}
 function colorOf(kind){return colorOfP(P,kind)}
 function advKinds(){const m=P.mech,o=[['backer',m==='tilt'?'Wall plates':m==='hinge'?'Modules':'Backers']];
@@ -609,7 +610,7 @@ const toBench=it=>{if(it){delete it.x;delete it.y;BENCH.unshift(it)}};
 // ---- undo and redo: snapshots of the settings and the card lists. Images are held by reference, so a snapshot is small.
 const UI_ONLY=['colAdvOpen'];
 const snapSettings=()=>{const o={...P,cp:{...P.cp}};UI_ONLY.forEach(k=>delete o[k]);return o};
-const LOOK_KEYS=['colBody','colFrame','cp','colAdvOpen','finish','setting','bg','holoOn','holoPattern','light'];   // preview only: never change the print files
+const LOOK_KEYS=['colBody','colFrame','cp','colAdvOpen','finish','setting','bg','holoOn','holoPattern','light','helper'];   // preview only: never change the print files
 const geoKey=p=>{const o={...p};LOOK_KEYS.forEach(k=>delete o[k]);return JSON.stringify(o)};
 const HIST={list:[],i:-1,t:null};let restoring=false,gridBase=null;
 let OPEN=null;   // the saved frame that is open: {id,name,sig}; sig is the state when it was last saved or loaded
@@ -834,6 +835,7 @@ const FIELDS=[
   {id:'layer',label:'Layer height',min:0.08,max:0.32,step:0.02,u:'mm'},
   {id:'nozzle',label:'Nozzle',min:0.2,max:0.8,step:0.2,u:'mm'},
   {id:'frameT',label:'Front plate thickness',min:0.8,max:3,step:0.1,u:'mm'}]},
+ {g:'Install helper',tab:'print',helper:true},
  {g:'Fit',tab:'print',fit:true,items:[
   {id:'tol',label:'Fit clearance',min:0.05,max:0.4,step:0.01,u:'mm',hint:'Gap added to every slot. Raise it if parts are too tight.'},
   {id:'keyFit',type:'select',label:'Key fit',opts:{both:['Snug + tight sets'],snug:['Snug 0.15'],tight:['Tight 0.20'],custom:['Custom']},hint:'Tight keys have a dot on top. Frame tongues use snug unless you pick tight. New filament? Print the fit tests.',show:p=>p.keys||p.frame},
@@ -876,6 +878,7 @@ function secInfo(g){
  if(g.g==='Outer frame')return P.frame?`${n1(P.fW)} mm`:'Off';
  if(g.g==='Printer')return `${P.bedX} × ${P.bedY}`;
  if(g.g==='Fit')return `${P.tol} mm clearance`;
+ if(g.g==='Install helper'){if(!P.keyholes)return 'Keyholes off';let M=null;try{M=model}catch(e){}const S=M&&!M.error?installSpec(M):null;return S&&!S.error?`${S.xs.length} screw${S.xs.length===1?'':'s'}`:''}
  if(g.g==='Scene')return P.setting==='wall'?'On a wall':'Floating';
  if(g.g==='Filament colors')return P.frame&&P.colFrame.toLowerCase()!==P.colBody.toLowerCase()?`${shortColor(P.colBody)} · ${shortColor(P.colFrame)}`:shortColor(P.colBody);
  if(g.g==='Card art'){const n=ART.slice(0,nSlots()).filter(Boolean).length;return `${n} of ${nSlots()}`}
@@ -936,6 +939,7 @@ function renderControls(){
     <div class="slots" style="grid-template-columns:repeat(${P.cols},${cw}px)">${slots}</div>
     ${insp}
     <p class="note">${swapArm>=0?'Click the card to swap with. Esc cancels.':'Click a card to edit it. Drag to rearrange. Images stay on this device.'}</p></div>`}
+  if(g.helper)return `<div class="sec${open?'':' closed'}">${head}<div id="helperBox">${helperHTML()}</div></div>`;
   if(g.mech)return `<div class="sec${open?'':' closed'}">${head}<div class="mechs">${Object.entries(MECH).map(([k,m])=>`<button class="mech" data-mech="${k}" aria-pressed="${P.mech===k}" title="${esc(m.line)}"><svg viewBox="0 0 44 44" aria-hidden="true">${m.icon}</svg>${m.name}</button>`).join('')}</div><p class="note" id="mechLine">${esc(MECH[P.mech].line)}.</p></div>`;
   return `<div class="sec${open?'':' closed'}">${head}${g.items.map(f=>{
    if(f.show&&!f.show(P))return '';
@@ -963,6 +967,7 @@ function setVal(id,v,fromRange){
 function setColor(id,v){if(id.startsWith('cp_'))P.cp[id.slice(3)]=v;else P[id]=v;save();restyle()}
 ctl.addEventListener('submit',e=>{if(e.target.id==='artForm'){e.preventDefault();searchCards(document.getElementById('artQ').value)}});
 ctl.addEventListener('toggle',e=>{if(e.target.id==='colAdv'){P.colAdvOpen=e.target.open;try{localStorage.setItem('cardframe.v1',JSON.stringify(P))}catch(err){}}},true);
+function refreshHelper(){const hb=document.getElementById('helperBox');if(hb){hb.innerHTML=helperHTML();updateHeads()}}
 function updateHeads(){ctl.querySelectorAll('.sechead').forEach(h=>{const g=FIELDS.find(x=>x.g===h.dataset.sec),s=h.querySelector('span');if(g&&s)s.textContent=secInfo(g)})}
 ctl.addEventListener('input',e=>{
  const t=e.target;if(!t.id)return;
@@ -992,7 +997,7 @@ ctl.addEventListener('click',e=>{
  const m=e.target.closest('.mech');
  if(m){P.mech=m.dataset.mech;save();renderControls();demoT=0;demoEl.value=0;schedule();return}
  const sh=e.target.closest('.sechead');if(sh){const k=sh.dataset.sec,sec=sh.closest('.sec'),open=COLLAPSED.has(k);if(open)COLLAPSED.delete(k);else COLLAPSED.add(k);sec.classList.toggle('closed',!open);sh.setAttribute('aria-expanded',open);saveCollapsed();return}
- const sg=e.target.closest('[data-seg]');if(sg){P[sg.dataset.seg]=sg.dataset.v;save();renderControls();repaint();return}
+ const sg=e.target.closest('[data-seg]');if(sg){P[sg.dataset.seg]=sg.dataset.v;save();if(sg.dataset.seg==='helper'){refreshHelper();return}renderControls();repaint();return}
  const sw=e.target.closest('[data-col]');if(sw){setColor(sw.dataset.target,sw.dataset.col);renderControls();return}
  const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;
   if(swapArm>=0){const j=swapArm;swapArm=-1;if(j!==i){artSel=i;swapArt(j,i);say(`Swapped ${posName(j)} and ${posName(i)}.`,true)}else renderControls();markCards();return}
@@ -1005,6 +1010,7 @@ ctl.addEventListener('click',e=>{
  if(e.target.id==='artClear'){clearArt();return}
  const cc=e.target.closest('[data-cpclear]');if(cc){delete P.cp[cc.dataset.cpclear];save();renderControls();restyle();return}
  if(e.target.id==='fitTest'){runFitTests(e.target);return}
+ if(e.target.id==='helperDl'){runHelper(e.target);return}
  const bpk=e.target.closest('[data-bpk]');if(bpk){BIND.pick=bpk.dataset.bpk;saveBindPrefs();renderControls();return}
  const bpc=e.target.closest('[data-bpick]');if(bpc){binderToWall(bpc.dataset.bpick);return}
  if(e.target.id==='export2'){document.getElementById('export').click();return}
@@ -1599,7 +1605,7 @@ playBtn.addEventListener('click',()=>{
 });
 
 /* ---------------- plates ---------------- */
-const KIND_ORDER=['backer','body','front','frame','key'];
+const KIND_ORDER=['backer','body','front','frame','key','helper'];
 const KIND_COLOR={backer:'#bdbdbd',body:'#d4d4d4',front:'#ffffff',frame:'#e9e9e9',key:'#e6261f'};
 function pack(parts,p){
  const [ux,uy]=usable(p),gap=4,plates=[];
@@ -1632,7 +1638,7 @@ function plateTitle(pl,p){const n=pl.items.length;if(pl.kind==='key')return `${n
  if(names.length===1)return `${n} × ${lc(names[0])}`;
  const lt=names.map(x=>(x.match(/ ([A-Z])$/)||[])[1]);
  if(lt.every(Boolean)){const base=names[0].replace(/ [A-Z]$/,'');if(names.every(x=>x.replace(/ [A-Z]$/,'')===base))return `${n} × ${lc(base)} (${letterRange(lt)})`}
- const noun=pl.kind==='backer'?(p.mech==='tilt'?'wall plates':p.mech==='hinge'?'hinged modules':'backers'):{front:p.mech==='tilt'?'holder faces':'fronts',body:'holder bodies',frame:'frame strips'}[pl.kind]||'parts';
+ const noun=pl.kind==='backer'?(p.mech==='tilt'?'wall plates':p.mech==='hinge'?'hinged modules':'backers'):{front:p.mech==='tilt'?'holder faces':'fronts',body:'holder bodies',frame:'frame strips',helper:'install helper pieces'}[pl.kind]||'parts';
  return `${n} ${noun}`+(lt.every(Boolean)?` (${letterRange(lt)})`:'')}
 let PLATES_M=null;
 function renderPlates(M,p){PLATES_M=M;
@@ -1765,6 +1771,75 @@ expBtn.addEventListener('click',async()=>{
  finally{expBtn.textContent=label;expBtn.disabled=!!(model&&model.checks&&model.checks.some(c=>c[0]==='err'))}
 });
 
+/* ---------------- install helper ---------------- */
+// A template for marking where the screws go. Its top edge is the top of the finished wall; the pencil holes sit where the
+// top-row screws must be. Each screw ends up at the top of its keyhole slot once the wall hangs: 8 mm above the round entry
+// hole, plus about 0.5 mm because a #6 shank is narrower than the slot. It spans only the holes, and splits between holes
+// (joined by bowtie keys) when it is longer than the bed. The ledge version adds a shelf along the top edge for a spirit level.
+const HELP={m:15,T:3,below:14,hole:1.25,cs:3,ledgeOut:20,ledgeT:3,gus:12};
+function installSpec(M){const p=M.p,d=M.d;if(!p.keyholes)return {error:'Turn on keyhole hangers (Frame tab, Pieces) to use the install helper.'};
+ const E=p.edge||0,F=M.FR,fb=F?F.g+F.B:0,W=p.cols*d.px,H=p.rows*d.py,left=-E-fb,top=H+E+fb,wallW=W+2*E+2*fb;
+ const xs=[];for(const q of M.pz.panels)if(q.T)for(let i=0;i<q.nc;i++)xs.push((q.c0+i+0.5)*d.px-left);xs.sort((a,b)=>a-b);
+ return {xs,drop:top-(H-d.byT-22+8.5),wallW,wallH:top-(-(p.mech==='hinge'?0:E)-fb),centre:wallW/2}}
+function helperLayout(M){const S=installSpec(M);if(S.error)return S;const p=M.p,H=HELP,ledge=P.helper==='ledge';   // P, not the model's copy: the version is a look setting and never rebuilds the wall
+ const x0=S.xs[0]-H.m,len=S.xs[S.xs.length-1]+H.m-x0,ht=Math.max(30,S.drop+H.below),hy=ht-S.drop,hx=S.xs.map(x=>x-x0),cx=S.centre-x0;
+ const [ux,uy]=usable(p),fitL=Math.max(ux,uy),fitW=Math.min(ux,uy),seams=[];
+ const mids=hx.slice(1).map((x,i)=>(x+hx[i])/2);let start=0;
+ while(len-start>fitL){const c=mids.filter(m=>m>start+1&&m-start<=fitL);if(!c.length)return {error:'Two screws are farther apart than the print bed is long, so the install helper cannot be split between them.'};start=c[c.length-1];seams.push(start)}
+ return {...S,ledge,x0,len,ht,hy,hx,cx,seams}}
+function helperParts(M){const L=helperLayout(M);if(L.error)return L;const p=M.p,H=HELP,{len,ht,hy,hx,cx,ledge,seams}=L,parts=[];
+ let solid=box(0,0,0,len,ht,H.T);
+ const top=ledge?H.T+H.ledgeOut:H.T;
+ if(ledge){const r=ht-H.ledgeT,gx=[4,len-4,...hx.slice(1).map((x,i)=>(x+hx[i])/2).filter(m=>!seams.some(s=>Math.abs(s-m)<8))];
+  solid=add(solid,[box(0,r,0,len,ht,H.T+H.ledgeOut),...gx.map(x=>hull([box(x-1,r-H.gus,H.T-0.01,x+1,r,H.T),box(x-1,r-0.01,H.T-0.01,x+1,r,H.T+H.gus)]))])}
+ const cuts=[];
+ for(const x of hx){cuts.push(cylZ(x,hy,-1,H.T+1,H.hole,24),K(K(W.Manifold.cylinder(H.cs-H.hole+0.01,H.hole,H.cs,32)).translate([x,hy,H.T-(H.cs-H.hole)])));   // pencil hole with a cone that guides the tip
+  cuts.push(hull([box(x-1.2,-0.01,-1,x+1.2,0,top+1),box(x-0.01,1.2,-1,x+0.01,1.21,top+1)]))}                                                      // tick under each hole
+ cuts.push(hull([box(cx-2.2,ht,-1,cx+2.2,ht+0.01,top+1),box(cx-0.01,ht-2.2,-1,cx+0.01,ht-2.19,top+1)]));                                           // notch at the middle of the wall
+ const ky=(ledge?ht-H.ledgeT:ht)/2;for(const s of seams)cuts.push(socket('v',s,ky,M.d,p));
+ solid=sub(solid,cuts);
+ const edges=[0,...seams,len],n=edges.length-1,md=markDepth();
+ for(let i=0;i<n;i++){let piece=K(solid.intersect(box(edges[i],-1,-1,edges[i+1],ht+1,top+1)));
+  if(n>1){const lab=String(i+1);piece=sub(piece,digitBoxes(lab,edges[i]+6,6,H.T-md,H.T+1))}
+  piece=K(piece.translate([-edges[i],0,0]));
+  parts.push(mkPart(piece,`Install helper${ledge?' with level ledge':''}${n>1?`, piece ${i+1} of ${n}`:''}`,'helper',1,'ih'+i,0,false))}
+ if(seams.length){const c=p.keyFit==='custom'?(p.keyAdj||0):p.keyFit==='tight'?KEY_TIGHT:KEY_SNUG;parts.push(mkPart(polyZ(bowtie(c),0,1.6),`Bowtie key for the install helper, ${c.toFixed(2)} mm`,'key',seams.length,'ihkey',0,false))}
+ freePool();return {...L,parts}}
+// a drawing of the helper with its measurements, for the Print tab
+function helperSVG(L){const pl=18,pad=6,w=L.len,h=L.ht,vw=w+pl+pad,vh=h+2*pad+10,Y=y=>pad+(h-y),X=x=>pl+x,o=[],ln='stroke="var(--ink)" stroke-width="0.5"',tx='font-size="5.5" fill="var(--ink)"';
+ o.push(`<rect x="${X(0)}" y="${Y(h)}" width="${w}" height="${h}" fill="var(--hover)" stroke="var(--mute)" stroke-width="0.6"/>`);
+ if(L.ledge)o.push(`<rect x="${X(0)}" y="${Y(h)}" width="${w}" height="3" fill="var(--mute)"/><text x="${X(w)-3}" y="${Y(h)+9}" ${tx} text-anchor="end">level ledge along the top</text>`);
+ L.seams.forEach(s=>o.push(`<line x1="${X(s)}" y1="${Y(h)}" x2="${X(s)}" y2="${Y(0)}" ${ln} stroke-dasharray="2 2"/>`));
+ L.hx.forEach(x=>o.push(`<circle cx="${X(x)}" cy="${Y(L.hy)}" r="2.6" fill="var(--bg)" ${ln}/><path d="M${X(x)-1.2} ${Y(0)}L${X(x)} ${Y(0)-1.2}L${X(x)+1.2} ${Y(0)}" fill="var(--bg)" ${ln}/>`));
+ o.push(`<path d="M${X(L.cx)-2.2} ${Y(h)}L${X(L.cx)} ${Y(h)+2.2}L${X(L.cx)+2.2} ${Y(h)}" fill="var(--bg)" ${ln}/>`);
+ const dx=X(0)-4;o.push(`<path d="M${dx-1.5} ${Y(h)}H${dx+1.5}M${dx} ${Y(h)}V${Y(L.hy)}M${dx-1.5} ${Y(L.hy)}H${dx+1.5}M${dx+1.5} ${Y(L.hy)}H${X(L.hx[0])-3}" ${ln} fill="none"/><text x="${dx-2.5}" y="${(Y(h)+Y(L.hy))/2+2}" ${tx} text-anchor="end">${fmt(L.drop)}</text>`);
+ if(L.hx.length>1){const y=Y(L.hy)+7,a=X(L.hx[0]),c=X(L.hx[1]);o.push(`<path d="M${a} ${y-1.5}V${y+1.5}M${a} ${y}H${c}M${c} ${y-1.5}V${y+1.5}" ${ln} fill="none"/><text x="${(a+c)/2}" y="${y-1.5}" ${tx} text-anchor="middle">${fmt(L.hx[1]-L.hx[0])}</text>`)}
+ o.push(`<text x="${X(w/2)}" y="${vh-2}" font-size="5.5" text-anchor="middle" fill="var(--mute)">${fmt(w)} × ${fmt(h)} mm${L.seams.length?`, ${L.seams.length+1} pieces`:''}</text>`);
+ return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Install helper drawing" style="width:100%;height:auto;max-height:170px;display:block;font-family:var(--f)">${o.join('')}</svg>`}
+function helperHTML(){let M=null;try{M=model}catch(e){}if(!M||M.error)return '<p class="note">Builds once the wall builds.</p>';const L=helperLayout(M);
+ const seg=`<div class="lrow"><label title="Flat, or with a shelf along the top edge to rest a spirit level on">Version</label><div class="seg">${[['flat','Flat'],['ledge','Level ledge']].map(([v,l])=>`<button data-seg="helper" data-v="${v}" aria-pressed="${P.helper===v}">${l}</button>`).join('')}</div></div>`;
+ if(L.error)return seg+`<p class="note">${esc(L.error)}</p>`;
+ return seg+`<div class="helperdraw">${helperSVG(L)}</div>
+  <p class="note">${L.hx.length} pencil hole${L.hx.length===1?'':'s'} for the top-row screws, ${fmt(L.drop)} mm below the top edge${L.hx.length>1?`, ${fmt(L.hx[1]-L.hx[0])} mm apart`:''}. The top edge is the top of the finished wall and the notch is its middle. ${L.seams.length?`Prints in ${L.seams.length+1} pieces joined with bowtie keys.`:'Prints in one piece.'}</p>
+  <div class="artbtns"><button class="ubtn" id="helperDl" ${engineReady?'':'disabled'}>Download install helper</button></div>`}
+async function runHelper(btn){if(!W||!model||model.error)return;const label=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';setStat('');
+ try{const M=model,R=helperParts(M);if(R.error)throw new Error(R.error);const p=M.p,plates=pack(R.parts,p),files=[];
+  plates.forEach((pl,i)=>files.push({name:`install_helper_plate_${i+1}.3mf`,data:threemf(pl,p)}));R.parts.forEach(pt=>files.push({name:`parts/${slug(pt.name)}${pt.count>1?'_x'+pt.count:''}.stl`,data:stl(pt.print)}));
+  const n=R.seams.length+1;
+  files.push({name:'README.txt',data:[`INSTALL HELPER${R.ledge?' WITH LEVEL LEDGE':''}`,`For a ${p.cols} x ${p.rows} wall, ${fmt(R.wallW)} x ${fmt(R.wallH)} mm.`,'',
+   `Print flat, wall side down, no supports${R.ledge?'; the ledge stands up from the plate':''}.${n>1?` It comes in ${n} pieces numbered 1 to ${n} from the left; press the bowtie keys into the sockets on the wall side to join them.`:''}`,'',
+   '1. Hold the helper on the wall, wall side flat against it, with its top edge where you want the top of the frame. The notch in the top edge marks the middle of the wall.',
+   R.ledge?'2. Rest a spirit level on the ledge and adjust until it reads level. Tape the helper in place.':'2. Hold a spirit level against the top edge and adjust until it reads level. Tape the helper in place.',
+   '3. Mark through each hole with a sharp pencil; the cone guides the tip to the centre.',
+   '4. Take the helper off. Drive a #6 pan-head screw at each mark (use wall anchors in drywall). Leave about 2 mm between the wall and the underside of each screw head.',
+   '5. Hang the frame: slide the round part of each keyhole over a screw head and let the frame drop about 8 mm into the slots.','',
+   'Measurements, if you would rather use a tape measure:',
+   `Screws are ${fmt(R.drop)} mm below the top of the wall.`,
+   `From the left edge of the wall: ${R.xs.map(x=>fmt(x)+' mm').join(', ')}.`,
+   `The wall is ${fmt(R.wallW)} mm wide, so its middle is ${fmt(R.centre)} mm from the left edge.`].join('\n')});
+  await saveZip(zip(files),`install_helper${R.ledge?'_ledge':''}.zip`,btn)}
+ catch(e){console.error(e);freePool();setStat('Could not build the install helper: '+(e&&e.message||e),true)}
+ finally{btn.textContent=label;btn.disabled=false}}
 async function runFitTests(fitBtn){
  if(!W)return;const p=P;const label=fitBtn.textContent;fitBtn.disabled=true;fitBtn.textContent='Preparing…';setStat('');
  try{
@@ -1819,7 +1894,7 @@ function run(){
  try{
   const pv=labelsOn(p)?{...p,labels:false}:p,M=build(pv);M.p=p;M.preview=pv!==p;
   if(!M.error){M.plates=pack(M.parts,p);populate(M,p);const k=[p.cols,p.rows,p.cardW,p.cardH,p.gapX,p.gapY,p.edge,p.mech,p.frame,p.fW].join();if(k!==lastKey){frameCam();lastKey=k}}
-  model=M;report(M,p);refreshViews();
+  model=M;report(M,p);refreshViews();refreshHelper();
   overlay.textContent=M.error?'Adjust the parameters':`${p.cols} × ${p.rows} · ${MECH[p.mech].name} · drag to orbit`;if(!renderer){noGL();tab('plates')}
  }catch(e){console.error(e);overlay.textContent='Could not build this combination. Try other values.';freePool()}
  busy.hidden=true;
@@ -2238,7 +2313,7 @@ if(renderer){const cv=renderer.domElement;let cd=null;
 
 window.__cardXY=i=>{const c=CARDS.find(m=>m.userData.slot===i);if(!c)return null;const v=c.getWorldPosition(new THREE.Vector3()).project(cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
 Module().then(w=>{w.setup();W=w;engineReady=true;if(PTAB==='print')renderControls();run()}).catch(e=>{console.error(e);overlay.textContent='The geometry engine failed to load.'});
-window.__cf={get model(){return model},cat:()=>CAT.all().map(c=>({uid:c.uid,name:c.name,tcg:c.tcg,lists:c.lists,qty:c.qty,set:c.set,number:c.number,rarity:c.rarity,updated:c.updated})),catAll:()=>CAT.everything(),bind:()=>({fil:BIND.fil,view:BIND.view,det:BIND.det,sel:[...BIND.sel],add:BIND.add}),P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,coll:()=>({on:coll.on,L:coll.L,items:[...coll.items.values()].map(x=>({id:x.id,name:x.name,w:x.w,h:x.h,grams:x.grams,error:x.error,shown:!!(x.g&&x.g.parent)})),info:collInfo.textContent}),collSnap:(id,x,y)=>{const it=coll.items.get(id);return it&&snap(it,x,y)},collArrange:()=>arrange(),collPt:(id)=>{const it=coll.items.get(id),q=coll.L.pos[id];if(!it||!q)return null;const v=new THREE.Vector3(q.x+it.w/2,q.y+it.h/2,0).project(coll.cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
+window.__cf={get model(){return model},cat:()=>CAT.all().map(c=>({uid:c.uid,name:c.name,tcg:c.tcg,lists:c.lists,qty:c.qty,set:c.set,number:c.number,rarity:c.rarity,updated:c.updated})),catAll:()=>CAT.everything(),bind:()=>({fil:BIND.fil,view:BIND.view,det:BIND.det,sel:[...BIND.sel],add:BIND.add}),P:()=>P,set:(k,v)=>{P[k]=v;run()},full:()=>ensureFull(),pops:()=>POPS,helper:()=>{const R=helperParts(model);return R.error?R:{xs:R.xs,drop:R.drop,len:R.len,ht:R.ht,hy:R.hy,hx:R.hx,seams:R.seams,ledge:R.ledge,parts:R.parts.map(x=>[x.name,x.count,x.size.map(v=>+v.toFixed(2)),+x.vol.toFixed(1)])}},coll:()=>({on:coll.on,L:coll.L,items:[...coll.items.values()].map(x=>({id:x.id,name:x.name,w:x.w,h:x.h,grams:x.grams,error:x.error,shown:!!(x.g&&x.g.parent)})),info:collInfo.textContent}),collSnap:(id,x,y)=>{const it=coll.items.get(id);return it&&snap(it,x,y)},collArrange:()=>arrange(),collPt:(id)=>{const it=coll.items.get(id),q=coll.L.pos[id];if(!it||!q)return null;const v=new THREE.Vector3(q.x+it.w/2,q.y+it.h/2,0).project(coll.cam),r=renderer.domElement.getBoundingClientRect();return [r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]},pack:(parts,p)=>pack(parts,p||P).map(pl=>({kind:pl.kind,n:pl.items.length,title:plateTitle(pl,p||P)})),undo,redo,tab:setTab,ptab:()=>PTAB,sel:()=>artSel,hist:()=>({n:HIST.list.length,i:HIST.i,pending:!!HIST.t}),art:()=>ART.map(a=>a&&(a.name||a.img||'img')),bench:()=>BENCH.map(a=>a.name||a.img||'img'),open:()=>OPEN&&{...OPEN},edited:()=>!!OPEN&&OPEN.sig!==stateSig(),commit,
  cam(p,t,fov){if(fov){cam.fov=fov}cam.position.set(...p);orbit.target.set(...t);cam.near=1;cam.far=1e5;cam.updateProjectionMatrix();orbit.update()},
  degen(){const M=model;return M.parts.map(pt=>{const p=pt.print.pos,ix=pt.print.idx;let n=0;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];const ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;if(ar<1e-6)n++}return [pt.name,ix.length/3,n]})},
  snapTest(){const p={...P},d=derive(p),out={};for(const c of SNAP_TEST){const {bk,fr}=latchCoupon(c,d.BT,d.FT,d.t);

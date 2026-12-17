@@ -73,6 +73,15 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
   - Export as JSON (with own images) or CSV; Import merges and keeps the newer version of each card.
   - In the builder's Cards tab, From binder shows Owned, Favorites or Wanted cards to click or drag onto the wall.
   - Data: IndexedDB store `cards` (keyPath `uid`), version 3 of the `cardframe` database. Sync-ready by four rules: random uids, `updated` on every change, soft deletes (`deleted` set, never erased), and only the `CAT` module touches storage. `CAT.merge(records)` already does newest-wins merging, which is what a sync would call. Images the binder uses are kept by the image clean-up.
+- **Install helper:** a printed template for marking screw holes, in the Print tab (section Install helper). Code: `installSpec`, `helperLayout`, `helperParts`, `helperSVG`, `helperHTML`, `runHelper`; constants in `HELP`.
+  - One pencil hole per top-row keyhole (the same panels and columns the app counts as screws), placed where the screw sits once the wall hangs: 8.5 mm above the round entry, at the top of the slot. Holes are 2.5 mm with a 45° cone to 6 mm on the face, so a pencil tip centres itself.
+  - The top edge is the top of the finished wall (frame and border included). A V notch on the top edge marks the wall's middle; small ticks on the bottom edge sit under each hole.
+  - It spans only the holes, 15 mm past the outer two, not the whole wall. Height is at least 30 mm.
+  - Versions (`P.helper`, a look setting so it never rebuilds the wall): Flat (3 mm plate; level it against the top edge) or Level ledge (a 20 mm shelf flush with the top edge, with gussets underneath, to rest a spirit level on).
+  - Longer than the bed: splits halfway between holes, joined by bowtie keys from the wall side (same fit as the wall's keys), pieces engraved 1, 2, 3 from the left.
+  - Download is a zip of 3MF plates, STLs and a README with the steps and the measurements for a tape measure. Keyholes off shows a note instead.
+  - Kind `helper` in `KIND_ORDER`; `window.__cf.helper()` returns the layout for tests (`tests/helper.js`).
+  - Checked: every piece is one watertight body; strict layer scans show no floating or cantilever regions. Split pieces have the usual key socket roof as a 6.7 mm bridge, same as the wall's backers. Not printed yet.
 - **Phone (M1):** under 820 px wide: a one-row top bar with a view menu, camera and Play buttons on the canvas, the readout folded into one line that opens on tap, the panel tabs in a bar at the bottom, and Download inside the Print tab.
 - **Look and scene:**
   - Body and frame filament colors with per-part overrides.
@@ -95,7 +104,7 @@ cd tests && node ui2.js          # each test is a standalone script run from tes
   - Not printed yet in a full frame. A real front has four latches, so it takes about twice the push of the test coupon. If that is too stiff, one latch per edge on frames without keys is an easy follow-up.
   - Old snap-on fronts and backers must be reprinted; the slot shape changed completely.
 - **Engravings:** now one layer deep (follows Layer height, clamped 0.1 to 0.3 mm). Cameron asked for them as light marks. If they read too faint on a smooth plate, two layers is the fallback.
-- **Not printed yet:** the outer frame, the flat border, the tilt-out holder split, the drop-down hinge at current settings, and a full snap-on frame with the A5 latch.
+- **Not printed yet:** the install helper, the outer frame, the flat border, the tilt-out holder split, the drop-down hinge at current settings, and a full snap-on frame with the A5 latch.
 
 ## Known issues
 
@@ -136,3 +145,4 @@ Cameron's own ideas for later:
 11. **Second round (session 3):** F2, E1, M1, S4 thumbnails and the collection wall. The 3D frame construction was factored into `frameGroup()` so the collection can build any saved frame with its own materials.
 12. **Binder (session 4):** the card catalogue, local first and sync-ready. The 3D view now stops rendering while it is hidden.
 13. **A5 snap latch (session 5):** replaced the snap-on prongs with the bridge-beam latch from `SNAP_A5_HANDOFF.md` and made snap-on the default. Cameron paused binder drag and drop, binder layouts and a shelf of colored binders for later.
+14. **Install helper (session 5):** a printed template for marking the screw holes, flat or with a level ledge.
